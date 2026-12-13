@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Device-free verification of the installed company ARTEMIS release — release commit and uv.lock hash, venv start, both MCP registrations (command, args, safe env, no keys), and an MCP initialize + tools/list smoke test of both servers with no LLM key, from a fake Flutter project whose .env must not be loaded. Never touches a device.
+description: Device-free verification of the installed company ARTEMIS release — release commit, ARTEMIS source tree and uv.lock hash, venv start, both MCP registrations (command, args, safe env, no keys), and an MCP initialize + tools/list smoke test of both servers with no LLM key, from a fake Flutter project whose .env must not be loaded. Never touches a device.
 argument-hint: "[--no-smoke]"
 ---
 
@@ -18,7 +18,8 @@ cover:
 - the release recorded and present on disk;
 - the venv Python starts. A failure here mentioning os error 4551 means Smart App
   Control blocked it; see the plugin's TROUBLESHOOTING;
-- the release commit and an unmodified tree;
+- the release commit, an unmodified tree, and the `components/artemis` source tree
+  matching the pin;
 - the `uv.lock` hash;
 - `artemis` and `artemis-adb` registrations: present, identical to what the
   release expects, `ARTEMIS_KEEP_DEVICE_AWAKE=false`, no API keys in their env;

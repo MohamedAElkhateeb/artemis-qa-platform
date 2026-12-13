@@ -61,8 +61,9 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/artemis_setup.py" install [--replace-forei
 This can take several minutes the first time (git clone plus locked dependency
 install). It:
 
-- clones the pinned tag;
-- refuses to continue unless the commit SHA and the `uv.lock` SHA-256 match the pin;
+- clones the pinned tag of the artemis-platform monorepo;
+- refuses to continue unless the commit SHA, the tree of `components/artemis` and the
+  `uv.lock` SHA-256 all match the pin;
 - builds `.venv` with `uv sync --locked`;
 - runs the device-free smoke test;
 - only then registers both servers.

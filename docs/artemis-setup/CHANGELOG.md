@@ -1,16 +1,25 @@
 # Changelog — artemis-setup
 
-## 1.0.0 — unreleased (prepared 2026-12-13)
+## 1.0.0 — unreleased (prepared 2026-12-13, monorepo)
 
-First version.
+First version. Never published from the standalone `artemis-setup` repository; it is first
+published from the artemis-platform monorepo.
+
+- **Monorepo source (2026-12-13):** the pin (`artemis-release.json`, schema 2) points at the
+  artemis-platform repository, tag `artemis-excp-1.0.0`, commit `7114736`, with
+  `subdir: components/artemis` and `subdir_tree` `1a58a98` (= tree of the reviewed artemis merge
+  `d890187a`, PR 2391). Install refuses a checkout whose `components/artemis` tree differs; the
+  venv, `PYTHONPATH` and smoke test use `components/artemis`; `verify` re-checks the tree.
+  Marketplace id is now `artemis-setup@artemis-platform`. New unit tests: subdir handling, the
+  plan registers the subdir venv, and the pin matches this repository. The isolated E2E checks
+  the tree refusal (29 checks).
 
 - **Commands:** `/artemis-setup:check`, `setup`, `verify`, `update`, `rollback`
   and `uninstall`.
 - **`scripts/artemis_setup.py`:** a standard-library CLI with `check`, `plan`,
   `install`, `register`, `verify`, `update`, `rollback` and `uninstall`.
 - **Release pin:** `excp-1.0.0`, upstream base `351ca84`, patches EXCP-0001
-  to EXCP-0003. The commit stays `PENDING-PUBLICATION` until the ARTEMIS
-  release is merged and tagged.
+  to EXCP-0003 (merged by PR 2391 as `d890187a`).
 - **Install method:**
   - uses a system Python only (Smart App Control safe);
   - runs `uv sync --locked --no-dev` into a per-release `.venv`;

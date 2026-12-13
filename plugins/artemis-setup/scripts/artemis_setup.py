@@ -8,8 +8,9 @@ Standard library only; runs with any Python >= 3.9. Windows first.
 Subcommands
   check      read-only: prerequisites, install state, existing MCP registrations
   plan       read-only: exactly what `install` would do
-  install    clone the pinned release, verify SHA + uv.lock hash, create the venv,
-             register both MCP servers (user scope), verify
+  install    clone the pinned release of the artemis-platform monorepo, verify the
+             commit, the ARTEMIS source tree (components/artemis) and the uv.lock hash,
+             create the venv, register both MCP servers (user scope), verify
   register   (re)register the current release with Claude Code
   verify     device-free verification of the installed + registered release
   update     install the release pinned by this plugin version, keep the old one
@@ -215,8 +216,21 @@ def load_pin(path: Path | None = None) -> dict[str, Any]:
     for key in ("version", "repository", "tag", "commit", "uv_lock_sha256", "servers"):
         if key not in pin:
             raise SetupError(f"Release pin {pin_path} lacks '{key}'")
+    subdir = str(pin.get("subdir") or "").strip("/")
+    if subdir and (Path(subdir).is_absolute() or ".." in Path(subdir).parts):
+        raise SetupError(f"Release pin {pin_path} has an invalid subdir: {subdir}")
+    pin["subdir"] = subdir
     pin["_pin_file"] = str(pin_path)
     return pin
+
+
+def project_dir(checkout: Path, subdir: str | None) -> Path:
+    """The ARTEMIS project (pyproject.toml, uv.lock, .venv) inside a release checkout.
+
+    The monorepo keeps ARTEMIS under ``components/artemis``; an empty subdir means the
+    checkout itself is the ARTEMIS project (the layout of the standalone artemis repo).
+    """
+    return checkout / subdir if subdir else checkout
 
 
 def pin_is_published(pin: dict[str, Any]) -> bool:
@@ -545,7 +559,16 @@ def clone_release(pin: dict[str, Any], source: str, target: Path) -> None:
             f"Tag {pin['tag']} resolves to {head}, but this plugin pins {pin['commit']}. "
             "Refusing to install an unexpected commit."
         )
-    lock = target / "uv.lock"
+    subdir = pin.get("subdir") or ""
+    if subdir:
+        tree = run([git, "rev-parse", f"HEAD:{subdir}"], cwd=target).stdout.strip()
+        if pin.get("subdir_tree") and tree != pin["subdir_tree"]:
+            remove_tree(target)
+            raise SetupError(
+                f"{subdir} at {head} is tree {tree or 'missing'}, but this plugin pins "
+                f"{pin['subdir_tree']}. Refusing to install unexpected ARTEMIS source."
+            )
+    lock = project_dir(target, subdir) / "uv.lock"
     if not lock.is_file() or sha256_file(lock) != pin["uv_lock_sha256"].upper():
         remove_tree(target)
         raise SetupError("uv.lock does not match the pinned SHA-256. Refusing to install.")
@@ -633,6 +656,9 @@ def verify(root: Path, pin: dict[str, Any] | None = None, run_smoke: bool = True
         add("release commit matches state", head == current["commit"], head)
         dirty = run([git, "status", "--porcelain", "--untracked-files=no"], cwd=release)
         add("release tree unmodified", dirty.stdout.strip() == "", dirty.stdout.strip()[:200])
+        if current.get("subdir") and current.get("subdir_tree"):
+            tree = run([git, "rev-parse", f"HEAD:{current['subdir']}"], cwd=release).stdout.strip()
+            add("ARTEMIS source tree matches pin", tree == current["subdir_tree"], tree)
     lock = release / "uv.lock"
     add(
         "uv.lock hash matches pin",
@@ -688,7 +714,8 @@ def cmd_check(args: argparse.Namespace) -> dict[str, Any]:
         "install_root": str(root),
         "claude_config": str(claude_config_path()),
         "plugin_pin": {
-            k: pin.get(k) for k in ("version", "tag", "commit", "repository", "patches")
+            k: pin.get(k)
+            for k in ("version", "tag", "commit", "repository", "subdir", "subdir_tree", "patches")
         },
         "pin_published": pin_is_published(pin),
         "prerequisites": prerequisites(pin),
@@ -707,16 +734,23 @@ def cmd_plan(args: argparse.Namespace) -> dict[str, Any]:
     validate_root(root)
     pin = load_pin()
     prereq = prerequisites(pin)
-    release = release_dir_for(root, pin)
+    checkout = release_dir_for(root, pin)
+    release = project_dir(checkout, pin["subdir"])
     source = args.source or pin["repository"]
+    tree_step = (
+        f"verify {pin['subdir']} tree == {pin.get('subdir_tree')}" if pin["subdir"] else None
+    )
     return {
         "command": "plan",
         "ready": prereq["ready"] and pin_is_published(pin),
         "blockers": prereq["missing"]
         + ([] if pin_is_published(pin) else ["The pinned release is not published yet."]),
         "steps": [
-            f"git clone --depth 1 --branch {pin['tag']} {source} -> {release}",
-            f"verify HEAD == {pin['commit']} and uv.lock SHA-256 == {pin['uv_lock_sha256']}",
+            f"git clone --depth 1 --branch {pin['tag']} {source} -> {checkout}",
+            f"verify HEAD == {pin['commit']}",
+            *([tree_step] if tree_step else []),
+            f"verify {pin['subdir'] + '/' if pin['subdir'] else ''}uv.lock SHA-256 == "
+            f"{pin['uv_lock_sha256']}",
             f"uv sync --locked --no-dev --python {prereq['python']['path']} (venv in {release / '.venv'})",
             "device-free smoke test (MCP initialize + tools/list, no LLM key, no device)",
             "register artemis + artemis-adb with `claude mcp add-json --scope user`",
@@ -740,8 +774,10 @@ def install_release(
             "This plugin version pins an unpublished release (no commit SHA yet). "
             "Nothing was installed."
         )
+    checkout = release_dir_for(root, pin)
+    release = project_dir(checkout, pin["subdir"])
     if register:
-        plan = registration_plan(root, release_dir_for(root, pin))
+        plan = registration_plan(root, release)
         conflicts = [n for n, p in plan.items() if p["action"] == "conflict"]
         if conflicts and not replace_foreign:
             raise SetupError(
@@ -751,21 +787,20 @@ def install_release(
                 "re-run with --replace-foreign."
             )
     state = load_state(root)
-    release = release_dir_for(root, pin)
-    marker = release / COMPLETE_MARKER
+    marker = checkout / COMPLETE_MARKER
     reused = False
     if marker.is_file() and venv_python(release).is_file():
         reused = True  # idempotent: same tag + commit already installed
     else:
         # A directory without the marker is a previous attempt that did not finish.
         # The venv stores absolute paths, so it is built in its final location.
-        if release.exists():
-            remove_tree(release)
+        if checkout.exists():
+            remove_tree(checkout)
         try:
-            clone_release(pin, source, release)
+            clone_release(pin, source, checkout)
             build_venv(release, prereq["python"]["path"])
         except Exception:
-            remove_tree(release)
+            remove_tree(checkout)
             raise
         marker.write_text(json.dumps({"commit": pin["commit"], "at": now()}), encoding="utf-8")
     report = smoke(release, root)
@@ -780,6 +815,9 @@ def install_release(
         "commit": pin["commit"],
         "uv_lock_sha256": pin["uv_lock_sha256"].upper(),
         "path": str(release),
+        "checkout": str(checkout),
+        "subdir": pin["subdir"],
+        "subdir_tree": pin.get("subdir_tree"),
         "python": prereq["python"]["path"],
         "python_version": prereq["python"]["version"],
         "source": source,

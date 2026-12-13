@@ -16,8 +16,8 @@ disable-model-invocation: true
    user first updates the plugin itself:
 
    ```
-   claude plugin marketplace update artemis-setup
-   claude plugin update artemis-setup@artemis-setup
+   claude plugin marketplace update artemis-platform
+   claude plugin update artemis-setup@artemis-platform
    ```
 
 2. Show the user the change: the installed tag and commit → the pinned tag and

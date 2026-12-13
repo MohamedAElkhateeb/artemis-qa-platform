@@ -38,5 +38,5 @@ argument-hint: "[--restore-foreign] [--purge-data]"
    restart Claude Code. The plugin itself is removed separately:
 
    ```
-   claude plugin uninstall artemis-setup@artemis-setup
+   claude plugin uninstall artemis-setup@artemis-platform
    ```

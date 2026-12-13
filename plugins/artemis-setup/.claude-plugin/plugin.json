@@ -2,12 +2,18 @@
   "name": "artemis-setup",
   "displayName": "ARTEMIS Setup",
   "version": "1.0.0",
-  "description": "Installs the company ARTEMIS release (Google ARTEMIS + EXCP patches) into a private virtual environment, registers the artemis and artemis-adb MCP servers for Claude Code, and verifies them without touching a device or needing an LLM key. Commands: check, setup, verify, update, rollback, uninstall.",
+  "description": "Installs the company ARTEMIS release (Google ARTEMIS + EXCP patches, components/artemis of the artemis-platform monorepo) into a private virtual environment, registers the artemis and artemis-adb MCP servers for Claude Code, and verifies them without touching a device or needing an LLM key. Commands: check, setup, verify, update, rollback, uninstall.",
   "author": {
     "name": "ExProtectionProduects"
   },
-  "homepage": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-setup",
-  "repository": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-setup",
+  "homepage": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform",
+  "repository": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform",
   "license": "Proprietary",
-  "keywords": ["artemis", "android", "mcp", "setup", "adb"]
+  "keywords": [
+    "artemis",
+    "android",
+    "mcp",
+    "setup",
+    "adb"
+  ]
 }

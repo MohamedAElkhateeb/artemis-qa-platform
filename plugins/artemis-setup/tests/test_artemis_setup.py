@@ -200,7 +200,13 @@ class Lifecycle(_Env):
 class Pin(_Env):
     def test_shipped_pin_is_well_formed(self):
         pin = s.load_pin()
-        self.assertEqual(pin["tag"], "excp-1.0.0")
+        self.assertEqual(pin["version"], "excp-1.0.0")
+        self.assertEqual(pin["tag"], "artemis-excp-1.0.0")
+        self.assertTrue(pin["repository"].endswith("/_git/artemis-platform"), pin["repository"])
+        self.assertTrue(s.pin_is_published(pin))
+        self.assertEqual(pin["subdir"], "components/artemis")
+        self.assertRegex(pin["subdir_tree"], r"^[0-9a-f]{40}$")
+        self.assertEqual(pin["provenance"]["commit"], "d890187aabfcaadfd50f26dbf900303211d1e241")
         self.assertEqual(pin["patches"], ["EXCP-0001", "EXCP-0002", "EXCP-0003"])
         self.assertRegex(pin["uv_lock_sha256"], r"^[0-9A-F]{64}$")
         self.assertEqual(
@@ -233,6 +239,54 @@ class Pin(_Env):
                 s.install_release(self.root, pin, "src", False, True)
         self.assertIn("artemis-adb", str(ctx.exception))
         self.assertFalse(s.releases_dir(self.root).exists())
+
+    def test_project_dir_and_subdir_validation(self):
+        checkout = self.root / "releases" / "x"
+        self.assertEqual(s.project_dir(checkout, ""), checkout)
+        self.assertEqual(s.project_dir(checkout, "components/artemis"),
+                         checkout / "components" / "artemis")
+        for bad in ("../outside", "components/../../x"):
+            pin_file = self.tmp / "bad-pin.json"
+            pin = json.loads(s.DEFAULT_PIN.read_text(encoding="utf-8"))
+            pin["subdir"] = bad
+            pin_file.write_text(json.dumps(pin), encoding="utf-8")
+            with self.assertRaises(s.SetupError):
+                s.load_pin(pin_file)
+
+    def test_plan_registers_the_subdir_venv(self):
+        pin = s.load_pin()
+        with mock.patch.object(s, "prerequisites",
+                               return_value={"ready": True, "missing": [],
+                                             "python": {"path": "py", "version": "3.13"}}):
+            with mock.patch.object(s, "load_pin", return_value=pin):
+                out = s.cmd_plan(mock.Mock(source="src"))
+        wanted = out["registrations"]["artemis"]["wanted"]
+        self.assertIn(str(Path("components") / "artemis" / ".venv"), wanted["command"])
+        self.assertTrue(wanted["env"]["PYTHONPATH"].endswith(str(Path("components") / "artemis")))
+        self.assertTrue(any("tree ==" in step for step in out["steps"]))
+
+
+class PinMatchesMonorepo(unittest.TestCase):
+    """When run inside an artemis-platform checkout that contains the pinned commit, the pin
+    must describe that commit exactly (tree of components/artemis and the uv.lock blob hash).
+    Skipped elsewhere (for example inside the installed plugin cache)."""
+
+    def test_pin_matches_repository(self):
+        import hashlib
+        import subprocess
+        pin = s.load_pin()
+        repo = HERE.parents[2]
+        def git(*args, text=True):
+            return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=text)
+        if git("cat-file", "-e", pin["commit"] + "^{commit}").returncode != 0:
+            self.skipTest("not inside a checkout that contains the pinned commit")
+        tree = git("rev-parse", f"{pin['commit']}:{pin['subdir']}").stdout.strip()
+        self.assertEqual(tree, pin["subdir_tree"])
+        blob = git("show", f"{pin['commit']}:{pin['subdir']}/uv.lock", text=False).stdout
+        self.assertEqual(hashlib.sha256(blob).hexdigest().upper(), pin["uv_lock_sha256"])
+        tagged = git("rev-parse", "--verify", "--quiet", pin["tag"] + "^{commit}").stdout.strip()
+        if tagged:
+            self.assertEqual(tagged, pin["commit"])
 
 
 if __name__ == "__main__":

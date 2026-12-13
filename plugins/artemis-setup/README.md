@@ -18,6 +18,17 @@ Commands:
 Setup asks before it replaces any MCP registration it did not create, and never
 installs Git, Python, uv or ADB without asking. Windows only.
 
-Colleague guide: `INSTALL.md` at the repository root. Problems:
+It installs ARTEMIS from `components/artemis` of the artemis-platform monorepo at a pinned
+tag, and checks the commit, the ARTEMIS source tree and the `uv.lock` hash before
+installing.
+
+Install (from the artemis-platform marketplace):
+
+```
+claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+claude plugin install artemis-setup@artemis-platform
+```
+
+Colleague guide: `docs/INSTALL.md` at the repository root. Problems:
 `docs/TROUBLESHOOTING.md`. Engine: `scripts/artemis_setup.py` (Python standard
 library only).

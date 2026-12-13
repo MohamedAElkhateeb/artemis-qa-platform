@@ -9,8 +9,9 @@ Nothing outside the work directory is changed:
                            and a foreign 'artemis' registration)
   * the real ~/.claude.json is hashed before and after and must be unchanged.
 
-The ARTEMIS source is a local clone (--artemis-repo). Two local-only tags are
-created there for the run and deleted afterwards:
+The source is a local clone of the artemis-platform monorepo (--artemis-repo; ARTEMIS
+lives in the pin's subdir, components/artemis). Use a scratch clone: two local-only tags
+and a branch are created there for the run and deleted afterwards:
   excp-e2e-a  -> --commit-a (the release candidate)
   excp-e2e-b  -> a throwaway commit on top of it (to exercise update/rollback)
 
@@ -105,13 +106,20 @@ class Runner:
         return json.loads(cfg.read_text(encoding="utf-8")).get("mcpServers", {})
 
 
+SUBDIR = json.loads(BASE_PIN.read_text(encoding="utf-8")).get("subdir", "")
+PREFIX = f"{SUBDIR}/" if SUBDIR else ""
+
+
 def make_pin(work: Path, repo: Path, tag: str, commit: str) -> Path:
     pin = json.loads(BASE_PIN.read_text(encoding="utf-8"))
     pin.update({"version": tag, "tag": tag, "commit": commit})
-    lock = git(repo, "show", f"{commit}:uv.lock")
+    if SUBDIR:
+        pin["subdir_tree"] = git(repo, "rev-parse", f"{commit}:{SUBDIR}")
+    lock = git(repo, "show", f"{commit}:{PREFIX}uv.lock")
     pin["uv_lock_sha256"] = hashlib.sha256(
         subprocess.run(
-            ["git", "show", f"{commit}:uv.lock"], cwd=repo, check=True, capture_output=True
+            ["git", "show", f"{commit}:{PREFIX}uv.lock"], cwd=repo, check=True,
+            capture_output=True,
         ).stdout
     ).hexdigest().upper()
     assert lock  # non-empty
@@ -144,8 +152,8 @@ def main() -> int:
     start_branch = git(repo, "rev-parse", "--abbrev-ref", "HEAD")
     git(repo, "tag", "excp-e2e-a", commit_a)
     git(repo, "switch", "-q", "-c", "excp-e2e-tmp", commit_a)
-    (repo / "excp" / "E2E-MARKER.txt").write_text("e2e throwaway commit\n", encoding="utf-8")
-    git(repo, "add", "excp/E2E-MARKER.txt")
+    (repo / PREFIX / "excp" / "E2E-MARKER.txt").write_text("e2e throwaway commit\n", encoding="utf-8")
+    git(repo, "add", f"{PREFIX}excp/E2E-MARKER.txt")
     git(repo, "-c", "user.name=e2e", "-c", "user.email=e2e@invalid", "commit", "-q", "-m", "e2e")
     commit_b = git(repo, "rev-parse", "HEAD")
     git(repo, "tag", "excp-e2e-b", commit_b)
@@ -188,6 +196,19 @@ def main() -> int:
                  not rel_root.exists() or not any(rel_root.iterdir()),
                  [p.name for p in rel_root.iterdir()] if rel_root.exists() else None)
 
+        if SUBDIR:
+            bad_tree = json.loads(pin_a.read_text(encoding="utf-8"))
+            bad_tree["subdir_tree"] = "0" * 40
+            badt = work / "pin-bad-tree.json"
+            badt.write_text(json.dumps(bad_tree), encoding="utf-8")
+            res = r.setup_cli("install", "--source", src, "--replace-foreign", pin=badt)
+            r.record("install refuses ARTEMIS source whose tree does not match the pin",
+                     not res.get("ok") and "Refusing to install unexpected ARTEMIS source"
+                     in res.get("error", ""), res.get("error"))
+            r.record("…and registered nothing, left no release",
+                     r.servers()["artemis"] == FOREIGN
+                     and (not rel_root.exists() or not any(rel_root.iterdir())))
+
         res = r.setup_cli("install", "--source", src, "--replace-foreign", pin=pin_a)
         r.record("install --replace-foreign", res.get("ok"), res.get("error") or res.get("verify"))
         servers = r.servers()
@@ -215,6 +236,10 @@ def main() -> int:
                  [c for c in res.get("checks", []) if not c["ok"]])
         r.record("verify ran the three smoke checks",
                  sum(1 for c in res.get("checks", []) if c["check"].startswith("smoke ")) == 3)
+        if SUBDIR:
+            r.record("verify checked the ARTEMIS source tree",
+                     any(c["check"] == "ARTEMIS source tree matches pin" and c["ok"]
+                         for c in res.get("checks", [])))
 
         res = r.setup_cli("update", "--source", src, pin=pin_b)
         r.record("update to second release", res.get("ok") and res.get("changed"),

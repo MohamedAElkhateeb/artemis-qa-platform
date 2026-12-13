@@ -6,14 +6,16 @@ MCP servers must stay identical, and the script checks this. No device is used.
 
 ```
 cd plugins/artemis-setup
-python tests/e2e_isolated.py --artemis-repo <local clone of Common Project/artemis> ^
+python tests/e2e_isolated.py --artemis-repo <scratch clone of the artemis-platform monorepo> ^
     --commit-a <release commit> --work <empty dir outside temp> --json-out e2e.json
 ```
 
 The script creates two local tags (`excp-e2e-a`, `excp-e2e-b`) and a throwaway
 branch in the given clone, and deletes them at the end. It never pushes.
 
-It checks 26 things:
+It checks 29 things (26 before the monorepo; the monorepo layout adds: a pin whose
+`components/artemis` tree does not match is refused and leaves nothing behind (2 checks),
+and verify checks the ARTEMIS source tree):
 
 **Conflict handling**
 - prerequisites;
