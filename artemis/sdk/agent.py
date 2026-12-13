@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0003, 2026-12-13):
+# load_dotenv uses the ARTEMIS env file instead of searching the cwd.
+# See excp/patches/EXCP-0003-env-isolation.md.
 
 import asyncio
 import inspect
@@ -41,6 +45,7 @@ from artemis.context import (
 )
 from artemis.data_engine.engine import DataEngine
 from artemis.graph.state import State
+from artemis.config.paths import get_env_file
 from artemis.runtime import trace_store
 from artemis.runtime.cancel_requests import watch_for_cancel_request
 from artemis.sdk.run_outcome import attach_test_summary, resolve_trace_suffix
@@ -53,7 +58,8 @@ from third_party.mobile_use.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-load_dotenv()
+# EXCP-0003: never search the caller's working directory for a .env file.
+load_dotenv(dotenv_path=get_env_file())
 
 
 __all__ = ["Agent", "TOutput", "attach_test_summary", "resolve_trace_suffix", "run_tuning_summary"]
