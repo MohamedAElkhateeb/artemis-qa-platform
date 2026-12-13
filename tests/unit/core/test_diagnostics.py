@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0002, 2026-12-13):
+# the probe-structure test covers both the optional and the required mode.
+# See excp/patches/EXCP-0002-optional-llm-credentials.md.
 
 """Unit tests for Artemis System Diagnostics & Readiness Engine."""
 
@@ -354,11 +358,15 @@ async def test_adb_probe_prefers_unlocked_device_when_one_is_locked(monkeypatch)
 
 
 @pytest.mark.asyncio
-async def test_llm_credentials_probe_structure():
+async def test_llm_credentials_probe_structure(monkeypatch):
     """Verify LLMCredentialsProbe returns correct category and schema."""
     probe = LLMCredentialsProbe()
     assert probe.probe_id == "gemini_api_key"
     assert probe.category == ProbeCategory.CREDENTIALS
+    # EXCP-0002: optional by default, a blocker only when ARTEMIS_REQUIRE_LLM is set.
+    monkeypatch.delenv("ARTEMIS_REQUIRE_LLM", raising=False)
+    assert probe.is_blocker is False
+    monkeypatch.setenv("ARTEMIS_REQUIRE_LLM", "true")
     assert probe.is_blocker is True
 
     result: ProbeResult = await probe.probe()
