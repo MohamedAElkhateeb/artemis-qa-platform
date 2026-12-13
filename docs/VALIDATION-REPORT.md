@@ -11,7 +11,7 @@ results also hold for those sources.
 
 | # | Check | Result | Evidence |
 |---|---|---|---|
-| 1 | ARTEMIS full unit suite (`tests/unit tests/tools packages/artemis-client/tests`, Python 3.13) | **PASS** with one known flake: 2563 passed, 1 failed, 9 skipped. The failure `test_mcp_stdio_handshake_immediate_input` (6-second timing limit, run under CPU load) passed 3/3 when re-run in isolation; it showed the same behaviour on the standalone repo | pytest summary; 3 re-runs `1 passed` |
+| 1 | ARTEMIS full unit suite (`tests/unit tests/tools packages/artemis-client/tests`, Python 3.13), re-run on an idle machine (CPU 6 %, nothing else running) | **PASS** | 2564 passed, 0 failed, 9 skipped, 8 deselected by upstream's default marker filter (`android`, `e2e`, `integration`, `cloud`, `manual`); 178.8 s. An earlier run under load had one timing failure in `test_mcp_stdio_handshake_immediate_input` (6-second limit) |
 | 1b | ruff check / format (648 files) | PASS | `All checks passed!`, `648 files already formatted` |
 | 2 | ARTEMIS smoke: both MCP servers, no LLM key, project `.env` ignored, keep-awake off | PASS | `env-isolation`, `mcp:artemis`, `mcp:artemis-adb` PASS |
 | 3a | ARTEMIS component gate (`excp/scripts/check_forbidden_paths.py` on `d890187a` vs Google base `351ca84`) | PASS | `RESULT: PASS (0 problem(s))` |
@@ -24,6 +24,7 @@ results also hold for those sources.
 | 8 | QA report and Postman reproducibility: DO-NOT-SEND warning from the profile, production / unknown host refused | PASS | G4, G5, G6 ×3 in the golden run |
 | 9 | Marketplace install from a **local path** in an isolated config: add, install both plugins, list | PASS | integration steps 1–7 |
 | 10 | Cross-component integration (isolated config): installed setup plugin + shipped pin installs `artemis-excp-1.0.0` from a clone carrying the tag; verify (commit, ARTEMIS tree, uv.lock, registrations, 3 smoke checks); `claude mcp list` → `artemis` and `artemis-adb` **Connected**; every `artemis-adb` tool the QA plugin uses is served; QA `device_gate.artemis_info` reads the installed ARTEMIS commit, clean tree and adbutils; uninstall; real config unchanged | PASS | 21/21 |
+| 10b | Tag/pin agreement: annotated `artemis-excp-1.0.0` → `7114736`, whose `components/artemis` has all 833 paths of `d890187a` (identical modes and blobs); setup's `clone_release()` over `file://` with `--depth 1` accepts the shipped pin (HEAD, tree, `uv.lock` hash, clean `git status`) and refuses a wrong commit, a wrong tree and a wrong lock hash, leaving nothing behind | PASS | shallow clone of 1 commit |
 | 11 | Existing functionality preserved | PASS | QA plugin tree identical to 1.0.0 and its 193 tests + golden diff pass; ARTEMIS tree identical to the reviewed release; setup behaviour identical except the source (E2E) |
 
 ## Not run
