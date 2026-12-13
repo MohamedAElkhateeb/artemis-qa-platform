@@ -17,7 +17,7 @@ artemis-platform/
 │   │   ├── tests/                      unit tests + isolated end-to-end test
 │   │   └── docs/                       troubleshooting, E2E notes
 │   └── artemis-flutter-qa/             plugin: Flutter QA (skill, references, scripts, schemas,
-│                                       templates, tests) — byte-identical to its 1.0.0 release
+│                                       templates, tests)
 ├── docs/                               colleague guide, checklist, architecture, maintenance,
 │   ├── artemis-setup/                  migration; repository-level documents of the former
 │   └── artemis-flutter-qa/             standalone repositories

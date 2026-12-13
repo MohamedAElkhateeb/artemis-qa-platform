@@ -147,6 +147,18 @@ class CoreGuards(unittest.TestCase):
                 m = ARABIC.search(text)
                 self.assertIsNone(m, f'{rel}: Arabic character at offset {m.start() if m else -1}')
 
+    def test_no_former_repository_references(self):
+        # The standalone repositories were merged into artemis-platform and deleted: no install id,
+        # marketplace or URL may point at them. Built by concatenation so this file does not match.
+        former = ['_git/' + 'artemis-flutter-qa', '_git/' + 'artemis-setup',
+                  'artemis-flutter-qa@' + 'artemis-flutter-qa', 'artemis-setup@' + 'artemis-setup']
+        for rel, text in self.files.items():
+            for term in former:
+                with self.subTest(file=rel, term=term):
+                    self.assertNotIn(term, text, f'{rel} names a deleted repository')
+        manifest = self.files['.claude-plugin/plugin.json']
+        self.assertRegex(manifest, r'"repository": "https://[^"]+/_git/artemis-platform"')
+
     def test_reference_index_matches_files(self):
         text = self.files[SKILL_MD]
         listed = dict(re.findall(r'^\| `references/([\w.-]+\.md)` \|.*\| (available|planned)[^|]*\|$', text, re.M))

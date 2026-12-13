@@ -7,7 +7,7 @@ and credential environment variables. The plugin (Core) and the project package 
 personal path, host credential or key.
 
 **The Core is a Claude Code plugin.** It is installed from the team marketplace
-(`claude plugin install artemis-flutter-qa@artemis-flutter-qa`) into the plugin cache;
+(`claude plugin install artemis-flutter-qa@artemis-platform`) into the plugin cache;
 `${CLAUDE_PLUGIN_ROOT}` is that installed folder. Installing it does **not** install or configure
 ARTEMIS, register its MCP servers or connect a device: section 2 does that, once per machine.
 
@@ -27,8 +27,16 @@ project's `build.instructions` say the tester builds the app.
 
 ## 2. ARTEMIS and MCP (machine configuration)
 
-1. Install ARTEMIS in a folder of your choice (`<ARTEMIS_DIR>`) with its own virtual environment.
-2. Register both servers at user scope (never in the repository):
+1. **Install and register ARTEMIS with the `artemis-setup` plugin** (same marketplace:
+   `claude plugin install artemis-setup@artemis-platform`). Run `/artemis-setup:check`, then
+   `/artemis-setup:setup`, restart Claude Code, then `/artemis-setup:verify`. It installs the pinned
+   company ARTEMIS release and registers both servers at user scope under exactly the names this
+   skill uses (`artemis`, `artemis-adb`), with no LLM key. If `artemis` and `artemis-adb` are already
+   registered, do not register them again: run `/artemis-setup:verify` instead. Never edit those
+   registrations by hand.
+2. **Fallback only** — when `artemis-setup` cannot be used on this machine and the user asks for a
+   manual install: install ARTEMIS in a folder of their choice (`<ARTEMIS_DIR>`) with its own virtual
+   environment, and register both servers at user scope (never in the repository):
    ```
    claude mcp add artemis -s user -e PYTHONUNBUFFERED=1 -e PYTHONPATH=<ARTEMIS_DIR> -- <PYTHON> -m mcp_server
    claude mcp add artemis-adb -s user -e PYTHONPATH=<ARTEMIS_DIR> -- <PYTHON> -m artemis.mcp.adb_server
@@ -84,3 +92,4 @@ in the plugin folder). It never touches a run's `evidence/`, `results.json`, `ru
 |---|---|---|
 | 2026-12-10 | 1 | First version (M15). |
 | 2026-12-13 | 1 | Editorial (plugin packaging): the Core is installed as a Claude Code plugin; self-test path from the installed plugin. No rule changed. |
+| 2026-12-13 | 1 | Editorial (plugin 1.0.1): install id `artemis-flutter-qa@artemis-platform`; section 2 installs ARTEMIS with the `artemis-setup` plugin, the manual registration is a fallback. No testing rule, status, schema or output changed. |
