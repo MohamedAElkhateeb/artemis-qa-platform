@@ -1,0 +1,17 @@
+{
+  "_comment": "Template only. Replace <ARTEMIS_DIR> with the folder where ARTEMIS is installed on THIS machine, and <PYTHON> with its virtual-environment Python (Windows: <ARTEMIS_DIR>\\.venv\\Scripts\\python.exe, macOS/Linux: <ARTEMIS_DIR>/.venv/bin/python). Register with `claude mcp add` (user scope) as shown in references/01-install.md, or put the mcpServers block in the machine's own MCP configuration. Never commit a filled copy, and never add an LLM key: this skill uses no LLM provider.",
+  "mcpServers": {
+    "artemis": {
+      "type": "stdio",
+      "command": "<PYTHON>",
+      "args": ["-m", "mcp_server"],
+      "env": {"PYTHONUNBUFFERED": "1", "PYTHONPATH": "<ARTEMIS_DIR>"}
+    },
+    "artemis-adb": {
+      "type": "stdio",
+      "command": "<PYTHON>",
+      "args": ["-m", "artemis.mcp.adb_server"],
+      "env": {"PYTHONPATH": "<ARTEMIS_DIR>"}
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema": 2,
+  "version": "excp-1.0.0",
+  "repository": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform",
+  "tag": "artemis-excp-1.0.0",
+  "commit": "71147367640309b6cc4045f6e1a9a55e5ebf92b4",
+  "subdir": "components/artemis",
+  "subdir_tree": "1a58a985d68a03d4a36f53f54d4875bca202e23a",
+  "subdir_tree_of": "`git rev-parse <commit>:components/artemis`; equals the tree of the reviewed artemis merge commit d890187a (PR 2391)",
+  "provenance": {
+    "repository": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis",
+    "commit": "d890187aabfcaadfd50f26dbf900303211d1e241",
+    "pull_request": 2391,
+    "release_branch_commit": "fc6278065faf75f42c41073d8fc2706e71f4705c"
+  },
+  "upstream": {
+    "repository": "https://github.com/google/artemis",
+    "base_commit": "351ca8422f7b5b54e80a9c1ce03a222e02415b6b"
+  },
+  "patches": [
+    "EXCP-0001",
+    "EXCP-0002",
+    "EXCP-0003"
+  ],
+  "uv_lock_sha256": "2C63863DD5827482D7E206A887219C6438CE61DC494D9CC596F862378DECC19A",
+  "uv_lock_sha256_of": "the committed components/artemis/uv.lock blob (LF line endings), i.e. `git show <commit>:components/artemis/uv.lock`",
+  "python": {
+    "supported": [
+      "3.13",
+      "3.12"
+    ],
+    "source": "system CPython (python.org or Microsoft Store); uv-managed Python is not used"
+  },
+  "servers": {
+    "artemis": {
+      "module": "mcp_server",
+      "required_tools": [
+        "mobile_get_device_state",
+        "mobile_diagnose",
+        "mobile_run_task",
+        "mobile_manage_task",
+        "mobile_inspect_trace"
+      ]
+    },
+    "artemis-adb": {
+      "module": "artemis.mcp.adb_server",
+      "required_tools": [
+        "tap",
+        "long_press_on",
+        "swipe",
+        "back",
+        "launch_app",
+        "stop_app",
+        "open_link",
+        "focus_and_input_text",
+        "focus_and_clear_text",
+        "erase_one_char",
+        "press_key",
+        "take_screenshot",
+        "get_ui_hierarchy",
+        "list_devices",
+        "select_device"
+      ]
+    }
+  },
+  "license": {
+    "artemis": "Apache-2.0 (Google LLC), modified by EXCP — see components/artemis/LICENSE and components/artemis/NOTICE-EXCP.md",
+    "third_party": "components/artemis/third_party/mobile_use: Apache-2.0 (Minitap), see its LICENSE and NOTICE"
+  }
+}

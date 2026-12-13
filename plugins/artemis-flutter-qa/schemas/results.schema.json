@@ -1,0 +1,127 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "flutter-qa run results (<runs.dir>/run-YYYY-MM-DD-<env>/results.json), schema v2",
+ "description": "Documents the existing results format (D13: unchanged). render_report.py is the full validator (evidence files, FAIL fields, defect links, API citations). append_result.py validates each new entry against the $defs below before writing it. Extra keys are allowed, as in earlier runs. Every string is checked for secrets (tokens, passwords, Authorization values); phone numbers and names are allowed in evidence.",
+ "type": "object",
+ "required": ["run", "scenarios"],
+ "properties": {
+  "run": {"$ref": "#/$defs/run"},
+  "scenarios": {"type": "array", "items": {"$ref": "#/$defs/scenario"}},
+  "defects": {"type": "array", "items": {"$ref": "#/$defs/defect"}},
+  "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+  "ambiguities": {"type": "array", "items": {"$ref": "#/$defs/ambiguity"}},
+  "proposed": {"type": "array", "items": {"$ref": "#/$defs/proposed"}},
+  "requirements": {"type": "array"},
+  "evidence_meta": {"type": "object"},
+  "revision_log": {"type": "object"}
+ },
+ "$defs": {
+  "run": {
+   "type": "object",
+   "properties": {
+    "schema_version": {"type": "integer", "enum": [1, 2]},
+    "app": {"type": "string"}, "build": {"type": "string"}, "build_source": {"type": "string"},
+    "environment": {"type": "string"}, "tenant": {"type": "string"}, "account": {"type": "string"},
+    "device": {"type": "string"}, "tester": {"type": "string"}, "date": {"type": "string"}, "run_window": {"type": "string"},
+    "preflight": {"type": "array", "items": {"$ref": "#/$defs/preflight"}},
+    "side_effects": {"type": "array", "items": {"$ref": "#/$defs/side_effect"}},
+    "limitations": {"type": "array"}, "not_done": {"type": "array"}, "sources": {"type": "object"}
+   }
+  },
+  "scenario": {
+   "type": "object",
+   "required": ["id", "suite", "title", "status", "device_executed"],
+   "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "suite": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "status": {"type": "string", "enum": ["PASS", "FAIL", "BLOCKED", "NEEDS MORE EVIDENCE", "NOT TESTED", "NOT APPLICABLE", "NOT RUN"]},
+    "original_status": {"type": "string", "enum": ["PASS", "FAIL", "BLOCKED", "NEEDS MORE EVIDENCE", "NOT TESTED", "NOT APPLICABLE", "NOT RUN"]},
+    "device_executed": {"type": "boolean"},
+    "device_executed_basis": {"type": "string"},
+    "priority": {"type": "string"},
+    "refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "preconditions": {"type": "string"},
+    "steps": {"type": "array"},
+    "expected": {"type": "string"},
+    "actual": {"type": "string"},
+    "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "api": {"type": "array", "items": {"$ref": "#/$defs/api_call"}},
+    "code_evidence": {"type": "array", "items": {"type": "object", "required": ["file"], "properties": {"file": {"type": "string"}, "lines": {"type": "string"}, "note": {"type": "string"}, "snippet": {"type": "string"}}}},
+    "owner": {"type": "string", "enum": ["Backend", "Flutter", "Shared", "Product", "Environment", "Unknown"]},
+    "severity": {"type": "string", "enum": ["Critical", "Major", "Minor", "Low"]},
+    "cycle_blocker": {"type": "boolean"},
+    "defect_ids": {"type": "array", "items": {"type": "string"}},
+    "related_ids": {"type": "array", "items": {"type": "string"}},
+    "reason": {"type": "string"}, "blocked_reason": {"type": "string"}, "triage_reason": {"type": "string"},
+    "impact": {"type": "string"}, "notes": {"type": "string"}, "environment": {"type": "string"},
+    "retest": {"type": "object"}
+   }
+  },
+  "api_call": {
+   "type": "object",
+   "required": ["method", "path"],
+   "properties": {
+    "method": {"type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]},
+    "path": {"type": "string", "minLength": 1},
+    "status": {"type": "integer"},
+    "ms": {"type": "integer"},
+    "params": {"type": "string"},
+    "environment": {"type": "string"},
+    "evidence_excerpt": {"type": "string"}
+   }
+  },
+  "defect": {
+   "type": "object",
+   "required": ["id", "title", "owner", "severity", "scenarios"],
+   "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "suite": {"type": "string"},
+    "owner": {"type": "string", "enum": ["Backend", "Flutter", "Shared", "Product", "Environment"]},
+    "severity": {"type": "string", "enum": ["Critical", "Major", "Minor", "Low"]},
+    "scenarios": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "primary_scenario": {"type": "string"},
+    "cycle_blocker": {"type": "boolean"},
+    "refs": {"type": "array"}, "evidence": {"type": "array"}, "related_ids": {"type": "array"},
+    "same_cause_check": {"type": "string"}, "note": {"type": "string"}, "status": {"type": "string"},
+    "first_seen": {"type": "string"}, "fix": {"type": "string"}
+   }
+  },
+  "preflight": {
+   "type": "object",
+   "required": ["id", "title", "status"],
+   "properties": {
+    "id": {"type": "string", "minLength": 1}, "title": {"type": "string"},
+    "status": {"type": "string", "enum": ["PASS", "FAIL", "PARTIAL", "NOT CAPTURED"]},
+    "original_status": {"type": "string"},
+    "actual": {"type": "string"}, "source": {"type": "string"}, "time": {"type": "string"}, "evidence": {"type": "array"}
+   }
+  },
+  "side_effect": {
+   "description": "An object (written by append_result.py); earlier runs also hold plain sentences, which stay valid.",
+   "required": ["type", "item", "scenario"],
+   "properties": {
+    "type": {"type": "string", "minLength": 1}, "item": {"type": "string", "minLength": 1}, "scenario": {"type": "string"},
+    "detail": {"type": "string"}, "time": {"type": "string"}, "evidence": {"type": "array"}
+   }
+  },
+  "observation": {
+   "type": "object",
+   "required": ["id", "text"],
+   "properties": {"id": {"type": "string"}, "suite": {"type": "string"}, "text": {"type": "string", "minLength": 1},
+                  "severity": {"type": "string"}, "evidence": {"type": "array"}}
+  },
+  "ambiguity": {
+   "type": "object",
+   "required": ["ref", "question"],
+   "properties": {"ref": {"type": "string"}, "suite": {"type": "string"}, "question": {"type": "string", "minLength": 1},
+                  "evidence": {"type": "array"}}
+  },
+  "proposed": {
+   "type": "object",
+   "required": ["title", "reason"],
+   "properties": {"title": {"type": "string", "minLength": 1}, "suite": {"type": "string"}, "reason": {"type": "string", "minLength": 1}}
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "flutter-qa performance data (<QA_DIR>/perf/perf.json), written by build_perf_report.py",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["perf_version", "run", "app", "authorized_by", "thresholds_ms", "summary", "not_measured", "endpoints", "calls"],
+ "properties": {
+  "perf_version": {"type": "string", "enum": ["1"]},
+  "run": {"type": "string", "minLength": 1},
+  "app": {"type": "string"},
+  "authorized_by": {"type": "string", "minLength": 1},
+  "thresholds_ms": {"type": "object"},
+  "summary": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["calls", "endpoints", "FAST", "MEDIUM", "SLOW", "NOT MEASURED"],
+   "properties": {"calls": {"type": "integer"}, "endpoints": {"type": "integer"}, "FAST": {"type": "integer"},
+                  "MEDIUM": {"type": "integer"}, "SLOW": {"type": "integer"}, "NOT MEASURED": {"type": "integer"}}
+  },
+  "not_measured": {"type": "array", "items": {"type": "object", "required": ["item", "reason"]}},
+  "endpoints": {
+   "type": "array",
+   "items": {"type": "object", "required": ["method", "path", "calls", "measured", "class_of_max", "captures"],
+             "properties": {"class_of_max": {"type": "string", "enum": ["FAST", "MEDIUM", "SLOW", "NOT MEASURED"]}}}
+  },
+  "calls": {
+   "type": "array",
+   "items": {"type": "object", "required": ["capture", "n", "method", "path", "class"],
+             "properties": {"class": {"type": "string", "enum": ["FAST", "MEDIUM", "SLOW", "NOT MEASURED"]}}}
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "artemis-platform",
+  "owner": {
+    "name": "ExProtectionProduects"
+  },
+  "description": "Company marketplace for ARTEMIS on Claude Code: artemis-setup installs and registers the company ARTEMIS release; artemis-flutter-qa runs Flutter QA on Android through it.",
+  "plugins": [
+    {
+      "name": "artemis-setup",
+      "source": "./plugins/artemis-setup",
+      "description": "Install, register, verify, update, roll back and uninstall the company ARTEMIS release (components/artemis) for Claude Code.",
+      "category": "development",
+      "tags": ["artemis", "android", "mcp", "setup"]
+    },
+    {
+      "name": "artemis-flutter-qa",
+      "source": "./plugins/artemis-flutter-qa",
+      "description": "Generic mobile QA for Flutter apps on Android with Claude as the test brain and ARTEMIS as the device layer. Needs the artemis and artemis-adb MCP servers (install artemis-setup first).",
+      "category": "testing",
+      "tags": ["flutter", "qa", "android", "artemis"]
+    }
+  ]
+}

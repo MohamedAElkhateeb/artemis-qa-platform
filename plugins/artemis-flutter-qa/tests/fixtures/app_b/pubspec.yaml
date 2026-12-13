@@ -1,0 +1,11 @@
+name: shop_lite
+description: Synthetic fixture app for flutter-qa tests (not a real product).
+version: 2.1.0+7
+environment:
+  sdk: ^3.5.0
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: ^5.4.0
+  pretty_dio_logger: ^1.4.0
+  get_it: ^7.6.0

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "flutter-qa/project.schema.json",
+  "title": "flutter-qa project profile (.qa/[<app>/]project.toml)",
+  "description": "Single source of the profile keys. scripts/qa_profile.py reads this file and validates a subset of JSON Schema (type, required, properties, additionalProperties, propertyNames, enum, pattern, minItems, minLength, minProperties, items) plus the x- annotations: x-group (cache invalidation group), x-free-text (personal-data scan), x-regex (must compile; excluded from the secret scan), x-account (strict number rule). Cross-field rules (hosts, paths, uniqueness) are in qa_profile.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "environments", "runs", "capture", "report"],
+  "properties": {
+    "schema_version": {"type": "integer", "enum": [1], "x-group": "meta"},
+    "project": {
+      "type": "object", "additionalProperties": false, "x-group": "execution",
+      "required": ["app_id", "display_name", "platform"],
+      "properties": {
+        "app_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$", "description": "Android application id (dumpsys package, build check)."},
+        "display_name": {"type": "string", "minLength": 1, "x-free-text": true, "description": "App name shown in report titles."},
+        "platform": {"type": "string", "enum": ["android"]}
+      }
+    },
+    "environments": {
+      "type": "object", "additionalProperties": false, "x-group": "execution",
+      "required": ["default", "production_hosts", "targets"],
+      "properties": {
+        "default": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,15}$"},
+        "production_hosts": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"}, "description": "Production domains. A host is production when it equals one of them or is a subdomain of one (label boundary). Required and never empty (fail-closed)."},
+        "ignored_host_prefixes": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$"}, "description": "Hosts starting with one of these are skipped (e.g. a shared CMS), unless the host contains a production domain."},
+        "targets": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": {"pattern": "^[a-z][a-z0-9-]{0,15}$"},
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["hosts"],
+            "properties": {
+              "hosts": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$"}, "description": "Exact backend hosts (no scheme, no port)."},
+              "requires_approval": {"type": "boolean", "description": "true = the user must approve testing on this environment for each run."}
+            }
+          }
+        }
+      }
+    },
+    "runs": {
+      "type": "object", "additionalProperties": false, "x-group": "execution", "required": ["dir"],
+      "properties": {"dir": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$", "description": "Run folder root, relative to the project root. Must be git-ignored before a run is created."}}
+    },
+    "sources": {
+      "type": "object", "additionalProperties": false, "x-group": "paths",
+      "properties": {
+        "docs": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "kind", "path"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"},
+              "kind": {"type": "string", "enum": ["business_logic", "user_flow", "decisions", "api", "other"]},
+              "path": {"type": "string", "minLength": 1, "description": "Relative path or glob."},
+              "id_patterns": {"type": "array", "items": {"type": "string", "x-regex": true}},
+              "status_hint": {"type": "string", "enum": ["unknown", "observed"], "description": "Never 'approved': approval lives in approvals.md (Gate 2)."},
+              "note": {"type": "string", "x-free-text": true}
+            }
+          }
+        },
+        "catalogs": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "path", "tc_id_pattern"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"},
+              "feature": {"type": "string", "minLength": 1, "x-free-text": true},
+              "path": {"type": "string", "minLength": 1},
+              "tc_id_pattern": {"type": "string", "x-regex": true},
+              "read_only": {"type": "boolean"},
+              "note": {"type": "string", "x-free-text": true}
+            }
+          }
+        }
+      }
+    },
+    "catalog": {
+      "type": "object", "additionalProperties": false, "x-group": "paths",
+      "properties": {
+        "id_prefix": {"type": "string", "pattern": "^[A-Z][A-Z0-9]{1,9}$", "description": "Prefix for generated test-case IDs: <id_prefix>-TC-NNN (enforced by catalog_lint.py), e.g. EX-TC-001."},
+        "dir": {"type": "string", "minLength": 1, "description": "Folder for generated catalog files, relative to the project package."}
+      }
+    },
+    "capture": {
+      "type": "object", "additionalProperties": false, "x-group": "capture", "required": ["adapter"],
+      "properties": {
+        "adapter": {"type": "string", "enum": ["pretty_dio", "none"]},
+        "keep_headers": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"}, "description": "Lower-case request headers kept in evidence."},
+        "tenant_header": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": "Exact header name that carries the tenant id, if any."}
+      }
+    },
+    "report": {
+      "type": "object", "additionalProperties": false, "x-group": "report", "required": ["name_prefix"],
+      "properties": {"name_prefix": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$", "description": "Used in report and Postman file names and titles."}}
+    },
+    "safety": {
+      "type": "object", "additionalProperties": false, "x-group": "report",
+      "properties": {
+        "no_send": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["path", "message", "evidence"],
+            "properties": {
+              "path": {"type": "string", "pattern": "^/\\S*$"},
+              "message": {"type": "string", "pattern": "DO NOT SEND", "x-free-text": true, "description": "Copied verbatim into the Postman request description."},
+              "evidence": {"type": "string", "minLength": 1, "x-free-text": true}
+            }
+          }
+        }
+      }
+    },
+    "build": {
+      "type": "object", "additionalProperties": false, "x-group": "execution",
+      "properties": {
+        "instructions": {"type": "string", "x-free-text": true, "description": "How to install a test build whose HTTP logger is active."},
+        "flutter_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$", "description": "Expected Flutter version, if the project pins one."}
+      }
+    },
+    "account": {
+      "type": "object", "additionalProperties": false, "x-group": "execution",
+      "properties": {"description": {"type": "string", "x-free-text": true, "x-account": true, "description": "Role of the test account only. No phone, id, password or name."}}
+    },
+    "credentials": {
+      "type": "object", "additionalProperties": false, "x-group": "execution",
+      "properties": {"env_vars": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}, "description": "Names (never values) of the environment variables that hold credentials."}}
+    }
+  }
+}

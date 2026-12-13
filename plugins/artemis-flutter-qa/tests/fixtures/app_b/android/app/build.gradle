@@ -1,0 +1,17 @@
+android {
+    namespace "com.example.shoplite"
+    defaultConfig {
+        applicationId "com.example.shoplite"
+        minSdkVersion 21
+    }
+    flavorDimensions "env"
+    productFlavors {
+        uat {
+            dimension "env"
+            applicationIdSuffix ".uat"
+        }
+        prod {
+            dimension "env"
+        }
+    }
+}
