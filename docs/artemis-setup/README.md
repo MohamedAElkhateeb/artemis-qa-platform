@@ -1,3 +1,7 @@
+> **Superseded (2026-12-13):** this document comes from the former standalone `artemis-setup` repository.
+> Install from the single `artemis-platform` marketplace instead: see `docs/INSTALL.md` at the
+> repository root. Kept for history; the original text follows unchanged.
+
 # artemis-setup — Claude Code plugin marketplace
 
 One plugin, **ARTEMIS Setup** (`artemis-setup@artemis-setup`). It installs the

@@ -1,3 +1,7 @@
+> **Superseded (2026-12-13):** this document comes from the former standalone `artemis-setup` repository.
+> Install from the single `artemis-platform` marketplace instead: see `docs/INSTALL.md` at the
+> repository root. Kept for history; the original text follows unchanged.
+
 # Colleague trial — acceptance checklist
 
 **Status: NOT RUN.** Every item below is `NOT RUN` until a colleague completes it
