@@ -71,9 +71,11 @@ SECRET_PATTERNS = [
 ]
 
 PERSONAL_PATH_PATTERNS = [
-    (re.compile(r"(?i)\b[A-Z]:\\Users\\(?!<|%|\{|\$)[^\\\s\"'`]+"), "personal Windows path"),
-    (re.compile(r"(?i)\b[A-Z]:/Users/(?!<|%|\{|\$)[^/\s\"'`]+"), "personal Windows path"),
-    (re.compile(r"(?i)\bC:\\Tools\\artemis\b"), "local ARTEMIS clone path"),
+    (
+        re.compile(r"(?i)\b[A-Z]:(?:\\{1,2}|/)Users(?:\\{1,2}|/)(?!<|%|\{|\$)[^\\/\s\"'`]+"),
+        "personal Windows path",
+    ),
+    (re.compile(r"(?i)\bC:(?:\\{1,2}|/)Tools(?:\\{1,2}|/)artemis\b"), "local ARTEMIS clone path"),
     (re.compile(r"/home/(?!u/|user/|runner/|<)[a-z][a-z0-9_\-]+/"), "personal Linux path"),
     (re.compile(r"/Users/(?!<|user/|Shared/)[A-Za-z][A-Za-z0-9_\-]+/"), "personal macOS path"),
 ]
