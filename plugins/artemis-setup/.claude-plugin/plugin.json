@@ -1,7 +1,7 @@
 {
   "name": "artemis-setup",
   "displayName": "ARTEMIS Setup",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Installs the company ARTEMIS release (Google ARTEMIS + EXCP patches, components/artemis of the artemis-platform monorepo) into a private virtual environment, registers the artemis and artemis-adb MCP servers for Claude Code, and verifies them without touching a device or needing an LLM key. Commands: check, setup, verify, update, rollback, uninstall.",
   "author": {
     "name": "ExProtectionProduects"

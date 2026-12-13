@@ -57,6 +57,8 @@ verify checks the ARTEMIS source tree, and the installed checkout shows no chang
 | Date | ARTEMIS commit | Machine | Result |
 |---|---|---|---|
 | 2026-12-13 | `fc6278065faf` (local, unpublished) | Windows 11 Pro 26300, Smart App Control on, Store CPython 3.13.14, uv 0.13.9 | **26/26 PASS** |
+| 2026-12-13 | `7114736` (tag `artemis-excp-1.0.0`, local artemis-platform monorepo before publication) | same | **30/30 PASS** |
+| 2026-12-13 | `7114736` (tag `artemis-excp-1.0.0`, fresh clone of the published Azure artemis-platform `main`, PR 2395 merge `dddb863`) | same | **30/30 PASS** |
 
 The first runs found three bugs, all fixed before the passing run:
 

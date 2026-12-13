@@ -1,9 +1,30 @@
 # Changelog — artemis-setup
 
-## 1.0.0 — unreleased (prepared 2026-12-13, monorepo)
+## 1.0.1 — 2026-12-13
 
-First version. Never published from the standalone `artemis-setup` repository; it is first
-published from the artemis-platform monorepo.
+Fix release. The ARTEMIS pin is unchanged (`artemis-excp-1.0.0`, commit `7114736`), so
+`/artemis-setup:update` has nothing to install; only the plugin files change.
+
+- **`/artemis-setup:verify` command fixed.** The skill ran `artemis_setup.py verify --json`, which the
+  script rejects (`error: unrecognized arguments: --json`): `--json` is a global option and must
+  come before the subcommand. The skill now runs `artemis_setup.py --json verify`, which keeps
+  `matches_plugin_pin` in the output.
+- **New unit tests (`SkillCommandLines`, 2 tests, 20 in total):** every `artemis_setup.py` command
+  line in `skills/*/SKILL.md`, with and without its optional flags, and every flag in a skill's
+  `argument-hint`, must be accepted by the real argument parser (handlers stubbed; nothing is
+  installed). A regression test checks that `verify --json` stays invalid and `--json verify`
+  valid. With the 1.0.0 skill text the new test fails on exactly this line.
+- `docs/E2E-TEST.md`: results of the two 30/30 runs of 2026-12-13 (local monorepo, and a fresh
+  clone of the published Azure repository).
+
+Validated: unit tests 20/20; isolated E2E 30/30 against tag `artemis-excp-1.0.0`; strict validation
+(marketplace and both plugins); repository gate.
+Not run: the slash command in an interactive Claude Code session; a colleague machine; any device.
+
+## 1.0.0 — 2026-12-13 (tag `artemis-setup-1.0.0`)
+
+First version, published from the artemis-platform monorepo (PR 2395); never published from the
+former standalone `artemis-setup` repository.
 
 - **Monorepo source (2026-12-13):** the pin (`artemis-release.json`, schema 2) points at the
   artemis-platform repository, tag `artemis-excp-1.0.0`, commit `7114736`, with
