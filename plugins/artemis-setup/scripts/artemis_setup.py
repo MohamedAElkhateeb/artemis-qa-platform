@@ -1,0 +1,999 @@
+# Copyright (c) 2026 ExProtectionProduects. All rights reserved.
+# Proprietary — internal use only. See LICENSE at the repository root.
+
+"""artemis-setup — install, register and verify the EXCP ARTEMIS release.
+
+Standard library only; runs with any Python >= 3.9. Windows first.
+
+Subcommands
+  check      read-only: prerequisites, install state, existing MCP registrations
+  plan       read-only: exactly what `install` would do
+  install    clone the pinned release, verify SHA + uv.lock hash, create the venv,
+             register both MCP servers (user scope), verify
+  register   (re)register the current release with Claude Code
+  verify     device-free verification of the installed + registered release
+  update     install the release pinned by this plugin version, keep the old one
+  rollback   switch back to the previous installed release
+  uninstall  remove our registrations and installed releases
+
+Safety
+  * Never installs Git, Python, uv or ADB; reports what is missing instead.
+  * Never touches an Android device: no adb shell, no mobile_diagnose fixes,
+    no device probe, no emulator launch. Servers start with
+    ARTEMIS_KEEP_DEVICE_AWAKE=false.
+  * Never replaces an MCP registration it does not own unless
+    --replace-foreign is given (the original is backed up and can be restored).
+  * Never prints secrets; never needs an LLM key.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from typing import Any
+
+PLUGIN_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_PIN = PLUGIN_ROOT / "artemis-release.json"
+SERVER_NAMES = ("artemis", "artemis-adb")
+SERVER_MODULES = {"artemis": "mcp_server", "artemis-adb": "artemis.mcp.adb_server"}
+MIN_PYTHON = (3, 12)
+COMPLETE_MARKER = ".artemis-setup-complete"
+SAFE_ENV = {
+    "PYTHONUNBUFFERED": "1",
+    "ARTEMIS_KEEP_DEVICE_AWAKE": "false",
+    "ARTEMIS_HELPER_AUTO_INSTALL": "false",
+}
+APP_CONTROL_HINT = (
+    "Windows blocked the interpreter (Smart App Control / Application Control, "
+    "os error 4551). Use a system Python from python.org or the Microsoft Store "
+    "(pass --python <path to python.exe>) — uv-managed Python venvs are blocked "
+    "on machines with Smart App Control enabled."
+)
+
+
+class SetupError(Exception):
+    """A step failed; the message says what the user must do."""
+
+
+# --------------------------------------------------------------------------- #
+# Environment and paths
+# --------------------------------------------------------------------------- #
+
+
+def now() -> str:
+    return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def install_root() -> Path:
+    override = os.environ.get("ARTEMIS_SETUP_HOME")
+    if override:
+        return Path(override).expanduser().resolve()
+    base = os.environ.get("LOCALAPPDATA")
+    if base:
+        return Path(base) / "artemis-setup"
+    return Path.home() / ".local" / "share" / "artemis-setup"
+
+
+def validate_root(root: Path) -> None:
+    """Refuse locations the release must never be installed to."""
+    text = str(root).lower()
+    forbidden = []
+    for var in ("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "SystemRoot"):
+        val = os.environ.get(var)
+        if val:
+            forbidden.append((Path(val).resolve(), f"{var} directory"))
+    forbidden.append(((Path.home() / ".claude").resolve(), "Claude Code config/plugin cache"))
+    if os.environ.get("ARTEMIS_SETUP_ALLOW_TEMP") != "1":
+        forbidden.append((Path(tempfile.gettempdir()).resolve(), "temporary directory"))
+    for base, label in forbidden:
+        try:
+            root.resolve().relative_to(base)
+        except ValueError:
+            continue
+        raise SetupError(f"Refusing to install under the {label}: {root}")
+    if "plugins" in text and "cache" in text:
+        raise SetupError(f"Refusing to install inside a plugin cache: {root}")
+    cwd = Path.cwd().resolve()
+    if (cwd / "pubspec.yaml").exists():
+        try:
+            root.resolve().relative_to(cwd)
+        except ValueError:
+            pass
+        else:
+            raise SetupError(f"Refusing to install inside the Flutter project {cwd}")
+
+
+def releases_dir(root: Path) -> Path:
+    return root / "releases"
+
+
+def data_dir(root: Path) -> Path:
+    return root / "data"
+
+
+def state_path(root: Path) -> Path:
+    return root / "state.json"
+
+
+def venv_python(release: Path) -> Path:
+    if os.name == "nt":
+        return release / ".venv" / "Scripts" / "python.exe"
+    return release / ".venv" / "bin" / "python"
+
+
+def claude_config_path() -> Path:
+    cfg_dir = os.environ.get("CLAUDE_CONFIG_DIR")
+    if cfg_dir:
+        return Path(cfg_dir) / ".claude.json"
+    return Path.home() / ".claude.json"
+
+
+def tool_path(name: str, env_var: str) -> str | None:
+    override = os.environ.get(env_var)
+    if override:
+        return override
+    return shutil.which(name)
+
+
+def run(
+    cmd: list[str],
+    *,
+    cwd: Path | None = None,
+    env: dict[str, str] | None = None,
+    timeout: float = 600,
+    check: bool = False,
+) -> subprocess.CompletedProcess[str]:
+    full_env = dict(os.environ)
+    if env:
+        full_env.update(env)
+    full_env.setdefault("GIT_TERMINAL_PROMPT", "0")
+    if cmd and str(cmd[0]).endswith(".py"):
+        # Tool overrides (ARTEMIS_SETUP_CLAUDE / _UV / _GIT) may be Python scripts.
+        cmd = [sys.executable, *cmd]
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(cwd) if cwd else None,
+            env=full_env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 4551 or "4551" in str(exc):
+            raise SetupError(f"{APP_CONTROL_HINT} ({cmd[0]})") from exc
+        raise SetupError(f"Cannot run {cmd[0]}: {exc}") from exc
+    if check and proc.returncode != 0:
+        tail = (proc.stderr or proc.stdout or "").strip()[-1500:]
+        raise SetupError(f"Command failed ({proc.returncode}): {' '.join(cmd[:4])} …\n{tail}")
+    return proc
+
+
+def remove_tree(path: Path) -> None:
+    """Delete a directory tree, including git's read-only object files on Windows."""
+    import stat
+
+    if not path.exists():
+        return
+
+    def _retry(func, target, _exc):
+        os.chmod(target, stat.S_IWRITE)
+        func(target)
+
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=_retry)
+    else:  # pragma: no cover - Python < 3.12
+        shutil.rmtree(path, onerror=_retry)
+    if path.exists():
+        raise SetupError(f"Could not delete {path}; close programs using it and retry.")
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest().upper()
+
+
+def load_pin(path: Path | None = None) -> dict[str, Any]:
+    pin_path = Path(os.environ.get("ARTEMIS_SETUP_PIN_FILE") or path or DEFAULT_PIN)
+    pin = json.loads(pin_path.read_text(encoding="utf-8"))
+    for key in ("version", "repository", "tag", "commit", "uv_lock_sha256", "servers"):
+        if key not in pin:
+            raise SetupError(f"Release pin {pin_path} lacks '{key}'")
+    pin["_pin_file"] = str(pin_path)
+    return pin
+
+
+def pin_is_published(pin: dict[str, Any]) -> bool:
+    return bool(re.fullmatch(r"[0-9a-f]{40}", str(pin.get("commit", ""))))
+
+
+def release_dir_for(root: Path, pin: dict[str, Any]) -> Path:
+    return releases_dir(root) / f"{pin['tag']}-{str(pin['commit'])[:12]}"
+
+
+# --------------------------------------------------------------------------- #
+# State
+# --------------------------------------------------------------------------- #
+
+
+def load_state(root: Path) -> dict[str, Any]:
+    path = state_path(root)
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {"schema": 1, "current": None, "previous": [], "foreign_backup": {}, "history": []}
+
+
+def save_state(root: Path, state: dict[str, Any]) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    tmp = state_path(root).with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    os.replace(tmp, state_path(root))
+
+
+def log_event(root: Path, state: dict[str, Any], event: str, **facts: Any) -> None:
+    entry = {"at": now(), "event": event, **facts}
+    state.setdefault("history", []).append(entry)
+    logs = root / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    with open(logs / "artemis-setup.log", "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(entry) + "\n")
+
+
+# --------------------------------------------------------------------------- #
+# Prerequisites
+# --------------------------------------------------------------------------- #
+
+
+def _version_of(cmd: list[str]) -> str | None:
+    try:
+        proc = run(cmd, timeout=60)
+    except SetupError:
+        return None
+    if proc.returncode != 0:
+        return None
+    return (proc.stdout or proc.stderr).strip().splitlines()[0] if (proc.stdout or proc.stderr) else ""
+
+
+def python_version(python: str) -> tuple[int, int] | None:
+    try:
+        proc = run([python, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"], timeout=60)
+    except SetupError:
+        return None
+    if proc.returncode != 0:
+        return None
+    try:
+        major, minor = proc.stdout.strip().split(".")
+        return int(major), int(minor)
+    except ValueError:
+        return None
+
+
+def find_system_python(uv: str | None, supported: list[str]) -> str | None:
+    """A system (non uv-managed) CPython in the supported range, newest first."""
+    override = os.environ.get("ARTEMIS_SETUP_PYTHON")
+    if override:
+        return override
+    if uv:
+        for version in supported:
+            proc = run(
+                [uv, "python", "find", "--python-preference", "only-system", version], timeout=60
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                return proc.stdout.strip().splitlines()[-1]
+    if os.name == "nt" and shutil.which("py"):
+        for version in supported:
+            proc = run(["py", f"-{version}", "-c", "import sys; print(sys.executable)"], timeout=60)
+            if proc.returncode == 0 and proc.stdout.strip():
+                return proc.stdout.strip()
+    return None
+
+
+def smart_app_control_state() -> str:
+    if os.name != "nt":
+        return "not-windows"
+    proc = None
+    try:
+        proc = run(
+            [
+                "reg",
+                "query",
+                r"HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy",
+                "/v",
+                "VerifiedAndReputablePolicyState",
+            ],
+            timeout=30,
+        )
+    except SetupError:
+        return "unknown"
+    match = re.search(r"VerifiedAndReputablePolicyState\s+REG_DWORD\s+0x([0-9a-f]+)", proc.stdout)
+    if not match:
+        return "unknown"
+    return {0: "off", 1: "on", 2: "evaluation"}.get(int(match.group(1), 16), "unknown")
+
+
+def prerequisites(pin: dict[str, Any]) -> dict[str, Any]:
+    git = tool_path("git", "ARTEMIS_SETUP_GIT")
+    uv = tool_path("uv", "ARTEMIS_SETUP_UV")
+    claude = tool_path("claude", "ARTEMIS_SETUP_CLAUDE")
+    adb = tool_path("adb", "ARTEMIS_SETUP_ADB")
+    supported = list(pin.get("python", {}).get("supported", ["3.13", "3.12"]))
+    python = find_system_python(uv, supported)
+    facts: dict[str, Any] = {
+        "os": f"{platform.system()} {platform.release()}",
+        "windows": os.name == "nt",
+        "git": {"path": git, "version": _version_of([git, "--version"]) if git else None},
+        "uv": {"path": uv, "version": _version_of([uv, "--version"]) if uv else None},
+        "claude": {"path": claude, "version": _version_of([claude, "--version"]) if claude else None},
+        # `adb version` only reads the host binary version; it never talks to a device.
+        "adb": {"path": adb, "version": _version_of([adb, "version"]) if adb else None},
+        "python": {"path": python, "version": None, "supported": supported},
+        "smart_app_control": smart_app_control_state(),
+    }
+    if python:
+        ver = python_version(python)
+        facts["python"]["version"] = f"{ver[0]}.{ver[1]}" if ver else None
+    missing = []
+    if not facts["windows"]:
+        missing.append(
+            "Windows: only Windows is supported and tested; macOS/Linux are not available yet."
+        )
+    if not git:
+        missing.append("Git: install Git for Windows (https://git-scm.com/download/win).")
+    if not uv:
+        missing.append("uv: install uv (https://docs.astral.sh/uv/getting-started/installation/).")
+    if not claude:
+        missing.append("Claude Code CLI (`claude`) is not on PATH.")
+    if not python or not facts["python"]["version"]:
+        missing.append(
+            "Python " + " or ".join(supported) + ": install a system CPython "
+            "(python.org or Microsoft Store). uv-managed Python is not used because "
+            "Smart App Control blocks its virtual environments."
+        )
+    elif tuple(int(x) for x in facts["python"]["version"].split(".")) < MIN_PYTHON:
+        missing.append(f"Python {facts['python']['version']} is too old (need >= 3.12).")
+    warnings = []
+    if not adb:
+        warnings.append(
+            "adb (Android platform-tools) is not on PATH. Installing ARTEMIS works without "
+            "it, but device testing needs it: install Android SDK platform-tools."
+        )
+    facts["missing"] = missing
+    facts["warnings"] = warnings
+    facts["ready"] = not missing
+    return facts
+
+
+# --------------------------------------------------------------------------- #
+# Claude Code registrations
+# --------------------------------------------------------------------------- #
+
+
+def read_registrations() -> dict[str, Any]:
+    """User-scope MCP servers from Claude Code's config (read-only)."""
+    path = claude_config_path()
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SetupError(f"Cannot read Claude Code config {path}: {exc}") from exc
+    servers = data.get("mcpServers") or {}
+    return {k: v for k, v in servers.items() if isinstance(v, dict)}
+
+
+def expected_registration(root: Path, release: Path) -> dict[str, dict[str, Any]]:
+    python = str(venv_python(release))
+    env = dict(SAFE_ENV)
+    env["PYTHONPATH"] = str(release)
+    env["ARTEMIS_APP_DIR"] = str(data_dir(root))
+    return {
+        name: {"type": "stdio", "command": python, "args": ["-m", module], "env": dict(env)}
+        for name, module in SERVER_MODULES.items()
+    }
+
+
+def is_ours(entry: dict[str, Any] | None, root: Path) -> bool:
+    if not entry:
+        return False
+    command = str(entry.get("command", ""))
+    try:
+        Path(command).resolve().relative_to(releases_dir(root).resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
+def registration_plan(root: Path, release: Path) -> dict[str, dict[str, Any]]:
+    existing = read_registrations()
+    wanted = expected_registration(root, release)
+    plan = {}
+    for name in SERVER_NAMES:
+        current = existing.get(name)
+        if current is None:
+            action = "add"
+        elif current == wanted[name]:
+            action = "keep"
+        elif is_ours(current, root):
+            action = "replace-own"
+        else:
+            action = "conflict"
+        plan[name] = {"action": action, "current": redact(current), "wanted": wanted[name]}
+    return plan
+
+
+def redact(entry: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Hide values of env vars that look secret before printing a registration."""
+    if not entry:
+        return entry
+    out = json.loads(json.dumps(entry))
+    for key in list((out.get("env") or {}).keys()):
+        if re.search(r"KEY|TOKEN|SECRET|PASSWORD|AUTH", key, re.IGNORECASE):
+            out["env"][key] = "<redacted>"
+    for key in list((out.get("headers") or {}).keys()):
+        out["headers"][key] = "<redacted>"
+    return out
+
+
+def claude_cli() -> str:
+    claude = tool_path("claude", "ARTEMIS_SETUP_CLAUDE")
+    if not claude:
+        raise SetupError("Claude Code CLI (`claude`) is not on PATH.")
+    return claude
+
+
+def claude_remove(name: str) -> None:
+    run([claude_cli(), "mcp", "remove", name, "--scope", "user"], timeout=120)
+    if name in read_registrations():
+        raise SetupError(f"Could not remove the MCP registration '{name}'.")
+
+
+def claude_add(name: str, entry: dict[str, Any]) -> None:
+    proc = run(
+        [claude_cli(), "mcp", "add-json", name, json.dumps(entry), "--scope", "user"],
+        timeout=120,
+    )
+    if proc.returncode != 0 or read_registrations().get(name) != entry:
+        tail = (proc.stderr or proc.stdout or "").strip()[-800:]
+        raise SetupError(f"Registering '{name}' failed: {tail}")
+
+
+def apply_registrations(
+    root: Path, release: Path, state: dict[str, Any], replace_foreign: bool
+) -> dict[str, str]:
+    plan = registration_plan(root, release)
+    conflicts = [n for n, p in plan.items() if p["action"] == "conflict"]
+    if conflicts and not replace_foreign:
+        raise SetupError(
+            "Existing MCP registration(s) not created by artemis-setup: "
+            + ", ".join(conflicts)
+            + ". Show them to the user (`check`), and only with their explicit approval "
+            "re-run with --replace-foreign (the originals are backed up and can be "
+            "restored with `uninstall --restore-foreign`)."
+        )
+    existing = read_registrations()
+    done = {}
+    for name in SERVER_NAMES:
+        action = plan[name]["action"]
+        if action == "keep":
+            done[name] = "kept"
+            continue
+        if action == "conflict":
+            state.setdefault("foreign_backup", {})[name] = existing[name]
+        if action in ("conflict", "replace-own"):
+            claude_remove(name)
+        claude_add(name, plan[name]["wanted"])
+        done[name] = {"add": "added", "replace-own": "updated", "conflict": "replaced"}[action]
+    return done
+
+
+# --------------------------------------------------------------------------- #
+# Release installation
+# --------------------------------------------------------------------------- #
+
+
+def clone_release(pin: dict[str, Any], source: str, target: Path) -> None:
+    git = tool_path("git", "ARTEMIS_SETUP_GIT")
+    if not git:
+        raise SetupError("Git is not installed.")
+    if target.exists():
+        remove_tree(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    run(
+        [
+            git,
+            "-c",
+            "advice.detachedHead=false",
+            "clone",
+            "--quiet",
+            # Byte-exact checkout: Git for Windows defaults to core.autocrlf=true, which
+            # would rewrite uv.lock (and every script) with CRLF and break the hash pin.
+            "--config",
+            "core.autocrlf=false",
+            "--config",
+            "core.eol=lf",
+            "--depth",
+            "1",
+            "--branch",
+            pin["tag"],
+            "--single-branch",
+            source,
+            str(target),
+        ],
+        timeout=900,
+        check=True,
+    )
+    head = run([git, "rev-parse", "HEAD"], cwd=target, check=True).stdout.strip()
+    if head != pin["commit"]:
+        remove_tree(target)
+        raise SetupError(
+            f"Tag {pin['tag']} resolves to {head}, but this plugin pins {pin['commit']}. "
+            "Refusing to install an unexpected commit."
+        )
+    lock = target / "uv.lock"
+    if not lock.is_file() or sha256_file(lock) != pin["uv_lock_sha256"].upper():
+        remove_tree(target)
+        raise SetupError("uv.lock does not match the pinned SHA-256. Refusing to install.")
+
+
+def build_venv(release: Path, python: str) -> None:
+    uv = tool_path("uv", "ARTEMIS_SETUP_UV")
+    if not uv:
+        raise SetupError("uv is not installed.")
+    run(
+        [uv, "sync", "--locked", "--no-dev", "--python", python],
+        cwd=release,
+        env={
+            "UV_PROJECT_ENVIRONMENT": str(release / ".venv"),
+            "UV_PYTHON_PREFERENCE": "only-system",
+            "UV_PYTHON_DOWNLOADS": "never",
+            "UV_NO_PROGRESS": "1",
+        },
+        timeout=1800,
+        check=True,
+    )
+    py = venv_python(release)
+    proc = run([str(py), "-c", "import sys; print(sys.version)"], timeout=120)
+    if proc.returncode != 0:
+        raise SetupError(f"The new virtual environment does not start: {proc.stderr[-800:]}")
+
+
+def smoke(release: Path, root: Path, timeout: float = 180) -> dict[str, Any]:
+    script = release / "excp" / "scripts" / "smoke_mcp.py"
+    if not script.is_file():
+        raise SetupError(f"Release has no smoke script: {script}")
+    py = str(venv_python(release))
+    data_dir(root).mkdir(parents=True, exist_ok=True)
+    proc = run(
+        [
+            py,
+            str(script),
+            "--python",
+            py,
+            "--root",
+            str(release),
+            "--app-dir",
+            str(data_dir(root)),
+            "--timeout",
+            str(int(timeout)),
+            "--json",
+        ],
+        cwd=release,
+        timeout=timeout * 4,
+    )
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {"ok": False, "error": (proc.stderr or proc.stdout)[-1500:], "checks": []}
+
+
+# --------------------------------------------------------------------------- #
+# Verification
+# --------------------------------------------------------------------------- #
+
+
+def verify(root: Path, pin: dict[str, Any] | None = None, run_smoke: bool = True) -> dict:
+    checks: list[dict[str, Any]] = []
+
+    def add(name: str, ok: bool, detail: str = "") -> None:
+        checks.append({"check": name, "ok": bool(ok), "detail": detail})
+
+    state = load_state(root)
+    current = state.get("current")
+    add("installed release recorded", current is not None, str(current and current["tag"]))
+    if current is None:
+        return {"ok": False, "checks": checks}
+    release = Path(current["path"])
+    add("release directory exists", release.is_dir(), str(release))
+    py = venv_python(release)
+    proc = None
+    try:
+        proc = run([str(py), "-c", "import sys; print(sys.version)"], timeout=120)
+        add("venv python starts", proc.returncode == 0, (proc.stdout or proc.stderr).strip()[:80])
+    except SetupError as exc:
+        add("venv python starts", False, str(exc))
+    git = tool_path("git", "ARTEMIS_SETUP_GIT")
+    if git and release.is_dir():
+        head = run([git, "rev-parse", "HEAD"], cwd=release).stdout.strip()
+        add("release commit matches state", head == current["commit"], head)
+        dirty = run([git, "status", "--porcelain", "--untracked-files=no"], cwd=release)
+        add("release tree unmodified", dirty.stdout.strip() == "", dirty.stdout.strip()[:200])
+    lock = release / "uv.lock"
+    add(
+        "uv.lock hash matches pin",
+        lock.is_file() and sha256_file(lock) == current["uv_lock_sha256"].upper(),
+    )
+    # Informational only: after a deliberate rollback the installed release is older
+    # than the plugin's pin, which is not a failure.
+    pinned_match = None if pin is None else current["commit"] == pin["commit"]
+    regs = read_registrations()
+    wanted = expected_registration(root, release)
+    for name in SERVER_NAMES:
+        entry = regs.get(name)
+        add(f"registration '{name}' present", entry is not None, str(claude_config_path()))
+        if entry is not None:
+            add(
+                f"registration '{name}' matches release",
+                entry == wanted[name],
+                json.dumps(redact(entry))[:300] if entry != wanted[name] else "",
+            )
+            env = entry.get("env") or {}
+            add(
+                f"registration '{name}' keeps devices asleep",
+                str(env.get("ARTEMIS_KEEP_DEVICE_AWAKE", "")).lower() == "false",
+            )
+            leaked = [k for k in env if re.search(r"API_KEY|TOKEN|SECRET", k, re.IGNORECASE)]
+            add(f"registration '{name}' carries no LLM keys", not leaked, ",".join(leaked))
+    if run_smoke:
+        report = smoke(release, root)
+        for check in report.get("checks", []):
+            add(f"smoke {check['check']}", check["ok"], check.get("error", ""))
+        if not report.get("checks"):
+            add("smoke test ran", False, report.get("error", ""))
+    return {
+        "ok": all(c["ok"] for c in checks),
+        "checks": checks,
+        "installed": {k: current.get(k) for k in ("tag", "commit", "path", "python_version")},
+        "matches_plugin_pin": pinned_match,
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Commands
+# --------------------------------------------------------------------------- #
+
+
+def cmd_check(args: argparse.Namespace) -> dict[str, Any]:
+    root = install_root()
+    pin = load_pin()
+    state = load_state(root)
+    regs = read_registrations()
+    return {
+        "command": "check",
+        "install_root": str(root),
+        "claude_config": str(claude_config_path()),
+        "plugin_pin": {
+            k: pin.get(k) for k in ("version", "tag", "commit", "repository", "patches")
+        },
+        "pin_published": pin_is_published(pin),
+        "prerequisites": prerequisites(pin),
+        "installed": state.get("current"),
+        "previous": [p["tag"] for p in state.get("previous", [])],
+        "registrations": {
+            name: {"present": name in regs, "ours": is_ours(regs.get(name), root),
+                   "entry": redact(regs.get(name))}
+            for name in SERVER_NAMES
+        },
+    }
+
+
+def cmd_plan(args: argparse.Namespace) -> dict[str, Any]:
+    root = install_root()
+    validate_root(root)
+    pin = load_pin()
+    prereq = prerequisites(pin)
+    release = release_dir_for(root, pin)
+    source = args.source or pin["repository"]
+    return {
+        "command": "plan",
+        "ready": prereq["ready"] and pin_is_published(pin),
+        "blockers": prereq["missing"]
+        + ([] if pin_is_published(pin) else ["The pinned release is not published yet."]),
+        "steps": [
+            f"git clone --depth 1 --branch {pin['tag']} {source} -> {release}",
+            f"verify HEAD == {pin['commit']} and uv.lock SHA-256 == {pin['uv_lock_sha256']}",
+            f"uv sync --locked --no-dev --python {prereq['python']['path']} (venv in {release / '.venv'})",
+            "device-free smoke test (MCP initialize + tools/list, no LLM key, no device)",
+            "register artemis + artemis-adb with `claude mcp add-json --scope user`",
+            "verify registrations and write state.json",
+        ],
+        "install_root": str(root),
+        "data_dir": str(data_dir(root)),
+        "registrations": registration_plan(root, release),
+    }
+
+
+def install_release(
+    root: Path, pin: dict[str, Any], source: str, replace_foreign: bool, register: bool
+) -> dict[str, Any]:
+    validate_root(root)
+    prereq = prerequisites(pin)
+    if not prereq["ready"]:
+        raise SetupError("Missing prerequisites:\n- " + "\n- ".join(prereq["missing"]))
+    if not pin_is_published(pin):
+        raise SetupError(
+            "This plugin version pins an unpublished release (no commit SHA yet). "
+            "Nothing was installed."
+        )
+    if register:
+        plan = registration_plan(root, release_dir_for(root, pin))
+        conflicts = [n for n, p in plan.items() if p["action"] == "conflict"]
+        if conflicts and not replace_foreign:
+            raise SetupError(
+                "Existing MCP registration(s) not created by artemis-setup: "
+                + ", ".join(conflicts)
+                + ". Nothing was installed. Ask the user; only with explicit approval "
+                "re-run with --replace-foreign."
+            )
+    state = load_state(root)
+    release = release_dir_for(root, pin)
+    marker = release / COMPLETE_MARKER
+    reused = False
+    if marker.is_file() and venv_python(release).is_file():
+        reused = True  # idempotent: same tag + commit already installed
+    else:
+        # A directory without the marker is a previous attempt that did not finish.
+        # The venv stores absolute paths, so it is built in its final location.
+        if release.exists():
+            remove_tree(release)
+        try:
+            clone_release(pin, source, release)
+            build_venv(release, prereq["python"]["path"])
+        except Exception:
+            remove_tree(release)
+            raise
+        marker.write_text(json.dumps({"commit": pin["commit"], "at": now()}), encoding="utf-8")
+    report = smoke(release, root)
+    if not report.get("ok"):
+        raise SetupError(
+            "Device-free smoke test failed; nothing was registered.\n"
+            + json.dumps([c for c in report.get("checks", []) if not c.get("ok")], indent=2)[:3000]
+        )
+    record = {
+        "version": pin["version"],
+        "tag": pin["tag"],
+        "commit": pin["commit"],
+        "uv_lock_sha256": pin["uv_lock_sha256"].upper(),
+        "path": str(release),
+        "python": prereq["python"]["path"],
+        "python_version": prereq["python"]["version"],
+        "source": source,
+        "installed_at": now(),
+    }
+    old = state.get("current")
+    if old and old["commit"] != record["commit"]:
+        state["previous"] = [p for p in state.get("previous", []) if p["commit"] != old["commit"]]
+        state["previous"].insert(0, old)
+    state["current"] = record
+    registrations = {}
+    if register:
+        registrations = apply_registrations(root, release, state, replace_foreign)
+    save_state(root, state)
+    log_event(root, state, "install", tag=pin["tag"], commit=pin["commit"], reused=reused,
+              registrations=registrations)
+    save_state(root, state)
+    result = verify(root, pin, run_smoke=False)
+    return {"installed": record, "reused": reused, "registrations": registrations,
+            "smoke": report, "verify": result}
+
+
+def cmd_install(args: argparse.Namespace) -> dict[str, Any]:
+    root = install_root()
+    pin = load_pin()
+    source = args.source or pin["repository"]
+    out = install_release(root, pin, source, args.replace_foreign, not args.no_register)
+    out["command"] = "install"
+    out["ok"] = out["verify"]["ok"]
+    return out
+
+
+def cmd_register(args: argparse.Namespace) -> dict[str, Any]:
+    root = install_root()
+    state = load_state(root)
+    if not state.get("current"):
+        raise SetupError("Nothing is installed yet; run install first.")
+    release = Path(state["current"]["path"])
+    done = apply_registrations(root, release, state, args.replace_foreign)
+    log_event(root, state, "register", registrations=done)
+    save_state(root, state)
+    return {"command": "register", "registrations": done, "ok": True}
+
+
+def cmd_verify(args: argparse.Namespace) -> dict[str, Any]:
+    root = install_root()
+    try:
+        pin = load_pin()
+    except (OSError, SetupError):
+        pin = None
+    out = verify(root, pin, run_smoke=not args.no_smoke)
+    out["command"] = "verify"
+    return out
+
+
+def cmd_update(args: argparse.Namespace) -> dict[str, Any]:
+    root = install_root()
+    pin = load_pin()
+    state = load_state(root)
+    current = state.get("current")
+    if current and current["commit"] == pin["commit"]:
+        out = verify(root, pin, run_smoke=False)
+        return {"command": "update", "ok": out["ok"], "changed": False,
+                "message": f"Already on {pin['tag']}.", "verify": out}
+    source = args.source or pin["repository"]
+    try:
+        out = install_release(root, pin, source, args.replace_foreign, True)
+    except SetupError:
+        raise
+    if not out["verify"]["ok"] and current:
+        rollback_to(root, load_state(root), current["commit"])
+        return {"command": "update", "ok": False, "changed": False, "rolled_back": True,
+                "verify": out["verify"]}
+    out.update({"command": "update", "ok": out["verify"]["ok"], "changed": True})
+    return out
+
+
+def rollback_to(root: Path, state: dict[str, Any], commit: str | None = None) -> dict[str, Any]:
+    previous = state.get("previous") or []
+    if not previous:
+        raise SetupError("There is no previous release to roll back to.")
+    target = next((p for p in previous if commit is None or p["commit"] == commit), None)
+    if target is None:
+        raise SetupError(f"No previous release with commit {commit}.")
+    if not venv_python(Path(target["path"])).is_file():
+        raise SetupError(f"The previous release is no longer on disk: {target['path']}")
+    current = state.get("current")
+    state["previous"] = [p for p in previous if p["commit"] != target["commit"]]
+    if current:
+        state["previous"].insert(0, current)
+    state["current"] = target
+    done = apply_registrations(root, Path(target["path"]), state, replace_foreign=False)
+    log_event(root, state, "rollback", tag=target["tag"], commit=target["commit"],
+              registrations=done)
+    save_state(root, state)
+    return {"current": target, "registrations": done}
+
+
+def cmd_rollback(args: argparse.Namespace) -> dict[str, Any]:
+    root = install_root()
+    state = load_state(root)
+    out = rollback_to(root, state)
+    out["verify"] = verify(root, None, run_smoke=not args.no_smoke)
+    out["command"] = "rollback"
+    out["ok"] = out["verify"]["ok"]
+    return out
+
+
+def cmd_uninstall(args: argparse.Namespace) -> dict[str, Any]:
+    root = install_root()
+    state = load_state(root)
+    regs = read_registrations()
+    removed, restored, left = [], [], []
+    for name in SERVER_NAMES:
+        entry = regs.get(name)
+        if entry is not None and is_ours(entry, root):
+            claude_remove(name)
+            removed.append(name)
+            backup = state.get("foreign_backup", {}).get(name)
+            if backup and args.restore_foreign:
+                claude_add(name, backup)
+                restored.append(name)
+        elif entry is not None:
+            left.append(name)
+    deleted = []
+    if releases_dir(root).exists():
+        remove_tree(releases_dir(root))
+        deleted.append(str(releases_dir(root)))
+    if args.purge_data and data_dir(root).exists():
+        remove_tree(data_dir(root))
+        deleted.append(str(data_dir(root)))
+    state["current"] = None
+    state["previous"] = []
+    if args.restore_foreign:
+        for name in restored:
+            state.get("foreign_backup", {}).pop(name, None)
+    log_event(root, state, "uninstall", removed=removed, restored=restored)
+    save_state(root, state)
+    return {
+        "command": "uninstall",
+        "ok": True,
+        "removed_registrations": removed,
+        "restored_registrations": restored,
+        "left_untouched": left,
+        "deleted": deleted,
+        "kept": [str(p) for p in (state_path(root), root / "logs")]
+        + ([] if args.purge_data else [str(data_dir(root))]),
+    }
+
+
+# --------------------------------------------------------------------------- #
+# CLI
+# --------------------------------------------------------------------------- #
+
+
+def render(result: dict[str, Any]) -> str:
+    lines = [f"artemis-setup {result.get('command')}: {'PASS' if result.get('ok') else 'FAIL'}"]
+    for check in (result.get("verify") or result).get("checks", []) or []:
+        mark = "PASS" if check["ok"] else "FAIL"
+        detail = f" — {check['detail']}" if check.get("detail") and not check["ok"] else ""
+        lines.append(f"  {mark}  {check['check']}{detail}")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="artemis_setup", description=__doc__.split("\n\n")[0])
+    parser.add_argument("--json", action="store_true", help="print the full JSON result")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("check")
+    p = sub.add_parser("plan")
+    p.add_argument("--source", help="override the git source (testing only)")
+    for name in ("install", "update"):
+        p = sub.add_parser(name)
+        p.add_argument("--source", help="override the git source (testing only)")
+        p.add_argument("--replace-foreign", action="store_true",
+                       help="replace registrations not created by artemis-setup (needs approval)")
+        if name == "install":
+            p.add_argument("--no-register", action="store_true")
+    p = sub.add_parser("register")
+    p.add_argument("--replace-foreign", action="store_true")
+    p = sub.add_parser("verify")
+    p.add_argument("--no-smoke", action="store_true")
+    p = sub.add_parser("rollback")
+    p.add_argument("--no-smoke", action="store_true")
+    p = sub.add_parser("uninstall")
+    p.add_argument("--restore-foreign", action="store_true",
+                   help="re-register the backed-up registrations this tool replaced")
+    p.add_argument("--purge-data", action="store_true", help="also delete the ARTEMIS data dir")
+    args = parser.parse_args(argv)
+
+    handlers = {
+        "check": cmd_check,
+        "plan": cmd_plan,
+        "install": cmd_install,
+        "register": cmd_register,
+        "verify": cmd_verify,
+        "update": cmd_update,
+        "rollback": cmd_rollback,
+        "uninstall": cmd_uninstall,
+    }
+    try:
+        result = handlers[args.command](args)
+    except SetupError as exc:
+        result = {"command": args.command, "ok": False, "error": str(exc)}
+    if args.json or args.command in ("check", "plan"):
+        print(json.dumps(result, indent=2, default=str))
+    else:
+        print(render(result))
+        if result.get("error"):
+            print(f"  ERROR: {result['error']}")
+    if args.command in ("check", "plan"):
+        return 0
+    return 0 if result.get("ok") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
