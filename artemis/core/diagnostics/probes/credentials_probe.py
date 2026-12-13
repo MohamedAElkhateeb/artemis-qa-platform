@@ -11,10 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0002, 2026-12-13):
+# LLM credentials are optional unless ARTEMIS_REQUIRE_LLM is set.
+# See excp/patches/EXCP-0002-optional-llm-credentials.md.
 
 """LLM & Multimodal Vision Credentials Readiness Probe."""
 
+import os
 from typing import Any
+
 from artemis.config import settings
 from artemis.core.diagnostics.probes.base import BaseProbe
 from artemis.core.diagnostics.schema import (
@@ -23,6 +29,18 @@ from artemis.core.diagnostics.schema import (
     ProbeResult,
     ProbeStatus,
 )
+
+_TRUE_VALUES = frozenset({"1", "true", "yes", "on"})
+
+
+def llm_credentials_required() -> bool:
+    """Whether an LLM provider key is a hard requirement (``ARTEMIS_REQUIRE_LLM``).
+
+    An LLM key is only used by the autonomous agent (``mobile_run_task``). Device
+    observation (``mobile_get_device_state``, ``mobile_diagnose``) and the
+    ``artemis-adb`` tools work without one, so the key is optional by default.
+    """
+    return os.environ.get("ARTEMIS_REQUIRE_LLM", "").strip().lower() in _TRUE_VALUES
 
 
 class LLMCredentialsProbe(BaseProbe):
@@ -38,7 +56,7 @@ class LLMCredentialsProbe(BaseProbe):
 
     @property
     def is_blocker(self) -> bool:
-        return True
+        return llm_credentials_required()
 
     def _mask_key(self, key_str: str) -> str:
         """Helper to safely mask an API credential for display."""
@@ -47,8 +65,6 @@ class LLMCredentialsProbe(BaseProbe):
         return "***"
 
     async def probe(self) -> ProbeResult:
-        import os
-
         from artemis.config.settings import is_placeholder_key
 
         gemini_key = settings.get_api_key("google")
@@ -160,6 +176,7 @@ class LLMCredentialsProbe(BaseProbe):
             "current_key": current_active_key,
             "current_gemini_key": gemini_key.get_secret_value() if gemini_key else "",
             "api_keys": api_keys_map,
+            "required": self.is_blocker,
         }
 
         # Case 1: Gemini API Key configured (Standard / Recommended)
@@ -204,7 +221,33 @@ class LLMCredentialsProbe(BaseProbe):
                 ],
             )
 
-        # Case 3: No LLM key configured
+        # Case 3: No LLM key configured and none required (the default). Device
+        # observation and the artemis-adb tools do not use an LLM, so this is an
+        # optional feature that is simply off, like the Vision OCR key.
+        if not self.is_blocker:
+            return ProbeResult(
+                id=self.probe_id,
+                category=self.category,
+                title="Multimodal LLM API Key (Optional)",
+                status=ProbeStatus.PASS,
+                is_blocker=False,
+                summary="Not Configured (Optional)",
+                description=(
+                    "No LLM provider key is configured. That is fine for device observation "
+                    "and the artemis-adb tools; only mobile_run_task (the autonomous agent) "
+                    "needs one. Set ARTEMIS_REQUIRE_LLM=true to make the key mandatory."
+                ),
+                metadata=metadata,
+                actions=[
+                    ProbeAction(
+                        action_type="hint",
+                        label="LLM Optional",
+                        payload="mobile_run_task is unavailable until an LLM key is configured.",
+                    )
+                ],
+            )
+
+        # Case 4: No LLM key configured although ARTEMIS_REQUIRE_LLM is set
         return ProbeResult(
             id=self.probe_id,
             category=self.category,

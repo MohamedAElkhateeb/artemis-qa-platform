@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0002, 2026-12-13):
+# an invalid or missing LLM key blocks only when ARTEMIS_REQUIRE_LLM is set.
+# See excp/patches/EXCP-0002-optional-llm-credentials.md.
 
 """MCP Tool: mobile_diagnose.
 
@@ -36,6 +40,7 @@ from mcp_server.base import mcp
 from mcp_server.utils import env_utils
 from artemis.core.diagnostics import readiness_engine
 from artemis.core.diagnostics.device_smoke import smoke_test_device
+from artemis.core.diagnostics.probes.credentials_probe import llm_credentials_required
 from artemis.core.diagnostics.readiness import (
     adb_keys_corrupted,
     base_verdict,
@@ -439,7 +444,7 @@ def _credential_verification_steps(
     for entry in credentials:
         if entry.get("valid"):
             continue
-        tag = "REQUIRED" if entry is primary else "OPTIONAL"
+        tag = "REQUIRED" if entry is primary and llm_credentials_required() else "OPTIONAL"
         steps.append(
             f"[{tag}] {entry.get('label')} API key ({entry.get('provider')}) failed live "
             f"verification: {entry.get('message')}"
@@ -792,10 +797,18 @@ def _next_steps(
         steps.append(f"Auto-fix {fix['fix']} {outcome}: {fix.get('message', '')}".rstrip())
 
     if not steps:
-        steps.append(
-            "Environment is ready. Use mobile_run_task to delegate a task; pass device_serial "
-            "when more than one device is attached."
-        )
+        llm = _find(results, "gemini_api_key")
+        if llm is not None and (llm.metadata or {}).get("configured_count") == 0:
+            steps.append(
+                "Environment is ready for device observation (mobile_get_device_state) and "
+                "the artemis-adb tools; pass device_serial when more than one device is "
+                "attached. No LLM key is configured, so mobile_run_task is unavailable."
+            )
+        else:
+            steps.append(
+                "Environment is ready. Use mobile_run_task to delegate a task; pass "
+                "device_serial when more than one device is attached."
+            )
         return steps
 
     if needs_restart:
@@ -1023,7 +1036,7 @@ def _verdict(
     if verdict == "blocked" or not _requested_device_ready(results, requested_device):
         return "blocked"
     primary = _primary_credential(credentials)
-    if primary is not None and not primary.get("valid"):
+    if primary is not None and not primary.get("valid") and llm_credentials_required():
         return "blocked"
     if device_probe is not None and not device_probe.get("ok"):
         return "blocked"

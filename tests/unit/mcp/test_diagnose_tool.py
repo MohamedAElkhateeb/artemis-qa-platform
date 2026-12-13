@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0002, 2026-12-13):
+# the invalid-primary-credential test now sets ARTEMIS_REQUIRE_LLM=true.
+# See excp/patches/EXCP-0002-optional-llm-credentials.md.
 
 """Unit tests for the mobile_diagnose MCP tool."""
 
@@ -857,7 +861,10 @@ def test_verify_credentials_calls_endpoint_providers_by_url(temp_trace_env):
     assert "base_url" not in calls["google"].kwargs
 
 
-def test_invalid_primary_credential_blocks_and_redacts_message(temp_trace_env):
+def test_invalid_primary_credential_blocks_and_redacts_message(temp_trace_env, monkeypatch):
+    # EXCP-0002: an invalid primary LLM key blocks only when an LLM is required.
+    monkeypatch.setenv("ARTEMIS_REQUIRE_LLM", "true")
+
     async def _validate(provider, api_key, timeout=12.0):
         if provider == "google":
             return False, f"Gemini API verification failed (400): key {api_key} invalid"

@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0001, 2026-12-13):
+# docstring updated for dynamic device selection.
+# See excp/patches/EXCP-0001-dynamic-device-selection.md.
 
 """End-to-end device observation smoke test.
 
@@ -168,9 +172,9 @@ def _resolve_requested_serial(device_serial: str | None) -> str | None:
 def _find_busy_owner(target_serial: str | None) -> tuple[str, Any] | None:
     """Return ``(device_key, owner)`` when a live ARTEMIS process owns the target device.
 
-    With no target serial ``_get_controller`` would pick the first attached device,
-    which cannot be matched against lock records cheaply; any live owner is then
-    treated as busy to stay on the safe side.
+    With no target serial the controller auto-selects the single ready device (or
+    refuses when several are connected), which cannot be matched against lock
+    records cheaply; any live owner is then treated as busy to stay on the safe side.
     """
     try:
         owners = DeviceExecutionLock.get_active_owners()

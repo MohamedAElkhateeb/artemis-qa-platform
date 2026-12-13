@@ -219,5 +219,29 @@
       "title": "get_ui_hierarchyArguments",
       "type": "object"
     }
+  },
+  "list_devices": {
+    "description": "Lists the Android devices connected right now and which one commands will use.\n\nReturns JSON: 'devices' (serial, state, model, is_emulator), 'active' (the\nserial the next command will target, or null) and 'reason' (why, or what the\nuser must do: several devices need select_device, none connected, ...).\n",
+    "inputSchema": {
+      "properties": {},
+      "title": "list_devicesArguments",
+      "type": "object"
+    }
+  },
+  "select_device": {
+    "description": "Chooses the device to test on when several are connected.\n\n'serial' must be a connected device in the 'device' state (see list_devices).\nThe choice lasts until that device disconnects or goes offline; then devices\nare discovered again. Pass an empty string to clear the choice.\n",
+    "inputSchema": {
+      "properties": {
+        "serial": {
+          "title": "Serial",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serial"
+      ],
+      "title": "select_deviceArguments",
+      "type": "object"
+    }
   }
 }
