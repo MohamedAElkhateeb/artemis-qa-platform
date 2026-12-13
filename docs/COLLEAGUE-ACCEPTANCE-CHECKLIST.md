@@ -1,44 +1,47 @@
-# Colleague acceptance checklist (Phase F)
+# Colleague trial — acceptance checklist
 
-Status: **NOT YET RUN.** This passes only after a real colleague machine
-completes every line. The maintainer's own machine does not count.
+**Status: NOT RUN.** Every item below is `NOT RUN` until a colleague completes it
+on their own machine. The maintainer's machine does not count.
 
-Colleague: ________  Machine (Windows version): ________  Date: ________
-Smart App Control: on / off / evaluation  Plugin version: ________  Release tag/commit: ________
+Fill in:
 
-## A. Install (device-free)
+- Colleague:
+- Date:
+- Windows version:
+- Smart App Control (on / off / evaluation):
+- Claude Code version:
+- artemis-setup plugin version:
+- ARTEMIS release tag / commit (from `/artemis-setup:verify`):
+- artemis-flutter-qa version:
 
-| # | Step | Expected | Result |
+Result values: `PASS` / `FAIL` / `NOT RUN`. On a FAIL, add the exact message
+or a screenshot. Never paste keys, tokens or `.env` contents.
+
+| # | Item | How to check | Result |
 |---|---|---|---|
-| A1 | `claude plugin marketplace add …/_git/artemis-setup` | marketplace added (Git Credential Manager sign-in if asked) | |
-| A2 | `claude plugin install artemis-setup@artemis-setup`, restart Claude Code | `/artemis-setup:` commands appear | |
-| A3 | `/artemis-setup:check` | prerequisites listed; nothing changed | |
-| A4 | Missing prerequisite (if any) | Claude explains it and **asks** before anything is installed | |
-| A5 | Existing `artemis`/`artemis-adb` entry (if any) | shown redacted; Claude **asks** before replacing | |
-| A6 | `/artemis-setup:setup` | plan shown, then install PASS | |
-| A7 | Install location | `%LOCALAPPDATA%\artemis-setup\releases\excp-1.0.0-<sha12>\.venv` exists; nothing in Program Files / project / temp | |
-| A8 | Restart Claude Code, `/mcp` | `artemis` and `artemis-adb` connected; other servers unchanged | |
-| A9 | `/artemis-setup:verify` | every line PASS | |
-| A10 | No LLM key | no Gemini/LLM key was requested or created | |
-| A11 | Open a Flutter project that has a `.env`, run `/artemis-setup:verify` there | `smoke env-isolation` PASS | |
-| A12 | Run `/artemis-setup:setup` a second time | "kept" / reused; nothing re-downloaded | |
+| 1 | Marketplace access succeeded | `claude plugin marketplace add …/_git/artemis-setup` and `…/_git/artemis-flutter-qa` complete without errors | NOT RUN |
+| 2 | Both plugins installed | `claude plugin list` shows `artemis-setup@artemis-setup` and `artemis-flutter-qa@artemis-flutter-qa` | NOT RUN |
+| 3 | ARTEMIS source downloaded from the company repository | `/artemis-setup:check` → `installed.source` is `https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis` | NOT RUN |
+| 4 | Release SHA verified | Setup did not report "Refusing to install an unexpected commit"; `/artemis-setup:verify` → `release commit matches state` and `uv.lock hash matches pin` PASS | NOT RUN |
+| 5 | Python environment created successfully | `/artemis-setup:verify` → `venv python starts` PASS | NOT RUN |
+| 6 | Dependencies installed successfully | `/artemis-setup:setup` finished without a `uv sync` error | NOT RUN |
+| 7 | Both MCP servers registered | `/artemis-setup:verify` → `registration 'artemis'` and `registration 'artemis-adb'` present and matching | NOT RUN |
+| 8 | Both MCP servers appear in Claude Code | after a restart, `/mcp` shows `artemis` and `artemis-adb` connected | NOT RUN |
+| 9 | Required ARTEMIS tools available | `/artemis-setup:verify` → `smoke mcp:artemis` and `smoke mcp:artemis-adb` PASS; Claude can see `list_devices` and `mobile_get_device_state` | NOT RUN |
+| 10 | Setup verification passes without an LLM key | no Gemini/LLM key was requested or configured, and every verify line is PASS | NOT RUN |
+| 11 | A Flutter project `.env` is not loaded | open a Flutter project that has a `.env`, run `/artemis-setup:verify` there → `smoke env-isolation` PASS | NOT RUN |
+| 12 | Existing unrelated MCP registrations preserved | other servers in `/mcp` are unchanged after setup | NOT RUN |
+| 13 | No automatic phone wake or unlock | connect a **locked** phone; ARTEMIS does not wake or unlock it, and no settings change | NOT RUN |
+| 14 | Android device detected after manual authorization | unlock the phone, accept "Allow USB debugging", then ask Claude to call `artemis-adb list_devices` → state `device` | NOT RUN |
+| 15 | QA plugin can use ARTEMIS successfully | `/artemis-flutter-qa:flutter-qa` device gate passes and one screenshot is taken via `mobile_get_device_state` | NOT RUN |
 
-## B. First device contact (separate step; needs the colleague's go-ahead)
+Notes for the trial:
 
-| # | Step | Expected | Result |
-|---|---|---|---|
-| B1 | No device connected → ask Claude to call `artemis-adb list_devices` | "No Android device is connected and ready…" | |
-| B2 | Connect **one** phone, **locked** | phone is **not** woken or unlocked by ARTEMIS | |
-| B3 | Unlock it yourself, accept USB debugging, `list_devices` | device listed, state `device`, `active` = its serial | |
-| B4 | `mobile_get_device_state(view_type="screenshot")` | screenshot of the current screen | |
-| B5 | Connect a second device (or emulator), `list_devices` | `active` null, reason asks to choose; Claude asks which device | |
-| B6 | Unplug and re-plug the phone, call `get_ui_hierarchy` | works without `/mcp` reconnect | |
+- Items 13–15 touch the colleague's own device, so the colleague runs them
+  themselves.
+- Items 13–15 need **one** authorized device. If several devices are connected,
+  Claude asks which one to use and calls `select_device`.
+- Trial acceptance is granted only when items 1–15 are PASS, signed by the
+  colleague and the maintainer.
 
-## C. Lifecycle
-
-| # | Step | Expected | Result |
-|---|---|---|---|
-| C1 | `/artemis-setup:uninstall` (keep data) | our registrations removed; replaced ones restored if chosen | |
-| C2 | `/artemis-setup:setup` again | clean reinstall PASS | |
-
-Sign-off: colleague ________  maintainer ________
+Sign-off — colleague: ________ maintainer: ________

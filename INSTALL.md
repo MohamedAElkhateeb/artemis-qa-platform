@@ -78,13 +78,35 @@ Every line must say PASS.
 
 ## 5. First device check (separate step)
 
-1. Connect **one** Android phone with USB debugging on and the computer
-   authorized, or start an emulator.
+1. Connect **your own** Android phone by USB, or start an emulator.
+   - Enable Developer options → USB debugging if it is off.
+   - On the phone, approve the **"Allow USB debugging?"** prompt (the RSA key
+     fingerprint of this PC).
+   - Nothing does this for you, and the device settings are never changed
+     automatically.
 2. **Unlock the phone yourself.** ARTEMIS never wakes or unlocks a device.
 3. In Claude Code, ask: "call artemis-adb list_devices".
 
 You should see your device with state `device`. If several devices are
 connected, Claude asks which one to use.
+
+## 6. QA plugin (separate install)
+
+`artemis-flutter-qa` lives in its own marketplace. Install it separately; it is
+**not** pulled in automatically by artemis-setup, and automatic cross-plugin
+installation has not been verified.
+
+```
+claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-flutter-qa
+claude plugin install artemis-flutter-qa@artemis-flutter-qa
+```
+
+Restart Claude Code.
+
+The QA plugin's install reference (section 2, "ARTEMIS and MCP") describes
+registering `artemis` / `artemis-adb` by hand with `claude mcp add`. **Skip that
+section.** `/artemis-setup:setup` already registered both servers under exactly
+those names, which is what the QA plugin uses.
 
 ## Other commands
 
