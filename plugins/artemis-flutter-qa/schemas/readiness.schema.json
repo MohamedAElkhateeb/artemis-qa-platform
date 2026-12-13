@@ -1,0 +1,40 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "flutter-qa readiness settings (<package>/readiness.toml)",
+ "description": "Optional. Single source of keys for readiness.toml; an unknown key is an error. Approvals never live here (only in approvals.md).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema_version"],
+ "properties": {
+  "schema_version": {"type": "integer", "enum": [1]},
+  "partial_markers": {
+   "type": "array",
+   "description": "Extra placeholder words that make a statement PARTIAL, added to the Core list (TBD, TBC, TODO, to be decided, to be confirmed, to be defined).",
+   "items": {"type": "string", "minLength": 1, "x-free-text": true}
+  },
+  "needs": {
+   "type": "object",
+   "description": "Per test case ID: document types it needs beyond those of the IDs it cites (for example a navigation check that cites only a rule).",
+   "propertyNames": {"pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"},
+   "additionalProperties": {
+    "type": "array",
+    "minItems": 1,
+    "items": {"type": "string", "enum": ["business_logic", "user_flow", "decisions", "api", "other"]}
+   }
+  },
+  "not_applicable": {
+   "type": "array",
+   "description": "A document type a test case does not need, with the written reason. Never for a type whose IDs the test case cites.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["test_case", "kind", "reason"],
+    "properties": {
+     "test_case": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"},
+     "kind": {"type": "string", "enum": ["business_logic", "user_flow", "decisions", "api", "other"]},
+     "reason": {"type": "string", "minLength": 1, "x-free-text": true}
+    }
+   }
+  }
+ }
+}

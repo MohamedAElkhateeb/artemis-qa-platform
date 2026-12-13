@@ -1,0 +1,70 @@
+# flutter-qa project profile - TEMPLATE.
+# Copy to .qa/project.toml (single app) or .qa/<app>/project.toml (monorepo), then fill it in.
+# Every key is defined in schemas/project.schema.json; an unknown key is an error.
+# Check it with:  python -I -B -X utf8 <skill>/scripts/qa_profile.py check [--app <app>]
+#
+# This template FAILS the check on purpose until production_hosts is filled (fail-closed):
+# the skill never runs without knowing which hosts are production.
+#
+# Never put secrets, phone numbers, ids, passwords or tokens in this file.
+
+schema_version = 1
+
+[project]
+app_id = "com.example.app"          # Android application id
+display_name = "Example App"        # used in report titles
+platform = "android"
+
+[environments]
+default = "uat"
+production_hosts = []               # REQUIRED, e.g. ["example.com"]; subdomains are production too
+ignored_host_prefixes = []          # e.g. ["cms"]: hosts starting with these are skipped
+
+[environments.targets.uat]
+hosts = ["uat-api.example.net"]     # exact backend hosts, no scheme, no port
+requires_approval = false
+
+# [environments.targets.staging]
+# hosts = ["staging-api.example.net"]
+# requires_approval = true          # the user approves this environment for each run
+
+[runs]
+dir = "qa"                          # run folders; must be git-ignored before the first run
+
+[sources]
+# One entry per requirement document. status_hint is "unknown" or "observed" only;
+# approval is recorded in approvals.md, never here.
+docs = [
+  # { id = "bl", kind = "business_logic", path = "docs/business-logic.md", id_patterns = ["BL-\\d+"], status_hint = "unknown" },
+  # { id = "uf", kind = "user_flow", path = "docs/user-flow.md", status_hint = "unknown" },
+]
+catalogs = [
+  # { id = "main", feature = "Main flows", path = "docs/qa/test-cases/main.md", tc_id_pattern = "TC-[A-Z]+-\\d+", read_only = true },
+]
+
+[catalog]
+id_prefix = "EX"                    # your project code; generated IDs are <id_prefix>-TC-NNN, e.g. EX-TC-001
+dir = "catalog"                     # relative to the project package folder
+
+[capture]
+adapter = "pretty_dio"              # "pretty_dio" (PrettyDioLogger in logcat) or "none"
+keep_headers = ["content-type", "accept-language"]
+# tenant_header = "X-Tenant-Id"
+
+[report]
+name_prefix = "Example"             # report and Postman file names
+
+[safety]
+no_send = [
+  # { path = "/api/payments/confirm", message = "DO NOT SEND - charges a real card.", evidence = "docs/payments.md" },
+]
+
+[build]
+instructions = "Install a debug or test build in which the HTTP logger is active."
+# flutter_version = "3.32.0"
+
+[account]
+description = "Test customer account on the test environment."
+
+[credentials]
+env_vars = []                       # names only, e.g. ["QA_TEST_PASSWORD"]; never the values

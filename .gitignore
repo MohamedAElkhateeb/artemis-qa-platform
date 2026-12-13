@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+/.qa/
+/qa/
+.env
+.env.*
+*.secrets.json

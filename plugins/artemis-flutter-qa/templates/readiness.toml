@@ -1,0 +1,16 @@
+# Optional readiness settings of the project (<package>/readiness.toml).
+# Keys: schemas/readiness.schema.json; an unknown key is an error. No approvals here (approvals.md only).
+schema_version = 1
+
+# Extra placeholder words that make a statement PARTIAL (added to TBD, TBC, TODO, to be decided, ...).
+partial_markers = []
+
+# Per test case: document types it needs beyond the types of the IDs it cites.
+[needs]
+# "XX-TC-001" = ["user_flow"]
+
+# A document type a test case does not need, with the written reason.
+# [[not_applicable]]
+# test_case = "XX-TC-001"
+# kind = "user_flow"
+# reason = "Single-screen content check; no navigation is asserted."
