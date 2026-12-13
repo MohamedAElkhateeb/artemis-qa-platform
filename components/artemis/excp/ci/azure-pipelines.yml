@@ -1,0 +1,71 @@
+# Copyright 2026 ExProtectionProduects (EXCP)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Device-free gates for the EXCP ARTEMIS distribution.
+# NOT REGISTERED: creating the pipeline in Azure DevOps needs a project
+# administrator (pipeline creation permission was not verified). No device,
+# emulator or secret is used; the Gemini variable is a dummy that only lets the
+# upstream agent unit tests construct a client object (no network calls).
+
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: windows-latest
+
+strategy:
+  matrix:
+    py312:
+      PYTHON_VERSION: "3.12"
+    py313:
+      PYTHON_VERSION: "3.13"
+
+variables:
+  PYTHONUTF8: "1"
+  UV_NO_PROGRESS: "1"
+
+steps:
+  - checkout: self
+    fetchDepth: 0
+
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: $(PYTHON_VERSION)
+
+  - pwsh: |
+      python -m pip install --upgrade "uv>=0.9,<1"
+      uv sync --dev --locked --python $(PYTHON_VERSION)
+    displayName: Install locked environment
+
+  - pwsh: |
+      uv run --locked ruff format --check .
+      uv run --locked ruff check .
+      uv run --locked python scripts/quality_ratchet.py
+      uv run --locked python -m pyright --project pyright-core.json
+    displayName: Lint, format, ratchet, types
+
+  - pwsh: |
+      $env:GEMINI_API_KEY = "excp-dummy-not-a-real-key"
+      uv run --locked python -m pytest tests/unit tests/tools packages/artemis-client/tests -q
+    displayName: Unit tests
+
+  - pwsh: |
+      uv run --locked python excp/scripts/smoke_mcp.py
+      git fetch origin upstream/main
+      uv run --locked python excp/scripts/check_forbidden_paths.py --base origin/upstream/main
+    displayName: EXCP smoke and forbidden-path gates
