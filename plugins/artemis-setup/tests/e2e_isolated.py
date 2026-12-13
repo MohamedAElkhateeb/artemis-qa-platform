@@ -222,6 +222,10 @@ def main() -> int:
                  r.state().get("current", {}) and r.state()["current"]["uv_lock_sha256"]
                  == json.loads(pin_a.read_text(encoding="utf-8"))["uv_lock_sha256"])
         state = r.state()
+        st_out = subprocess.run(["git", "status", "--porcelain"], cwd=state["current"]["path"],
+                                capture_output=True, text=True).stdout.strip()
+        r.record("installed checkout shows no changes, untracked included (QA device gate view)",
+                 st_out == "", st_out[:300])
         r.record("foreign registration backed up",
                  state.get("foreign_backup", {}).get("artemis") == FOREIGN)
 

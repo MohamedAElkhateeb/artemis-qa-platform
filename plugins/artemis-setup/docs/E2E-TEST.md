@@ -13,9 +13,10 @@ python tests/e2e_isolated.py --artemis-repo <scratch clone of the artemis-platfo
 The script creates two local tags (`excp-e2e-a`, `excp-e2e-b`) and a throwaway
 branch in the given clone, and deletes them at the end. It never pushes.
 
-It checks 29 things (26 before the monorepo; the monorepo layout adds: a pin whose
+It checks 30 things (26 before the monorepo; the monorepo layout adds: a pin whose
 `components/artemis` tree does not match is refused and leaves nothing behind (2 checks),
-and verify checks the ARTEMIS source tree):
+verify checks the ARTEMIS source tree, and the installed checkout shows no changes in
+`git status` including untracked files, which is what the QA plugin's device gate reads):
 
 **Conflict handling**
 - prerequisites;

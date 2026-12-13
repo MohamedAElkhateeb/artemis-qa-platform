@@ -12,7 +12,8 @@ published from the artemis-platform monorepo.
   venv, `PYTHONPATH` and smoke test use `components/artemis`; `verify` re-checks the tree.
   Marketplace id is now `artemis-setup@artemis-platform`. New unit tests: subdir handling, the
   plan registers the subdir venv, and the pin matches this repository. The isolated E2E checks
-  the tree refusal (29 checks).
+  the tree refusal and that the installed checkout is clean for the QA device gate
+  (30 checks). Setup keeps its completion marker out of `git status` (`.git/info/exclude`).
 
 - **Commands:** `/artemis-setup:check`, `setup`, `verify`, `update`, `rollback`
   and `uninstall`.

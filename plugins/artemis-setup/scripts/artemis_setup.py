@@ -552,6 +552,12 @@ def clone_release(pin: dict[str, Any], source: str, target: Path) -> None:
         timeout=900,
         check=True,
     )
+    # The completion marker lives in the checkout; keep it out of `git status` so tools that
+    # inspect the installed ARTEMIS (e.g. the QA plugin's device gate) see an unmodified tree.
+    exclude = target / ".git" / "info" / "exclude"
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    with open(exclude, "a", encoding="utf-8") as handle:
+        handle.write(f"\n/{COMPLETE_MARKER}\n")
     head = run([git, "rev-parse", "HEAD"], cwd=target, check=True).stdout.strip()
     if head != pin["commit"]:
         remove_tree(target)
