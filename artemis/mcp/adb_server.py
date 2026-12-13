@@ -11,6 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0001, 2026-12-13):
+# dynamic per-command device selection, list_devices and select_device tools.
+# See excp/patches/EXCP-0001-dynamic-device-selection.md.
 
 from collections.abc import Callable
 import json
@@ -111,65 +115,172 @@ def _tool() -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     return decorator
 
 
-_GLOBAL_CONTROLLER = None
-_CONTROLLERS: dict[str, Any] = {}
+_GLOBAL_CONTROLLER = None  # cloud mode only
+#: serial -> (adb transport_id, controller). Validated against `adb devices -l`
+#: on every call, so an entry never outlives its device connection.
+_CONTROLLERS: dict[str, tuple[str | None, Any]] = {}
+#: Serial chosen with the ``select_device`` tool when several devices are attached.
+#: Dropped as soon as that device is no longer ready.
+_SELECTED_SERIAL: str | None = None
+_CLOUD_CONTROLLERS: dict[str, Any] = {}
 
 
-def _get_controller(device_serial: str | None = None):
-    """Lazy-load device controller on-demand, caching per device serial."""
-    global _GLOBAL_CONTROLLER, _CONTROLLERS
-    target_serial = (
-        device_serial or os.environ.get("ARTEMIS_DEVICE_ID") or os.environ.get("ADB_DEVICE_SERIAL")
-    )
-    if target_serial and target_serial in _CONTROLLERS:
-        return _CONTROLLERS[target_serial]
-    if not target_serial and _GLOBAL_CONTROLLER is not None:
-        return _GLOBAL_CONTROLLER
+class DeviceSelectionError(Exception):
+    """No single device can be chosen safely; the message tells the user what to do."""
 
-    logger.info("Initializing lazy device controller...")
-    if os.environ.get("ARTEMIS_CLOUD_MODE") == "1":
-        logger.info(
-            "GCP CLOUD MODE active: initializing CloudMobileDeviceController via UnifiedMobileController..."
-        )
-        resolved_serial = target_serial or "cloud_device"
-        ctx = ArtemisContext(
-            device=DeviceContext(
-                platform=DevicePlatform.ANDROID,
-                device_id=resolved_serial,
-                width=1080,
-                height=2400,
-            )
-        )
-        controller = UnifiedMobileController(ctx=ctx)
-        if resolved_serial:
-            _CONTROLLERS[resolved_serial] = controller
-        if _GLOBAL_CONTROLLER is None:
-            _GLOBAL_CONTROLLER = controller
-        return controller
 
+def _adb_endpoint() -> tuple[str, int]:
     host = os.environ.get("ADB_HOST", "localhost")
     port_str = os.environ.get("ADB_PORT", "5037")
     port = int(port_str) if port_str.isdigit() else 5037
     if "ADB_SERVER_SOCKET" not in os.environ and (host != "localhost" or port != 5037):
         os.environ["ADB_SERVER_SOCKET"] = f"tcp:{host}:{port}"
+    return host, port
+
+
+def _list_devices(adb: AdbClient) -> list[dict[str, Any]]:
+    """All devices the adb server reports right now, including offline/unauthorized."""
+    devices = []
+    for info in adb.list(extended=True):
+        tags = info.tags or {}
+        devices.append(
+            {
+                "serial": info.serial,
+                "state": info.state,
+                "model": tags.get("model"),
+                "transport_id": tags.get("transport_id"),
+                "is_emulator": info.serial.startswith("emulator-"),
+            }
+        )
+    return devices
+
+
+def _describe(devices: list[dict[str, Any]]) -> str:
+    return ", ".join(
+        f"{d['serial']} ({d.get('model') or 'unknown model'}, {d['state']})" for d in devices
+    )
+
+
+def _resolve_serial(devices: list[dict[str, Any]], device_serial: str | None) -> tuple[str, str]:
+    """Pick the target from the devices connected *now*. Returns (serial, reason).
+
+    Order: explicit ``device_serial`` argument, then the ``select_device`` choice,
+    then an ``ARTEMIS_DEVICE_ID`` / ``ADB_DEVICE_SERIAL`` pin if one is set, then
+    the single ready device. Never falls back to "the first device" when several
+    are ready, and never reuses a serial that is gone or not in ``device`` state.
+    """
+    global _SELECTED_SERIAL
+    ready = [d for d in devices if d["state"] == "device"]
+    ready_serials = {d["serial"] for d in ready}
+    not_ready = [d for d in devices if d["state"] != "device"]
+
+    def _require(serial: str, source: str) -> tuple[str, str]:
+        if serial in ready_serials:
+            return serial, source
+        seen = next((d for d in devices if d["serial"] == serial), None)
+        state = seen["state"] if seen else "not connected"
+        raise DeviceSelectionError(
+            f"Device '{serial}' ({source}) is {state}. Connected now: "
+            f"{_describe(devices) or 'none'}."
+        )
+
+    if device_serial:
+        return _require(device_serial, "requested by the caller")
+
+    if _SELECTED_SERIAL:
+        if _SELECTED_SERIAL in ready_serials:
+            return _SELECTED_SERIAL, "selected with select_device"
+        logger.warning(
+            "Selected device %s is no longer ready; re-discovering devices.", _SELECTED_SERIAL
+        )
+        _SELECTED_SERIAL = None
+
+    pinned = os.environ.get("ARTEMIS_DEVICE_ID") or os.environ.get("ADB_DEVICE_SERIAL")
+    if pinned:
+        return _require(pinned, "pinned by ARTEMIS_DEVICE_ID/ADB_DEVICE_SERIAL")
+
+    if len(ready) == 1:
+        return ready[0]["serial"], "only ready device"
+    if not ready:
+        extra = f" Not ready: {_describe(not_ready)}." if not_ready else ""
+        raise DeviceSelectionError(
+            "No Android device is connected and ready. Connect a phone (USB debugging on,"
+            " authorized) or start an emulator, then retry." + extra
+        )
+    raise DeviceSelectionError(
+        f"{len(ready)} devices are connected: {_describe(ready)}. Ask the user which one to"
+        " test on, then call select_device(serial=...) - or disconnect the others."
+    )
+
+
+def _get_controller(device_serial: str | None = None):
+    """Return a controller for the device connected *now*.
+
+    The device list is read from adb on every call (cheap: one ``host:devices-l``
+    request); only the controller object is cached, per serial and adb
+    transport, and it is dropped when that device disconnects, goes offline or
+    reconnects with a new transport.
+    """
+    global _GLOBAL_CONTROLLER, _CONTROLLERS
+
+    if os.environ.get("ARTEMIS_CLOUD_MODE") == "1":
+        return _get_cloud_controller(device_serial)
+
+    host, port = _adb_endpoint()
     adb = AdbClient(host=host, port=port)
+    devices = _list_devices(adb)
 
-    devices = adb.device_list()
-    if not devices:
-        raise Exception(f"No Android devices found at {host}:{port}")
+    # Forget controllers whose device is gone, offline or reconnected.
+    live = {d["serial"]: d["transport_id"] for d in devices if d["state"] == "device"}
+    for serial in list(_CONTROLLERS):
+        if serial not in live or _CONTROLLERS[serial][0] != live[serial]:
+            logger.info("Dropping cached controller for %s (disconnected or reconnected).", serial)
+            del _CONTROLLERS[serial]
 
-    if target_serial:
-        matched = [d for d in devices if d.serial == target_serial]
-        if not matched:
-            raise Exception(
-                f"Target Android device '{target_serial}' not found at"
-                f" {host}:{port} among available devices."
-            )
-        device = matched[0]
-    else:
-        device = devices[0]
-    device_id = device.serial
+    serial, reason = _resolve_serial(devices, device_serial)
+    if serial in _CONTROLLERS:
+        logger.info("Device for this command: %s (%s, cached).", serial, reason)
+        return _CONTROLLERS[serial][1]
 
+    logger.info("Device for this command: %s (%s, new controller).", serial, reason)
+    controller = _build_adb_controller(adb, serial)
+    _CONTROLLERS[serial] = (live[serial], controller)
+    return controller
+
+
+def _get_cloud_controller(device_serial: str | None = None):
+    """Cloud-mode controller: the original lazy initialisation, unchanged."""
+    global _GLOBAL_CONTROLLER
+    target_serial = (
+        device_serial or os.environ.get("ARTEMIS_DEVICE_ID") or os.environ.get("ADB_DEVICE_SERIAL")
+    )
+    if target_serial and target_serial in _CLOUD_CONTROLLERS:
+        return _CLOUD_CONTROLLERS[target_serial]
+    if not target_serial and _GLOBAL_CONTROLLER is not None:
+        return _GLOBAL_CONTROLLER
+
+    logger.info(
+        "GCP CLOUD MODE active: initializing CloudMobileDeviceController via UnifiedMobileController..."
+    )
+    resolved_serial = target_serial or "cloud_device"
+    ctx = ArtemisContext(
+        device=DeviceContext(
+            platform=DevicePlatform.ANDROID,
+            device_id=resolved_serial,
+            width=1080,
+            height=2400,
+        )
+    )
+    controller = UnifiedMobileController(ctx=ctx)
+    if resolved_serial:
+        _CLOUD_CONTROLLERS[resolved_serial] = controller
+    if _GLOBAL_CONTROLLER is None:
+        _GLOBAL_CONTROLLER = controller
+    return controller
+
+
+def _build_adb_controller(adb: AdbClient, device_id: str):
+    """Create the controller for one device (body of the original lazy init)."""
     # Observer path: the helper is used only when it is already installed and
     # running; nothing is installed from here (that happens inside a task's
     # device-lock boundary or via `artemis helper install`).
@@ -195,10 +306,6 @@ def _get_controller(device_serial: str | None = None):
     )
 
     controller = UnifiedMobileController(ctx)
-    if device_id:
-        _CONTROLLERS[device_id] = controller
-    if _GLOBAL_CONTROLLER is None:
-        _GLOBAL_CONTROLLER = controller
     logger.info(f"Lazy device controller fully initialized for device: {device_id}")
     return controller
 
@@ -477,6 +584,55 @@ async def get_ui_hierarchy(ctx: Context) -> str:
     except Exception as e:
         logger.exception("Failed to get UI elements in get_ui_hierarchy")
         raise e
+
+
+@_tool()
+async def list_devices(ctx: Context) -> str:
+    """Lists the Android devices connected right now and which one commands will use.
+
+    Returns JSON: 'devices' (serial, state, model, is_emulator), 'active' (the
+    serial the next command will target, or null) and 'reason' (why, or what the
+    user must do: several devices need select_device, none connected, ...).
+    """
+    try:
+        host, port = _adb_endpoint()
+        devices = _list_devices(AdbClient(host=host, port=port))
+    except Exception as e:
+        return f"Error: cannot read the device list from adb: {e}"
+    try:
+        active, reason = _resolve_serial(devices, None)
+    except DeviceSelectionError as e:
+        active, reason = None, str(e)
+    public = [{k: d[k] for k in ("serial", "state", "model", "is_emulator")} for d in devices]
+    return json.dumps({"devices": public, "active": active, "reason": reason})
+
+
+@_tool()
+async def select_device(ctx: Context, serial: str) -> str:
+    """Chooses the device to test on when several are connected.
+
+    'serial' must be a connected device in the 'device' state (see list_devices).
+    The choice lasts until that device disconnects or goes offline; then devices
+    are discovered again. Pass an empty string to clear the choice.
+    """
+    global _SELECTED_SERIAL
+    if not serial:
+        _SELECTED_SERIAL = None
+        return "Success: selection cleared"
+    try:
+        host, port = _adb_endpoint()
+        devices = _list_devices(AdbClient(host=host, port=port))
+    except Exception as e:
+        return f"Error: cannot read the device list from adb: {e}"
+    match = next((d for d in devices if d["serial"] == serial), None)
+    if match is None or match["state"] != "device":
+        state = match["state"] if match else "not connected"
+        return (
+            f"Error: device '{serial}' is {state}. Connected now: {_describe(devices) or 'none'}."
+        )
+    _SELECTED_SERIAL = serial
+    logger.info("Device selected by the user: %s", serial)
+    return f"Success: commands now target {serial} ({match.get('model') or 'unknown model'})"
 
 
 if __name__ == "__main__":
