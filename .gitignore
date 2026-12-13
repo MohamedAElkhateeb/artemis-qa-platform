@@ -1,0 +1,9 @@
+# monorepo-level (components/artemis has its own .gitignore)
+__pycache__/
+*.pyc
+.env
+.env.*
+*.secrets.json
+/.qa/
+/qa/
+/e2e-work/

@@ -1,0 +1,14 @@
+# components/artemis/ keeps upstream behaviour (no attributes): its blobs are LF and must be
+# checked out byte-exact. Everything the monorepo itself owns is normalised to LF.
+/*.md            text eol=lf
+/*.json          text eol=lf
+/.claude-plugin/** text eol=lf
+/plugins/**      text=auto eol=lf
+/docs/**         text=auto eol=lf
+/tools/**        text=auto eol=lf
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.zip  binary
+*.pdf  binary
