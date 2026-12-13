@@ -1,5 +1,16 @@
 # Changelog
 
+## Documentation — 2026-12-13 (plugin unchanged, still 1.0.0)
+
+Repository documentation only; nothing under `plugins/artemis-flutter-qa/` changed, so installed copies
+are identical and no update is needed.
+- `README.md`: "What you need" and "What you get" sections; new files listed.
+- `COLLEAGUE-QUICKSTART.md`: existing-catalog vs generated-catalog test-case IDs, with actual output
+  from the fixture (C.5); exit-code table (F).
+- New `MAINTAINING.md`: release cycle for a new plugin version.
+- New `docs/ARTEMIS-Flutter-QA-Colleague-Guide-AR.pdf`: Arabic guide for the team.
+- `.gitattributes`: PDF files are binary (no line-ending conversion).
+
 ## 1.0.0 — 2026-12-13
 
 First release as a Claude Code plugin marketplace. The skill's behaviour (Core rules version 1) is

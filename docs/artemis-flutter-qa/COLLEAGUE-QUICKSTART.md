@@ -341,6 +341,42 @@ then register the generated files in `[sources] catalogs`.
 built on, the two scopes were two catalogs named after their features; your catalogs and names
 are your own.)
 
+#### Test-case IDs: existing catalog vs generated catalog
+
+Two kinds of catalog exist, and their IDs follow different rules:
+
+| | Existing catalog (yours, registered read-only) | Generated catalog (written by Claude in `<package>/<catalog.dir>/`) |
+|---|---|---|
+| Who sets the format | you: `tc_id_pattern` of the catalog in `[sources] catalogs` | fixed: `<id_prefix>-TC-NNN`, `id_prefix` from `[catalog]`, exactly three digits |
+| What checks it | `index_sources.py` indexes every ID that matches the pattern; `catalog_lint.py --existing <id>` reviews the cases; Claude never renames them | `catalog_lint.py` (without `--existing`) rejects any other format |
+| Example | `SL-TC-001` with `tc_id_pattern = '\bSL-TC-\d{3}\b'` (the fixture below); `TC-ORD-001` with `'\bTC-ORD-\d{3}\b'` (the example above) is just as valid | `SL-TC-004` accepted; `SL-ORD-005` rejected |
+
+Actual output on the plugin's own fixture (`<skill>/tests/fixtures/app_b/`, profile `id_prefix = "SL"`,
+existing catalog `docs/qa-test-cases.md` with `SL-TC-001` … `SL-TC-003`), after adding a generated file
+`.qa/catalog/orders.md` with two cases, `SL-TC-004` and `SL-ORD-005`:
+
+```
+$ python -I -B -X utf8 <skill>/scripts/catalog_lint.py --existing existing
+catalog existing (read-only): 3 cases; duplicates 0; no field table 3; no expected field 0; cites no requirement 0; expected field mentions code (review) 0; expected cites observed IDs 0
+
+$ python -I -B -X utf8 <skill>/scripts/catalog_lint.py
+.qa\catalog\orders.md: 2 cases (proposed 2, ready 0, blocked 0); 1 problem(s)
+  - .qa/catalog/orders.md:21 SL-ORD-005: ID must look like SL-TC-001
+```
+
+(exit 1 for the second command). The trace links requirements to the existing IDs unchanged —
+`trace.json` coverage: `ORD-01 → SL-TC-001`, `ORD-02 → SL-TC-002`, `ORD-03 → SL-TC-003`.
+
+**Execution uses the case ID as it is; there is no separate execution ID.** The approved scope lists
+catalog IDs; `collect_api_log.py stop <TC-ID>` writes `<QA_DIR>/evidence/<TC-ID>/`; the `scenario`
+entry in `results.json` has the same `id`; the reports show that ID. Two other kinds of ID appear in a
+run and are **not** test cases: `ENV-CHECK` (the environment capture, `evidence/ENV-CHECK/`) and the
+pre-run checks `PRE-01`, `PRE-02`, … (`run.preflight`).
+
+IDs are stable and never reused (`<skill>/references/07-test-case-generation.md`). `catalog_lint.py`
+checks duplicates within each generated file only, so when a generated catalog uses the same prefix
+as an existing one (as the fixture does), make sure a generated number does not repeat an existing ID.
+
 ### C.6 Build the index (and rebuild it after every document change)
 
 ```
@@ -605,6 +641,19 @@ python -I -B -X utf8 <skill>/scripts/cleanup_run.py [--app <app>] --apply
 ---
 
 ## F. Troubleshooting
+
+**Exit codes.** Every script follows the same convention (each script lists its own in its header):
+
+| Exit code | Meaning | Examples |
+|---|---|---|
+| `0` | OK | `PROFILE OK`; every selected case READY; report built |
+| `1` | findings to review, or an entry / profile rejected | `readiness_check.py`: some cases BLOCKED; `trace_index.py`: gaps; `catalog_lint.py`: problems; `index_sources.py`: a source path matches no file; `append_result.py`: entry invalid (nothing written); `render_report.py`: validation errors |
+| `2` | usage, input or set-up problem | profile not found; index missing or stale; `<runs.dir>` not git-ignored; adb or folder problem |
+| `3` | **STOP** — not proven or not allowed | unknown backend host; device not proven, ambiguous or changed; environment mixed, mismatched or not approved |
+| `4` | **STOP — production** | `qa_profile.py host` → `PRODUCTION`; production host in `ENV-CHECK` (`collect_api_log.py`, `init_run.py`) |
+
+One exception: `build_postman.py` refuses a production or non-environment host with a `STOP: …`
+message and exit 1.
 
 | Symptom | Cause | Fix |
 |---|---|---|
