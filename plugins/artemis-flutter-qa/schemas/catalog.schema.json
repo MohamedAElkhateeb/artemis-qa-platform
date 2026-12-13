@@ -1,0 +1,23 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "flutter-qa generated test case (one `| Field | Value |` table under `### <ID> — <title>`)",
+ "description": "Single source of the fields of a generated catalog entry; an unknown field is an error. Field names are the table's Field cells, lower-cased with spaces replaced by underscores.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["feature", "type", "priority", "requirements", "preconditions", "steps", "expected_result", "expected_sources", "mutation", "status"],
+ "properties": {
+  "feature": {"type": "string", "minLength": 1},
+  "type": {"type": "string", "enum": ["navigation", "rule", "workflow", "validation", "content", "error"]},
+  "priority": {"type": "string", "enum": ["High", "Medium", "Low"]},
+  "requirements": {"type": "string", "minLength": 1, "description": "Comma-separated requirement IDs the case checks, or '-' for a proposed case."},
+  "preconditions": {"type": "string", "minLength": 1},
+  "test_data": {"type": "string"},
+  "steps": {"type": "string", "minLength": 1},
+  "steps_sources": {"type": "string", "description": "Optional: requirement IDs, code:<path>:<line> or device:<evidence> that the steps rest on (observed sources are allowed here)."},
+  "expected_result": {"type": "string", "minLength": 1},
+  "expected_sources": {"type": "string", "minLength": 1, "description": "Comma-separated approved requirement IDs the expected result comes from, or '-' for a proposed case."},
+  "mutation": {"type": "string", "enum": ["none", "create", "edit", "cancel", "delete"]},
+  "status": {"type": "string", "enum": ["proposed", "ready", "blocked"]},
+  "notes": {"type": "string"}
+ }
+}

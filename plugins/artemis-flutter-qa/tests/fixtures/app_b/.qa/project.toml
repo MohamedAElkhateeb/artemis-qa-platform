@@ -1,0 +1,43 @@
+# Fixture B profile (synthetic app, example domains only).
+schema_version = 1
+
+[project]
+app_id = "com.example.shoplite"
+display_name = "ShopLite"
+platform = "android"
+
+[environments]
+default = "uat"
+production_hosts = ["api.shoplite.example"]
+ignored_host_prefixes = ["cms"]
+
+[environments.targets.uat]
+hosts = ["uat-api.shoplite.example"]
+requires_approval = false
+
+[runs]
+dir = "qa"
+
+[sources]
+docs = [
+  { id = "bl", kind = "business_logic", path = "docs/business-logic.md", id_patterns = ['\bORD-\d{2}\b'], status_hint = "unknown" },
+  { id = "uf", kind = "user_flow", path = "docs/user-flow.md", id_patterns = ['\bUF-\d{2}\b'], status_hint = "observed", note = "Draft from code and a device walk-through; not approved." },
+  { id = "decisions", kind = "decisions", path = "docs/decisions.md", id_patterns = ['\bDEC-\d{2}\b'], status_hint = "unknown" },
+]
+catalogs = [
+  { id = "existing", feature = "Orders", path = "docs/qa-test-cases.md", tc_id_pattern = '\bSL-TC-\d{3}\b', read_only = true },
+]
+
+[catalog]
+id_prefix = "SL"
+dir = "catalog"
+
+[capture]
+adapter = "pretty_dio"
+keep_headers = ["accept-language", "content-type"]
+
+[report]
+name_prefix = "ShopLite"
+
+[account]
+description = "Test customer with one New order and one Delivered order."

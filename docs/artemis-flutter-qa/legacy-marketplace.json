@@ -1,0 +1,16 @@
+{
+  "name": "artemis-flutter-qa",
+  "owner": {
+    "name": "ExProtectionProduects"
+  },
+  "description": "Team marketplace for the ARTEMIS Flutter QA plugin.",
+  "plugins": [
+    {
+      "name": "artemis-flutter-qa",
+      "source": "./plugins/artemis-flutter-qa",
+      "description": "Generic mobile QA for Flutter apps on Android with Claude as the test brain and ARTEMIS as the device layer.",
+      "category": "testing",
+      "tags": ["flutter", "qa", "android", "artemis"]
+    }
+  ]
+}
