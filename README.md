@@ -27,6 +27,7 @@ Acceptance checklist: [docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md](docs/COLLEAGUE-AC
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, how setup installs ARTEMIS, dependencies.
 - [docs/MAINTAINING.md](docs/MAINTAINING.md): per-component tests and release procedures,
   upstream (Google) sync.
+- [docs/VALIDATION-REPORT.md](docs/VALIDATION-REPORT.md): what was tested, and what was not run.
 - [docs/MIGRATION.md](docs/MIGRATION.md): how the three former repositories were merged, with the
   commit mapping.
 - [LICENSES.md](LICENSES.md): which license applies where.
