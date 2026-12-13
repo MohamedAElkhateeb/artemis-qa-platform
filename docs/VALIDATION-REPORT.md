@@ -27,12 +27,34 @@ results also hold for those sources.
 | 10b | Tag/pin agreement: annotated `artemis-excp-1.0.0` → `7114736`, whose `components/artemis` has all 833 paths of `d890187a` (identical modes and blobs); setup's `clone_release()` over `file://` with `--depth 1` accepts the shipped pin (HEAD, tree, `uv.lock` hash, clean `git status`) and refuses a wrong commit, a wrong tree and a wrong lock hash, leaving nothing behind | PASS | shallow clone of 1 commit |
 | 11 | Existing functionality preserved | PASS | QA plugin tree identical to 1.0.0 and its 193 tests + golden diff pass; ARTEMIS tree identical to the reviewed release; setup behaviour identical except the source (E2E) |
 
+## Post-merge validation from Azure (2026-12-13)
+
+After PR 2395 merged (merge `dddb863`) and the three tags were pushed, everything above was re-run
+on a fresh clone of the Azure `main`, same machine and environment, no device.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| A1 | Clone of Azure `main` = `dddb863`; tags `artemis-excp-1.0.0` → `7114736`, `artemis-setup-1.0.0` → `d7ca15d`, `artemis-flutter-qa-1.0.0` → `d7ca15d` | PASS | `git rev-parse` |
+| A2 | Repository gate | PASS | 0 problems, 7 allowed and listed |
+| A3 | Strict validation: marketplace, artemis-setup, artemis-flutter-qa | PASS | 3× `Validation passed` |
+| A4 | ARTEMIS full unit suite | PASS | 2564 passed, 9 skipped, 8 deselected, 178.8 s |
+| A5 | ARTEMIS smoke; ARTEMIS component gate | PASS | `env-isolation`, `mcp:artemis`, `mcp:artemis-adb`; `RESULT: PASS (0 problem(s))` |
+| A6 | artemis-setup unit tests; artemis-flutter-qa unit tests | PASS | 18/18; 193/193 `OK` |
+| A7 | Golden diff of the QA report scripts | PASS | 9/9 |
+| A8 | artemis-setup isolated E2E | PASS | 30/30 |
+| A9 | **Marketplace from the Azure URL** in an isolated config: add, install both plugins, setup with the shipped pin downloads tag `artemis-excp-1.0.0` from the Azure `artemis-platform`, verify (commit, ARTEMIS tree, `uv.lock`, registrations, 3 smoke checks), `claude mcp list` → `artemis` and `artemis-adb` connected, QA device gate reads the installed commit, uninstall, real config unchanged | PASS | 22/22 |
+
+Then the former repositories `artemis`, `artemis-setup` and `artemis-flutter-qa` were deleted
+(`docs/MIGRATION.md`).
+
 ## Not run
 
 | Item | Status | Why |
 |---|---|---|
-| Marketplace add / plugin install from the Azure `artemis-platform` URL | NOT RUN | the repository does not exist yet (awaits approval) |
-| Setup install from the Azure tag `artemis-excp-1.0.0` | NOT RUN | same |
+| Marketplace add / plugin install from the Azure `artemis-platform` URL | done after publication | A9 above |
+| Setup install from the Azure tag `artemis-excp-1.0.0` | done after publication | A9 above |
+| The slash commands (`/artemis-setup:…`, `/artemis-flutter-qa:flutter-qa`) in an interactive Claude Code session | NOT RUN | the scripts were run directly; skill text is checked by tests from artemis-setup 1.0.1 on |
+| Restore of a deleted repository from the Azure DevOps recycle bin | NOT RUN | no permission to read the recycle bin (HTTP 403) |
 | QA plugin driving a real device through ARTEMIS (`/artemis-flutter-qa:flutter-qa` device gate, screenshot) | NOT RUN | no device connected; device tests are a separate phase |
 | Colleague acceptance (`docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md`, 15 items) | NOT RUN | needs a colleague's machine |
 | Clean machine without the maintainer's caches | NOT RUN | |

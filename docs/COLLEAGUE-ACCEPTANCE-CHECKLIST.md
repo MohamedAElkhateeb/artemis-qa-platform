@@ -29,7 +29,7 @@ Never paste keys, tokens or `.env` contents.
 | 8 | Both MCP servers appear in Claude Code | after a restart, `/mcp` shows `artemis` and `artemis-adb` connected | NOT RUN |
 | 9 | Required ARTEMIS tools available | `/artemis-setup:verify` → `smoke mcp:artemis` and `smoke mcp:artemis-adb` PASS; Claude can see `list_devices` and `mobile_get_device_state` | NOT RUN |
 | 10 | Setup verification passes without an LLM key | no Gemini/LLM key was requested or configured, and every verify line is PASS | NOT RUN |
-| 11 | A Flutter project `.env` is not loaded | open a Flutter project that has a `.env`, run `/artemis-setup:verify` there → `smoke env-isolation` PASS | NOT RUN |
+| 11 | A Flutter project `.env` is not loaded | `/artemis-setup:verify` → `smoke env-isolation` PASS. The check starts ARTEMIS inside a temporary Flutter project whose `.env` holds sentinel keys and fails if any of them reaches ARTEMIS; it does the same wherever you run verify, so it does not read your own project's `.env` | NOT RUN |
 | 12 | Existing unrelated MCP registrations preserved | other servers in `/mcp` are unchanged after setup | NOT RUN |
 | 13 | No automatic phone wake or unlock | connect a **locked** phone; ARTEMIS does not wake or unlock it, and no settings change | NOT RUN |
 | 14 | Android device detected after manual authorization | unlock the phone, accept "Allow USB debugging", then ask Claude to call `artemis-adb list_devices` → state `device` | NOT RUN |

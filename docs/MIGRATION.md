@@ -23,7 +23,7 @@ merge base needed for future upstream syncs).
 |---|---|---|---|---|
 | — (new) | — | `aa12fb1` | root `.gitattributes`, `.gitignore`, `README.md` | — |
 | `Common Project/artemis` `main` (PR 2391 merge, Reviewer Team approved, completed) | `d890187aabfcaadfd50f26dbf900303211d1e241` | `71147367640309b6cc4045f6e1a9a55e5ebf92b4` (tag `artemis-excp-1.0.0`) | `components/artemis/` | tree `1a58a985d68a03d4a36f53f54d4875bca202e23a` = `d890187a^{tree}` = `fc62780^{tree}` |
-| local `artemis-setup` `main` (never pushed; the Azure repo `artemis-setup` is empty) | `fd81898` (full SHA in the merge commit) | `9c47735` | `plugins/artemis-setup/` (verbatim), repository files → `docs/artemis-setup/` | `plugins/artemis-setup` tree identical to the source |
+| local `artemis-setup` `main` (never pushed; the Azure repo `artemis-setup` was empty) | `fd81898` (full SHA in the merge commit) | `9c47735` | `plugins/artemis-setup/` (verbatim), repository files → `docs/artemis-setup/` | `plugins/artemis-setup` tree identical to the source |
 | `Common Project/artemis-flutter-qa` `main` (release 1.0.0) | `9e42ea31678961e755d92a60dc94abe9815f2f2c` | `e1705cc` | `plugins/artemis-flutter-qa/` (verbatim), repository files → `docs/artemis-flutter-qa/` | `plugins/artemis-flutter-qa` tree identical to the source |
 | the 7 changes that were **staged but never committed** in the local `artemis-flutter-qa` working copy | index on top of `9e42ea3` | `04fe20c` | `docs/artemis-flutter-qa/` | blobs identical to the staged index entries |
 | — (monorepo work) | — | commits after `04fe20c` | marketplace, setup adaptation, root docs, gate | see `CHANGELOG.md` |
@@ -61,14 +61,25 @@ a later commit; their original text follows unchanged.
 
 ## Former repositories
 
-`Common Project/artemis`, `artemis-flutter-qa` and the empty `artemis-setup` are left untouched
-(not deleted, renamed or archived) until this monorepo is validated and accepted. Backups
-(git bundles of all three local repositories, a mirror of the QA working copy with its staged
-index, the staged changes as a patch, a SHA-256 manifest) were taken and verified on the
-maintainer's machine before the migration.
+`Common Project/artemis`, `artemis-flutter-qa` and the empty `artemis-setup` were **deleted on
+2026-12-13**, after this monorepo was merged to `main` (PR 2395, Reviewer Team approved, merge
+`dddb863`), tagged, and re-validated from Azure. artemis-platform is now the only repository; every
+commit of the former repositories that matters is in its history with the original SHA (see the
+mapping above).
+
+Backups were taken and verified on the maintainer's machine:
+
+- before the migration: git bundles of all three local repositories, a mirror of the QA working
+  copy with its staged index, the staged changes as a patch, a SHA-256 manifest;
+- before the deletion: mirrors and bundles of the Azure `artemis` (including `d890187a`) and
+  `artemis-flutter-qa` repositories, the `ls-remote` output of all three, and the PR 2391 record.
+
+Restoring a deleted repository from the Azure DevOps recycle bin was not tested.
 
 ## Rebuild
 
-The import is reproducible from the recorded source commits with the commands above; the
-maintainer's build script records the exact sequence (fetch to `refs/import/*`, skeleton commit,
-three subtree merges, staged-changes commit) and asserts every tree equality listed here.
+The import is reproducible from the recorded source commits with the commands above: fetch each
+source commit, create the skeleton commit, three subtree merges, then the staged-changes commit,
+and compare every tree listed here. The maintainer's build script that did this is not part of the
+repository; the source commits are now reachable only from this repository's history (second
+parents of the import merges) and from the maintainer's backups.

@@ -36,6 +36,43 @@ Run from the repository root (Windows, no device, no network unless stated).
 3. Run that plugin's tests, the strict validations and the repository gate.
 4. PR to `main`; after the merge, tag the merge commit `<name>-<version>` (annotated) and push the
    tag.
+5. Test the published version from Azure in an isolated Claude Code configuration, so your own
+   installation is not touched (use a short, empty folder; deep paths hit the Windows path-length
+   limit):
+
+   ```
+   $env:CLAUDE_CONFIG_DIR = "<short empty folder>"   # PowerShell
+   claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+   claude plugin install <name>@artemis-platform
+   claude plugin list --json
+   ```
+
+   `list` must show the new version. Then delete that folder.
+6. Tell the team: `claude plugin marketplace update artemis-platform`,
+   `claude plugin update <name>@artemis-platform`, restart Claude Code.
+
+A change outside `plugins/` (root documents, `docs/`, `tools/`) needs no version bump: users do not
+install those files. Record it in the root `CHANGELOG.md`.
+
+### artemis-flutter-qa specifics
+
+| Change | Version |
+|---|---|
+| a fix that changes no rule, schema key or output format | patch (`1.0.0` → `1.0.1`) |
+| a new capability that existing profiles, catalogs and runs still work with | minor (`1.0.x` → `1.1.0`) |
+| a change that existing profiles, catalogs, approvals or results must be migrated for (a required profile key, a schema change, a status value) | major (`1.x` → `2.0.0`) |
+
+- Every file in `plugins/artemis-flutter-qa/references/` carries `rules-version` and a changelog
+  table whose rows are `semantic` or `editorial`. A rule change is semantic: bump that file's
+  `rules-version` and add a row (`references/statuses.md` changes together with the report
+  validator). A wording-only change is an editorial row with the same `rules-version`. Projects
+  notice both: `changes.py` requests a full re-analysis when a `rules-version` or a template changes.
+- Never add project data to the plugin: no real profile, catalog, approval, host, account, run,
+  evidence, token or personal path. The only sample project is the synthetic fixture
+  `tests/fixtures/app_b/`. A failure of `test_no_project_specific_terms` means a project value
+  reached the plugin — remove it; never weaken the guard. The guard only knows the profiles it can
+  find, so also search for your own project's names and hosts before a release, for example
+  `git grep -n -i -E "<your app or company names>|<your hosts>" -- plugins/artemis-flutter-qa`.
 
 ## Releasing ARTEMIS (`artemis-excp-x.y.z`)
 
@@ -84,5 +121,6 @@ Then follow `components/artemis/excp/MAINTAINING.md` (re-check every EXCP patch,
 `release.json`, full suite, gate), PR, Reviewer Team, tag `artemis-excp-x.y.z`, and update the
 setup pin as above.
 
-The former standalone repositories (`artemis`, `artemis-setup`, `artemis-flutter-qa`) are kept
-read-only as history until this monorepo is accepted; new work happens here.
+The former standalone repositories (`artemis`, `artemis-setup`, `artemis-flutter-qa`) were deleted
+on 2026-12-13 after the monorepo was merged and re-validated (see `docs/MIGRATION.md`). Their history
+is in this repository; all work happens here.

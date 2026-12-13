@@ -1,3 +1,9 @@
+> **Superseded (2026-12-13):** this document comes from the former standalone `artemis-setup` repository,
+> which was merged into artemis-platform and deleted. Its release steps (tag `excp-X.Y.Z` in the
+> `artemis` repository, `MANIFEST.sha256`, tag `vX.Y.Z`) no longer apply: follow `docs/MAINTAINING.md`
+> at the repository root. The "Rules" and "Test hooks" sections are still accurate. The original text
+> follows unchanged.
+
 # Maintaining artemis-setup
 
 ## Releasing a new ARTEMIS version through the plugin
