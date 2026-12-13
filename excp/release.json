@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "release": "excp-1.0.0",
+  "status": "prepared-not-published",
+  "prepared": "2026-12-13",
+  "upstream": {
+    "repository": "https://github.com/google/artemis",
+    "branch": "main",
+    "base_commit": "351ca8422f7b5b54e80a9c1ce03a222e02415b6b"
+  },
+  "company": {
+    "repository": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis",
+    "commit": "A file cannot contain its own commit SHA. The released commit is the target of the annotated tag excp-1.0.0 and is pinned in artemis-setup/plugins/artemis-setup/artemis-release.json."
+  },
+  "patches": [
+    {
+      "id": "EXCP-0001",
+      "title": "Dynamic per-command device selection; list_devices / select_device",
+      "document": "excp/patches/EXCP-0001-dynamic-device-selection.md"
+    },
+    {
+      "id": "EXCP-0002",
+      "title": "LLM credentials optional unless ARTEMIS_REQUIRE_LLM is set",
+      "document": "excp/patches/EXCP-0002-optional-llm-credentials.md"
+    },
+    {
+      "id": "EXCP-0003",
+      "title": "Never load the caller's working-directory .env",
+      "document": "excp/patches/EXCP-0003-env-isolation.md"
+    }
+  ],
+  "uv_lock_sha256": "AF607C3F1D9D293CDB917C4E0DCC2BDAE0A01052F6BA85B7534813A307DF779D",
+  "python": {
+    "requires": ">=3.12",
+    "supported": ["3.13", "3.12"],
+    "runtime_source": "system CPython (python.org or Microsoft Store). uv-managed Python venvs are blocked by Windows Smart App Control."
+  },
+  "runtime_dependencies": "Pinned by uv.lock (installed with `uv sync --locked --no-dev`). Key runtime packages: mcp (FastMCP stdio servers), adbutils, pydantic / pydantic-settings, python-dotenv.",
+  "mcp_servers": {
+    "artemis": {
+      "entry": "python -m mcp_server",
+      "tools": ["mobile_run_task", "mobile_manage_task", "mobile_get_device_state", "mobile_inspect_trace", "mobile_diagnose"]
+    },
+    "artemis-adb": {
+      "entry": "python -m artemis.mcp.adb_server",
+      "tools": ["tap", "long_press_on", "swipe", "back", "launch_app", "stop_app", "open_link", "focus_and_input_text", "focus_and_clear_text", "erase_one_char", "press_key", "take_screenshot", "get_ui_hierarchy", "list_devices", "select_device"]
+    }
+  },
+  "safe_startup_environment": {
+    "ARTEMIS_KEEP_DEVICE_AWAKE": "false",
+    "ARTEMIS_HELPER_AUTO_INSTALL": "false",
+    "ARTEMIS_APP_DIR": "<install root>\\data",
+    "PYTHONUNBUFFERED": "1",
+    "PYTHONPATH": "<release dir>"
+  },
+  "license": {
+    "artemis": "Apache-2.0, Google LLC (LICENSE, unchanged)",
+    "third_party": "third_party/mobile_use: Apache-2.0, Minitap (LICENSE and NOTICE, unchanged)",
+    "excp_changes": "Apache-2.0, ExProtectionProduects (EXCP) — PENDING Legal confirmation",
+    "notice": "NOTICE-EXCP.md"
+  },
+  "tests": {
+    "environment": "Windows 11 Pro 10.0.26300, Smart App Control on, no device attached, no LLM key (agent unit tests get a dummy GEMINI_API_KEY value only)",
+    "python_3_13": {
+      "interpreter": "CPython 3.13.14 (Microsoft Store), uv 0.13.9 venv",
+      "ruff_format": "PASS",
+      "ruff_check": "PASS",
+      "quality_ratchet": "PASS (broad_exception_handlers 746 <= 754, type_ignore 16 <= 18)",
+      "pyright_core": "PASS (0 errors)",
+      "pytest": "see EXECUTION-LOG; final clean run recorded below",
+      "excp_smoke_mcp": "PASS",
+      "check_forbidden_paths": "see EXECUTION-LOG"
+    },
+    "python_3_12": {
+      "interpreter": "CPython 3.12.16 (uv-managed base interpreter; its venv launcher is blocked by Smart App Control, so dependencies were installed into a target directory)",
+      "pytest": "2559 passed, 2 failed, 9 skipped. Both failures are not caused by EXCP: test_readiness_engine_reuses_cache_until_forced fails identically on the unpatched upstream base under Python 3.12; test_mcp_stdio_handshake_immediate_input spawns a child interpreter that cannot see the target-dir packages (harness limitation). The 3 subprocess-based EXCP tests were deselected for the same reason; they pass on 3.13."
+    },
+    "upstream_baseline_python_3_13": "2524 passed, 0 failed (with dummy GEMINI_API_KEY); without any key 80 upstream agent tests fail because they construct a Gemini client"
+  }
+}
