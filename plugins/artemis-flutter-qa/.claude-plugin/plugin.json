@@ -1,13 +1,13 @@
 {
   "name": "artemis-flutter-qa",
   "displayName": "ARTEMIS Flutter QA",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Generic mobile QA for Flutter apps on Android: Claude is the test brain, ARTEMIS (artemis-adb) is the device layer. Project onboarding and profile validation, documentation readiness gates, test-catalog review and traceability, approved-scope execution with screen and API evidence, QA report, Postman handoff and a separate performance report.",
   "author": {
     "name": "ExProtectionProduects"
   },
-  "homepage": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-flutter-qa",
-  "repository": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-flutter-qa",
+  "homepage": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform",
+  "repository": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform",
   "license": "Proprietary",
   "keywords": ["flutter", "qa", "android", "artemis", "testing", "postman", "performance"]
 }

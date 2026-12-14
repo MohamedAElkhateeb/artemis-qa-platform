@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.0.1 — 2026-12-13
+
+Fix release after the move into the artemis-platform monorepo. No script, schema, template, testing
+rule, status or report format changed; `rules-version` stays 1 (the reference change is editorial),
+so projects need no re-analysis.
+
+- `.claude-plugin/plugin.json`: `homepage` and `repository` point to artemis-platform (they named the
+  former standalone repository, which was deleted on 2026-12-13).
+- `README.md`: install from the `artemis-platform` marketplace (`artemis-flutter-qa@artemis-platform`)
+  together with `artemis-setup`; correct locations of the install and usage guides; 194 tests.
+- `references/01-install.md` (editorial row added): install id `artemis-flutter-qa@artemis-platform`;
+  section 2 (stage 1) installs and registers ARTEMIS with the `artemis-setup` plugin
+  (`/artemis-setup:setup`, `/artemis-setup:verify`) and keeps the manual `claude mcp add`
+  registration only as a fallback, so Claude no longer registers the servers by hand next to
+  setup's entries.
+- New guard test `test_no_former_repository_references` (194 tests): no plugin file may name a
+  deleted repository or install id, and `plugin.json` must name artemis-platform. With the 1.0.0
+  files it fails on the README, `plugin.json` and `01-install.md`.
+
+Users: `claude plugin marketplace update artemis-platform`, then
+`claude plugin update artemis-flutter-qa@artemis-platform`, and restart Claude Code.
+
+Validated: self-test 194/194 `OK`; golden diff of the report scripts against the M0 reference 9/9;
+strict validation; repository gate. Not run: the skill in an interactive session; any device.
+
 ## Documentation — 2026-12-13 (plugin unchanged, still 1.0.0)
 
 Repository documentation only; nothing under `plugins/artemis-flutter-qa/` changed, so installed copies

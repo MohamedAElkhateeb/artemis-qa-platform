@@ -55,8 +55,9 @@ a later commit; their original text follows unchanged.
   (`components/artemis`) and `subdir_tree`; the install refuses any checkout whose ARTEMIS tree is
   not the reviewed release. Marketplace id `artemis-setup@artemis-platform`.
 - **artemis-flutter-qa**: no change to `plugins/artemis-flutter-qa/`. Marketplace id
-  `artemis-flutter-qa@artemis-platform`. Its `plugin.json` `homepage` / `repository` still name
-  the former repository (changing them needs a version bump; left for a decision).
+  `artemis-flutter-qa@artemis-platform`. Version 1.0.0 is byte-identical to the former repository's
+  release; its `plugin.json` `homepage` / `repository` still named that repository. Version 1.0.1
+  points them, its README and its install reference at artemis-platform.
 - **ARTEMIS**: no change to `components/artemis/`.
 
 ## Former repositories

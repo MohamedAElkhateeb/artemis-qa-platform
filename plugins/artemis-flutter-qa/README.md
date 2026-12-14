@@ -1,6 +1,6 @@
 # artemis-flutter-qa (plugin)
 
-ARTEMIS Flutter QA, version 1.0.0. One skill, `flutter-qa`, invoked explicitly as
+ARTEMIS Flutter QA, version 1.0.1. One skill, `flutter-qa`, invoked explicitly as
 `/artemis-flutter-qa:flutter-qa` (`disable-model-invocation: true`: Claude never starts it on its
 own). Claude is the test brain; ARTEMIS (`artemis` and `artemis-adb` MCP servers) is the device
 layer. Standard-library Python 3.11+ only; no LLM key.
@@ -8,9 +8,13 @@ layer. Standard-library Python 3.11+ only; no LLM key.
 Install:
 
 ```
-/plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-flutter-qa
-/plugin install artemis-flutter-qa@artemis-flutter-qa
+claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+claude plugin install artemis-setup@artemis-platform
+claude plugin install artemis-flutter-qa@artemis-platform
 ```
+
+This plugin does not install ARTEMIS. The `artemis-setup` plugin from the same marketplace installs it
+and registers both MCP servers: `/artemis-setup:setup`, then `/artemis-setup:verify`.
 
 | Folder | Content |
 |---|---|
@@ -31,5 +35,6 @@ Self-test (no device, no network):
 python -I -B -X utf8 -m unittest discover -s "<installPath>/tests"
 ```
 
-`<installPath>` comes from `claude plugin list --json`. Expected: `Ran 193 tests` and `OK`.
-Installation and use: `INSTALL.md` and `COLLEAGUE-QUICKSTART.md` in the repository root.
+`<installPath>` comes from `claude plugin list --json`. Expected: `Ran 194 tests` and `OK`.
+In the artemis-platform repository: installation `docs/INSTALL.md`; use (project onboarding, test
+execution, reports, troubleshooting) sections C–F of `docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`.
