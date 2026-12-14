@@ -4,9 +4,12 @@
 """Unit tests for scripts/artemis_setup.py (standard library unittest, no network,
 no device, no real Claude config). Run: python -m unittest discover -s tests -v"""
 
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 import tempfile
@@ -287,6 +290,60 @@ class PinMatchesMonorepo(unittest.TestCase):
         tagged = git("rev-parse", "--verify", "--quiet", pin["tag"] + "^{commit}").stdout.strip()
         if tagged:
             self.assertEqual(tagged, pin["commit"])
+
+
+class SkillCommandLines(unittest.TestCase):
+    """Every `artemis_setup.py ...` command line a skill tells Claude to run, and every flag in a
+    skill's argument-hint, must be accepted by the real argument parser. The command handlers are
+    replaced by stubs, so nothing is installed, registered or read."""
+
+    SKILLS = HERE.parent / "skills"
+    LINE = re.compile(r'artemis_setup\.py"?[ \t]+([^\n`]*)')
+    OPTIONAL = re.compile(r"\[(--[a-z-]+)\]")
+    HANDLERS = ["check", "plan", "install", "register", "verify", "update", "rollback", "uninstall"]
+
+    def setUp(self):
+        stub = lambda args: {"command": args.command, "ok": True}  # noqa: E731
+        for name in self.HANDLERS:
+            p = mock.patch.object(s, f"cmd_{name}", stub)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def _error(self, argv):
+        """None if the parser accepts argv, else argparse's message."""
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                s.main(argv)
+        except SystemExit as exc:
+            return f"{err.getvalue().strip()} (exit {exc.code})"
+        return None
+
+    def test_every_documented_command_line_parses(self):
+        found = 0
+        for skill in sorted(self.SKILLS.glob("*/SKILL.md")):
+            text = skill.read_text(encoding="utf-8")
+            bases = []
+            for args in self.LINE.findall(text):
+                base = self.OPTIONAL.sub("", args).split()
+                bases.append(base)
+                for argv in (base, base + self.OPTIONAL.findall(args)):
+                    found += 1
+                    with self.subTest(skill=skill.parent.name, argv=argv):
+                        self.assertIsNone(self._error(argv))
+            hint = re.search(r'^argument-hint:\s*"([^"]*)"', text, re.MULTILINE)
+            for flag in self.OPTIONAL.findall(hint.group(1)) if hint else []:
+                with self.subTest(skill=skill.parent.name, hint=flag):
+                    self.assertTrue(
+                        any(self._error(b + [flag]) is None for b in bases),
+                        f"no command line of skill '{skill.parent.name}' accepts {flag}",
+                    )
+        self.assertGreaterEqual(found, 18, "expected the command lines of all six skills")
+
+    def test_json_after_subcommand_is_rejected(self):
+        # The regression this class guards: `verify --json` is invalid, `--json verify` is valid.
+        self.assertIsNotNone(self._error(["verify", "--json"]))
+        self.assertIsNone(self._error(["--json", "verify"]))
 
 
 if __name__ == "__main__":

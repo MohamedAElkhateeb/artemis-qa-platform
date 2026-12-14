@@ -7,10 +7,11 @@ argument-hint: "[--no-smoke]"
 # /artemis-setup:verify — device-free verification
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/scripts/artemis_setup.py" verify --json
+python "${CLAUDE_PLUGIN_ROOT}/scripts/artemis_setup.py" --json verify
 ```
 
-(Use `py -3` if `python` is not found.)
+`--json` is a global option and must come **before** `verify`. If the user passed
+`--no-smoke`, add it after `verify`. (Use `py -3` if `python` is not found.)
 
 Report every check as PASS or FAIL. Use a table, failed checks first. The checks
 cover:
