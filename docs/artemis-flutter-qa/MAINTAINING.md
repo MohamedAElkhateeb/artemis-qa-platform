@@ -1,3 +1,11 @@
+> **Superseded (2026-12-13):** this document comes from the former standalone `artemis-flutter-qa`
+> repository, which was merged into artemis-platform and deleted. Release the plugin with
+> `docs/MAINTAINING.md` at the repository root ("Releasing a plugin" and "artemis-flutter-qa
+> specifics"): work on a branch and open a PR (never push to `main`), there is no root
+> `MANIFEST.sha256` any more, and the marketplace is `artemis-platform` (installed copies are under
+> `~/.claude/plugins/cache/artemis-platform/artemis-flutter-qa/<version>/`). Kept for history; the
+> original text follows unchanged.
+
 # Maintaining ARTEMIS Flutter QA
 
 For **the plugin maintainer**: how to change the plugin and release a new version. Users only need

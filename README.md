@@ -2,11 +2,11 @@
 
 One repository and one Claude Code marketplace for ARTEMIS at EXCP:
 
-| Component | Path | What it is | Version | License |
+| Component | Path | What it is | Version (releases) | License |
 |---|---|---|---|---|
 | **ARTEMIS** (engine) | `components/artemis/` | Google ARTEMIS + company patches EXCP-0001..0003. The Android device observation and automation layer (MCP servers `artemis` and `artemis-adb`). **Not** a Claude Code plugin. | `excp-1.0.0` (tag `artemis-excp-1.0.0`) | Apache-2.0 (Google LLC), modified by EXCP |
-| **artemis-setup** (plugin) | `plugins/artemis-setup/` | Installs a pinned ARTEMIS release from this repository into `%LOCALAPPDATA%\artemis-setup`, registers both MCP servers, verifies, updates, rolls back, uninstalls. | `1.0.0` | Proprietary (internal) |
-| **artemis-flutter-qa** (plugin) | `plugins/artemis-flutter-qa/` | Flutter QA on Android: Claude is the test brain, ARTEMIS is the device layer. | `1.0.0` | Proprietary (internal) |
+| **artemis-setup** (plugin) | `plugins/artemis-setup/` | Installs a pinned ARTEMIS release from this repository into `%LOCALAPPDATA%\artemis-setup`, registers both MCP servers, verifies, updates, rolls back, uninstalls. | `version` in its `plugin.json` (tags `artemis-setup-<version>`) | Proprietary (internal) |
+| **artemis-flutter-qa** (plugin) | `plugins/artemis-flutter-qa/` | Flutter QA on Android: Claude is the test brain, ARTEMIS is the device layer. | `version` in its `plugin.json` (tags `artemis-flutter-qa-<version>`) | Proprietary (internal) |
 
 Marketplace: `.claude-plugin/marketplace.json` (name `artemis-platform`).
 
@@ -20,6 +20,8 @@ claude plugin install artemis-flutter-qa@artemis-platform
 
 Restart Claude Code, then run `/artemis-setup:check`, `/artemis-setup:setup`, restart again,
 and `/artemis-setup:verify`. No LLM / Gemini key is needed. Full guide: [docs/INSTALL.md](docs/INSTALL.md).
+Using Flutter QA on a project: [docs/INSTALL.md](docs/INSTALL.md) section 7, then sections C–F of
+[docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md](docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md).
 Acceptance checklist: [docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md](docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md).
 
 ## For maintainers
@@ -35,5 +37,7 @@ Acceptance checklist: [docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md](docs/COLLEAGUE-AC
   marketplace, release pin).
 
 `docs/artemis-setup/` and `docs/artemis-flutter-qa/` hold the repository-level documents of the
-former standalone repositories (changelogs, maintenance notes, original guides). Where they
-describe the old separate marketplaces, the documents above supersede them.
+former standalone repositories, which were merged here and deleted on 2026-12-13 (changelogs,
+maintenance notes, original guides). The component changelogs there are current. Where the other
+documents describe the old separate marketplaces or repositories, the documents above supersede
+them.

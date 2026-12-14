@@ -1,3 +1,8 @@
+> **Superseded (2026-12-13):** this document comes from the former standalone `artemis-setup` repository.
+> Both plugins now come from the single `artemis-platform` marketplace (`docs/INSTALL.md` at the
+> repository root); the marketplace URLs, install ids and `ref` below name deleted repositories.
+> Kept for history; the original text follows unchanged.
+
 # Integration with `artemis-flutter-qa` (Phase E — proposal, not applied)
 
 Status: **proposal only.** The `artemis-flutter-qa` repository was not modified.

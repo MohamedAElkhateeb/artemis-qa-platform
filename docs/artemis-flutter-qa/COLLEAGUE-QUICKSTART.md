@@ -1,6 +1,11 @@
-> **Superseded (2026-12-13):** this document comes from the former standalone `artemis-flutter-qa` repository.
-> Install from the single `artemis-platform` marketplace instead: see `docs/INSTALL.md` at the
-> repository root. Kept for history; the original text follows unchanged.
+> **Partly superseded (2026-12-13):** this document comes from the former standalone
+> `artemis-flutter-qa` repository (deleted; now part of artemis-platform). **Sections A and B
+> (prerequisites, installation, MCP registration) are replaced by `docs/INSTALL.md`** at the repository
+> root: install both plugins from the `artemis-platform` marketplace and let `/artemis-setup:setup`
+> install and register ARTEMIS. **Sections C to F (project onboarding, test execution, reports,
+> troubleshooting) remain the usage guide.** Where it shows `artemis-flutter-qa@artemis-flutter-qa` or a
+> cache path `…/cache/artemis-flutter-qa/artemis-flutter-qa/…`, read `artemis-flutter-qa@artemis-platform`
+> and `…/cache/artemis-platform/artemis-flutter-qa/…`. The original text follows unchanged.
 
 # ARTEMIS Flutter QA — Colleague Quickstart
 
