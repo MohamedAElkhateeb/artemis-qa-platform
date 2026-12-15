@@ -19,7 +19,9 @@ claude plugin install artemis-flutter-qa@artemis-platform
 ```
 
 Restart Claude Code, then run `/artemis-setup:check`, `/artemis-setup:setup`, restart again,
-and `/artemis-setup:verify`. No LLM / Gemini key is needed. Full guide: [docs/INSTALL.md](docs/INSTALL.md).
+and `/artemis-setup:verify`. No LLM / Gemini key is needed. Full guide: [docs/INSTALL.md](docs/INSTALL.md)
+(Arabic: [docs/INSTALL.ar.md](docs/INSTALL.ar.md)). The `claude …` commands need the Claude Code
+CLI in a terminal, also if you use Claude Desktop.
 Using Flutter QA on a project: [docs/INSTALL.md](docs/INSTALL.md) section 7, then sections C–F of
 [docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md](docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md).
 Acceptance checklist: [docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md](docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md).

@@ -5,7 +5,10 @@
 > install and register ARTEMIS. **Sections C to F (project onboarding, test execution, reports,
 > troubleshooting) remain the usage guide.** Where it shows `artemis-flutter-qa@artemis-flutter-qa` or a
 > cache path `…/cache/artemis-flutter-qa/artemis-flutter-qa/…`, read `artemis-flutter-qa@artemis-platform`
-> and `…/cache/artemis-platform/artemis-flutter-qa/…`. The original text follows unchanged.
+> and `…/cache/artemis-platform/artemis-flutter-qa/…`. The original text follows unchanged, except
+> the `<skill>` row of the conventions table, which now points to `docs/INSTALL.md` section 1 instead
+> of the superseded section B.2, and the hands-on checklist line, which now points to
+> `docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md` instead of the superseded `COLLEAGUE-TRIAL.md`.
 
 # ARTEMIS Flutter QA — Colleague Quickstart
 
@@ -20,13 +23,14 @@ Every command below exists in the plugin; nothing here changes how the skill wor
 - What it is not: an autonomous test runner. You talk to Claude; Claude runs the scripts and the
   device tools and asks you before every decision that is yours (hosts, environment, scope,
   mutations, approvals).
-- Hands-on checklist: `COLLEAGUE-TRIAL.md` (same folder).
+- Hands-on checklist: [`docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md`](../COLLEAGUE-ACCEPTANCE-CHECKLIST.md)
+  at the repository root.
 
 Conventions in this guide:
 
 | Placeholder | Meaning |
 |---|---|
-| `<skill>` | the installed plugin folder: `installPath` from `claude plugin list --json` (inside Claude Code: `${CLAUDE_PLUGIN_ROOT}`) — see B.2 |
+| `<skill>` | the installed plugin folder: `installPath` from `claude plugin list --json` (inside Claude Code: `${CLAUDE_PLUGIN_ROOT}`) — the plugin is installed with `docs/INSTALL.md` section 1 at the repository root |
 | `<package>` | your project package: `.qa` (one app) or `.qa/<app>` (several apps in one repo) |
 | `<runs.dir>` | the run-data folder named in your profile (`[runs] dir`, the template uses `qa`) |
 | `<QA_DIR>` | one run folder: `<runs.dir>/run-YYYY-MM-DD-<env>`, printed by `init_run.py create` |

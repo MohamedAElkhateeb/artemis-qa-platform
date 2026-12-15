@@ -3,6 +3,12 @@
 One marketplace, two plugins, one setup command. About 10 minutes, most of it downloads.
 You do **not** need an LLM / Gemini key. Do not create one.
 
+Arabic version: [INSTALL.ar.md](INSTALL.ar.md) (دليل التثبيت بالعربي).
+
+Where to type what: commands that start with `claude`, `git`, `uv`, `python` or `adb` run in a
+**terminal** (PowerShell or Command Prompt). Commands that start with `/` (for example
+`/artemis-setup:setup`) are typed **inside a Claude Code session**.
+
 The only repository is **artemis-platform**. The former separate repositories (`artemis`,
 `artemis-setup`, `artemis-flutter-qa`) were merged into it and deleted.
 
@@ -11,11 +17,11 @@ The only repository is **artemis-platform**. The former separate repositories (`
 | Requirement | Check with | If it is missing |
 |---|---|---|
 | Windows 10 or 11 | — | macOS / Linux are **not supported yet** (not tested) |
-| Claude Code (CLI or desktop) | `claude --version` | install Claude Code |
+| Claude Code **CLI** — required, also if you use Claude Desktop | `claude --version` | section 0.1 |
 | Git for Windows, signed in to Azure DevOps | `git --version` | <https://git-scm.com/download/win> |
 | uv | `uv --version` | <https://docs.astral.sh/uv/getting-started/installation/> |
-| A **system** Python 3.13 or 3.12 | `python --version` | Microsoft Store "Python 3.13", or python.org |
-| Android platform-tools (`adb`), for device testing later | `adb version` | Android SDK platform-tools |
+| A **system** Python 3.13 or 3.12 | `python --version` | Microsoft Store "Python 3.13", or <https://www.python.org/downloads/windows/> |
+| Android platform-tools (`adb`) on `PATH`, for device testing | `adb version` | section 0.2 |
 
 Why a *system* Python: on PCs with Windows **Smart App Control** on, Windows blocks virtual
 environments built from uv's own downloaded Python (error 4551). Setup always uses an installed
@@ -30,6 +36,60 @@ git ls-remote https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/
 ```
 
 It must print a `refs/heads/main` line. Git Credential Manager asks you to sign in the first time.
+
+### 0.1 Claude Code CLI (required)
+
+The `claude` command must work in a terminal, **even if you normally use Claude Desktop**:
+
+- every installation, update and uninstall command in this guide is a `claude …` terminal command;
+- `/artemis-setup:setup` itself runs `claude mcp add-json … --scope user` to register the two MCP
+  servers. Without the CLI, `/artemis-setup:check` reports ``Claude Code CLI (`claude`) is not on PATH.``
+  and setup stops.
+
+Check in a new terminal:
+
+```
+claude --version
+```
+
+If the command is not recognized, install Claude Code with the official guide
+<https://code.claude.com/docs/en/setup> (on Windows for example `winget install Anthropic.ClaudeCode`),
+close and reopen the terminal, and run `claude --version` again.
+
+### 0.2 Android platform-tools (`adb`)
+
+`adb` is needed for device testing: the QA plugin's device gate and API capture call `adb`, and both
+find it only through `PATH`. (`/artemis-setup:check` only warns when it is missing; ARTEMIS itself
+installs without it.)
+
+1. **Get it.**
+   - If Android Studio or the Flutter Android toolchain is installed, you already have it, normally
+     in `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
+   - Otherwise download the official **SDK Platform-Tools for Windows** from
+     <https://developer.android.com/tools/releases/platform-tools>
+     (direct file: <https://dl.google.com/android/repository/platform-tools-latest-windows.zip>).
+     Extract the zip to a permanent folder, for example `%LOCALAPPDATA%\Android\`; it contains a
+     `platform-tools` folder with `adb.exe`.
+2. **Add that `platform-tools` folder to your user `PATH`** — either Start → "Edit environment
+   variables for your account" → `Path` → New → the folder, or in PowerShell (no admin needed; set
+   `$dir` to your folder):
+
+   ```
+   $dir = "$env:LOCALAPPDATA\Android\Sdk\platform-tools"
+   $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+   [Environment]::SetEnvironmentVariable("Path", "$userPath;$dir", "User")
+   ```
+
+3. Close and reopen the terminal **and restart Claude Code** (programs read `PATH` when they start).
+4. Check:
+
+   ```
+   adb version
+   adb devices
+   ```
+
+   `adb version` prints the version; `adb devices` prints `List of devices attached` (the phone is
+   connected in section 6).
 
 ## 1. Add the marketplace and install both plugins
 
@@ -111,17 +171,52 @@ MCP") describes a manual `claude mcp add`, **skip it** — setup already did thi
 
 ## 6. First device check (separate step, your own device)
 
-1. Connect **your own** Android phone by USB, or start an emulator.
-   - Enable Developer options → USB debugging if it is off.
-   - On the phone, approve **"Allow USB debugging?"** (the RSA fingerprint of this PC).
-   - Nothing does this for you; device settings are never changed automatically.
-2. **Unlock the phone yourself.** ARTEMIS never wakes or unlocks a device.
-3. In Claude Code, ask: "call artemis-adb list_devices". Your device should show state `device`.
+1. On **your own** Android phone, turn on USB debugging (once; official guide:
+   <https://developer.android.com/studio/debug/dev-options>):
+   - Settings → About phone → tap **Build number** seven times → Developer options are enabled;
+   - Settings → (System →) Developer options → turn on **USB debugging** (the menu location varies
+     by manufacturer).
+2. Connect the phone by USB (or start an emulator). On the phone, approve **"Allow USB debugging?"**
+   for this PC (the RSA fingerprint of this PC). Nothing does this for you; device settings are never
+   changed automatically.
+3. In a terminal: `adb devices`. Your phone must be listed with state `device`:
+   - `unauthorized` → unlock the phone and accept the "Allow USB debugging?" prompt (replug the
+     cable if it does not appear);
+   - `offline` or not listed → replug the cable, try a data cable or another USB port, check that
+     USB debugging is still on.
+4. **Unlock the phone yourself.** ARTEMIS never wakes or unlocks a device.
+5. In Claude Code, ask: "call artemis-adb list_devices". Your device should show state `device`.
    If several devices are connected, Claude asks which one to use and calls `select_device`.
 
 ## 7. Your first QA run on a Flutter project
 
-Open Claude Code in the root of your Flutter project (a git repository), then:
+**Before the first run — your app build must log HTTP.** Install on the phone a debug / test build
+of your app that logs every HTTP call through **PrettyDioLogger** (package `pretty_dio_logger`) to
+logcat, with request headers and bodies on.
+
+Why: the QA plugin collects **API evidence** by reading the device log (logcat) and parsing
+PrettyDioLogger's output, and it **detects the backend environment** the build talks to from those
+calls — that is how a build that calls production is stopped before testing. Without it
+(`capture.adapter = "none"`) there is no API evidence and no environment detection, and a test run
+cannot be created.
+
+How to check:
+
+1. In the project: `pretty_dio_logger` is in `pubspec.yaml`, and a `PrettyDioLogger` interceptor is
+   added to the `Dio` client in the build you install.
+2. On the phone: open the app and use a screen that calls the backend, then in a terminal:
+
+   ```
+   adb logcat -d -s flutter | findstr /C:"Request" /C:"Response"
+   ```
+
+   You must see PrettyDioLogger lines such as `╔╣ Request ║ GET` and `╔╣ Response ║ … Status: 200`
+   (the frame characters may look different in the Windows console). No lines → the logger is not
+   active in this build. The log can contain tokens: never paste it into a chat or a ticket.
+3. During onboarding, Claude's discovery lists the capture adapter `pretty_dio` for your app, and
+   the environment check at the start of a run (ENV-CHECK) must show calls.
+
+Then open Claude Code in the root of your Flutter project (a git repository) and run:
 
 ```
 /artemis-flutter-qa:flutter-qa
@@ -135,7 +230,8 @@ Claude never starts this skill on its own. The first time, it onboards the proje
 3. the run folder (for example `qa/`) must be git-ignored before the first run; Claude asks before
    it edits `.gitignore`;
 4. your Business Logic / User Flow documents and test-case catalog (with stable IDs), indexed, and
-   the requirement statements approved by you.
+   the requirement statements approved by you. What these documents are and how to write them:
+   [`WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md`](WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md).
 
 Then each run: scope and mutations you approve (payment is never in scope), the device gate,
 execution with screen and API evidence, and the QA report. Credentials are never typed into the
@@ -184,11 +280,15 @@ Your projects' `.qa/` profiles, runs and reports are in your projects and are no
 
 | Symptom | Fix |
 |---|---|
+| `claude` is not recognized as a command | the Claude Code CLI is not installed or not on `PATH`: section 0.1 |
 | `marketplace add` fails with an authentication error or hangs | run the `git ls-remote` check of section 0 and complete the sign-in |
 | `Invalid marketplace source format` | use the exact `https://dev.azure.com/…/_git/artemis-platform` URL (no `file://`, no `.git`) |
 | a plugin or `/artemis-setup:…` command is not listed | restart Claude Code; `claude plugin list` must show both plugins enabled |
 | `marketplace update` fails for `artemis-setup` or `artemis-flutter-qa` | that is an old, deleted marketplace: remove it (section 1) |
 | errors about a path that cannot be found deep inside the plugin cache | Windows path-length limit: keep the default Claude Code config folder, or enable Windows long paths |
+| `adb` is not recognized as a command | install platform-tools and add its folder to `PATH`, reopen the terminal and restart Claude Code: section 0.2 |
+| `adb devices` shows `unauthorized`, `offline` or nothing | section 6, step 3 |
+| QA finds no API calls / `capture adapter "none"` | the installed build does not log through PrettyDioLogger: section 7 |
 | setup, verify, MCP servers, devices | `plugins/artemis-setup/docs/TROUBLESHOOTING.md` |
 
 Never paste keys, tokens, `.env` contents or `~/.claude.json` into a chat or a ticket.
