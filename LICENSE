@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----------------------------------------------------------------------------------
-
-Scope: this MIT License covers everything in this repository EXCEPT the
-directory components/artemis/, which is ARTEMIS by Google LLC with custom
-modifications and is licensed under the Apache License, Version 2.0 (see
-components/artemis/LICENSE and components/artemis/NOTICE-EXCP.md), including its
-third-party code under components/artemis/third_party/ (see the LICENSE and
-NOTICE files there). Each plugin under plugins/ also carries its own copy of
-this MIT License. See LICENSES.md for the full map.

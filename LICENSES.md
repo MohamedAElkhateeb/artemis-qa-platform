@@ -13,6 +13,16 @@ Mohamed A. Elkhateeb. There is no single license for every file; each path is co
 | `plugins/artemis-flutter-qa/` | MIT License | Mohamed A. Elkhateeb | `plugins/artemis-flutter-qa/LICENSE` |
 | Everything else (root files, `docs/`, `tools/`, `.claude-plugin/`) | MIT License | Mohamed A. Elkhateeb | `LICENSE` at the repository root |
 
+## Scope of the root `LICENSE`
+
+The root [`LICENSE`](LICENSE) is the standard MIT License text. It covers everything in this
+repository **except** the directory `components/artemis/`, which is ARTEMIS by Google LLC with custom
+modifications and is licensed under the Apache License, Version 2.0 (see
+[`components/artemis/LICENSE`](components/artemis/LICENSE) and
+[`components/artemis/NOTICE-EXCP.md`](components/artemis/NOTICE-EXCP.md)), including its third-party
+code under `components/artemis/third_party/` (see the `LICENSE` and `NOTICE` files there). Each plugin
+under `plugins/` also carries its own copy of the MIT License.
+
 Notes:
 
 - The custom changes inside `components/artemis/` stay under the Apache License 2.0 so that the
