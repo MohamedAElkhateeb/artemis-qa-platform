@@ -10,10 +10,10 @@ Run `/artemis-setup:check` first; most answers are in its output.
 | "components/artemis at … is tree …, but this plugin pins …" | The ARTEMIS source in the tagged commit is not the reviewed release | Do **not** work around it. Report it; release-integrity failure |
 | "uv.lock does not match the pinned SHA-256" | Same as above, for the dependency lock | Report it to the maintainers |
 | "pins an unpublished release" | The plugin version was built before the release was published | Update the plugin: `claude plugin marketplace update artemis-platform` |
-| git asks for credentials / clone fails with 401/403 | No Azure DevOps access or not signed in | Sign in through Git Credential Manager; ask for read access to `Common Project/artemis-platform` |
+| git asks for credentials / clone fails | Network, proxy or a mistyped repository URL (the repository is public and needs no credentials) | Check `git ls-remote https://github.com/MohamedAElkhateeb/artemis-qa-platform`; it must print `refs/heads/main` |
 | "Existing MCP registration(s) not created by artemis-setup" | You have an older `artemis` / `artemis-adb` entry | Let `/artemis-setup:setup` show it to you; approve the replacement if you want the company release. It is backed up and can be restored with `/artemis-setup:uninstall` |
 | `verify`: `registration '…' matches release` FAIL | The entry was edited by hand or by another tool | Run `/artemis-setup:setup` again (it re-registers its own entries) |
-| `verify`: `smoke env-isolation` FAIL | A Flutter `.env` or an LLM key reached ARTEMIS | Report it — this is the EXCP-0003 / EXCP-0002 guarantee |
+| `verify`: `smoke env-isolation` FAIL | A Flutter `.env` or an LLM key reached ARTEMIS | Report it — this is the ARTEMIS-CUSTOM-0003 / ARTEMIS-CUSTOM-0002 guarantee |
 | Tools missing in Claude after setup | Claude Code has not reloaded MCP servers | Restart Claude Code or `/mcp` → reconnect `artemis` and `artemis-adb` |
 | `list_devices` shows `unauthorized` | Phone not authorized for this PC | Unlock the phone and accept the "Allow USB debugging" prompt |
 | `list_devices` shows several devices | More than one phone/emulator | Claude asks which one; it then calls `select_device` |

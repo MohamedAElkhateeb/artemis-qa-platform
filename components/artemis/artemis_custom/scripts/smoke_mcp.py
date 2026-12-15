@@ -1,4 +1,4 @@
-# Copyright 2026 ExProtectionProduects (EXCP)
+# Copyright (c) Mohamed A. Elkhateeb
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,23 +12,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Device-free smoke test for the two ARTEMIS MCP servers (EXCP distribution).
+"""Device-free smoke test for the two ARTEMIS MCP servers (Custom ARTEMIS distribution).
 
 Starts ``python -m mcp_server`` and ``python -m artemis.mcp.adb_server`` over
 stdio, performs the MCP ``initialize`` handshake and ``tools/list``, and checks
 the expected tools. It never calls a tool, so no device is touched.
 
 The servers run:
-  * with every LLM / OCR key variable removed (EXCP-0002: no LLM key needed),
+  * with every LLM / OCR key variable removed (ARTEMIS-CUSTOM-0002: no LLM key needed),
   * from a temporary "Flutter project" directory whose ``.env`` holds sentinel
-    secrets that must never be loaded or printed (EXCP-0003),
+    secrets that must never be loaded or printed (ARTEMIS-CUSTOM-0003),
   * with ``ARTEMIS_KEEP_DEVICE_AWAKE=false`` and ``ARTEMIS_HELPER_AUTO_INSTALL=false``
     so startup never wakes, unlocks or provisions a device.
 
 Standard library only. Exit code 0 when every check passes, 1 otherwise.
 
 Usage:
-  python excp/scripts/smoke_mcp.py [--python PY] [--root DIR] [--app-dir DIR] [--json]
+  python artemis_custom/scripts/smoke_mcp.py [--python PY] [--root DIR] [--app-dir DIR] [--json]
 """
 
 from __future__ import annotations

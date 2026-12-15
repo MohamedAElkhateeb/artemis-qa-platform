@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0003, 2026-12-13):
+# Modified by Mohamed A. Elkhateeb (ARTEMIS-CUSTOM-0003, 2026-12-13):
 # settings read dotenv files only from the ARTEMIS install/config location, never the caller's cwd.
-# See excp/patches/EXCP-0003-env-isolation.md.
+# See artemis_custom/patches/ARTEMIS-CUSTOM-0003-env-isolation.md.
 
 """Application settings and environment variable configuration management."""
 
@@ -154,7 +154,7 @@ class Settings(BaseSettings):
     DATA_ENGINE_DB_PATH: Path = Field(default_factory=get_data_engine_db_path)
     TEMP_PATH: Path = Field(default_factory=get_temp_dir)
 
-    # EXCP-0003: absolute paths only. A relative ".env" would be resolved against
+    # ARTEMIS-CUSTOM-0003: absolute paths only. A relative ".env" would be resolved against
     # the caller's working directory (for example a Flutter project that has its
     # own .env), leaking that project's secrets into ARTEMIS. Later files win.
     model_config = {

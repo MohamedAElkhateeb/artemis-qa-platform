@@ -1,8 +1,9 @@
-# EXCP-0002 — LLM credentials are optional
+# ARTEMIS-CUSTOM-0002 — LLM credentials are optional
 
 | Field | Value |
 |---|---|
-| Patch id | EXCP-0002 |
+| Patch id | ARTEMIS-CUSTOM-0002 |
+| Former id | EXCP-0002 |
 | Upstream base | `351ca8422f7b5b54e80a9c1ce03a222e02415b6b` |
 | Status | Included in `excp-1.0.0` |
 | Upstream candidate | Possibly — upstream treats an LLM key as mandatory by design |
@@ -25,7 +26,7 @@ though every tool the company uses works without one.
 A new environment switch, `ARTEMIS_REQUIRE_LLM`, defaults to false. The values
 `1`, `true`, `yes` and `on` enable it.
 
-| Situation | Upstream | EXCP default | `ARTEMIS_REQUIRE_LLM=true` |
+| Situation | Upstream | Custom default | `ARTEMIS_REQUIRE_LLM=true` |
 |---|---|---|---|
 | No LLM key | FAIL, blocker → `blocked` | PASS "Not Configured (Optional)", not a blocker | FAIL, blocker → `blocked` |
 | Valid key | PASS | PASS (not a blocker) | PASS (blocker) |

@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0002, 2026-12-13):
+# Modified by Mohamed A. Elkhateeb (ARTEMIS-CUSTOM-0002, 2026-12-13):
 # an invalid or missing LLM key blocks only when ARTEMIS_REQUIRE_LLM is set.
-# See excp/patches/EXCP-0002-optional-llm-credentials.md.
+# See artemis_custom/patches/ARTEMIS-CUSTOM-0002-optional-llm-credentials.md.
 
 """MCP Tool: mobile_diagnose.
 

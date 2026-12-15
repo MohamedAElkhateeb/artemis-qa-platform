@@ -1,5 +1,5 @@
-# Copyright (c) 2026 ExProtectionProduects. All rights reserved.
-# Proprietary — internal use only. See LICENSE at the repository root.
+# Copyright (c) Mohamed A. Elkhateeb
+# SPDX-License-Identifier: MIT. See LICENSE in this plugin.
 
 """Minimal stand-in for `claude mcp add-json/remove --scope user` used by the tests.
 

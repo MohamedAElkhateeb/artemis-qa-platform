@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0002, 2026-12-13):
+# Modified by Mohamed A. Elkhateeb (ARTEMIS-CUSTOM-0002, 2026-12-13):
 # the invalid-primary-credential test now sets ARTEMIS_REQUIRE_LLM=true.
-# See excp/patches/EXCP-0002-optional-llm-credentials.md.
+# See artemis_custom/patches/ARTEMIS-CUSTOM-0002-optional-llm-credentials.md.
 
 """Unit tests for the mobile_diagnose MCP tool."""
 
@@ -862,7 +862,7 @@ def test_verify_credentials_calls_endpoint_providers_by_url(temp_trace_env):
 
 
 def test_invalid_primary_credential_blocks_and_redacts_message(temp_trace_env, monkeypatch):
-    # EXCP-0002: an invalid primary LLM key blocks only when an LLM is required.
+    # ARTEMIS-CUSTOM-0002: an invalid primary LLM key blocks only when an LLM is required.
     monkeypatch.setenv("ARTEMIS_REQUIRE_LLM", "true")
 
     async def _validate(provider, api_key, timeout=12.0):

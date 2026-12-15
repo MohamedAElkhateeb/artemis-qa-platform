@@ -35,7 +35,7 @@ evidence (screen + API response), and every expected result comes from an approv
 | Machine config | outside the repository | ARTEMIS install, MCP registration, credential environment variables | never in the repository |
 
 The Core never holds project business rules, endpoints, hosts, accounts, tenants, test cases or
-personal machine paths. They come from the project package. A colleague never edits the Core to
+personal machine paths. They come from the project package. A user never edits the Core to
 use it on another project.
 
 ## Hard rules (never break)

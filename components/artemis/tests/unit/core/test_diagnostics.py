@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0002, 2026-12-13):
+# Modified by Mohamed A. Elkhateeb (ARTEMIS-CUSTOM-0002, 2026-12-13):
 # the probe-structure test covers both the optional and the required mode.
-# See excp/patches/EXCP-0002-optional-llm-credentials.md.
+# See artemis_custom/patches/ARTEMIS-CUSTOM-0002-optional-llm-credentials.md.
 
 """Unit tests for Artemis System Diagnostics & Readiness Engine."""
 
@@ -363,7 +363,7 @@ async def test_llm_credentials_probe_structure(monkeypatch):
     probe = LLMCredentialsProbe()
     assert probe.probe_id == "gemini_api_key"
     assert probe.category == ProbeCategory.CREDENTIALS
-    # EXCP-0002: optional by default, a blocker only when ARTEMIS_REQUIRE_LLM is set.
+    # ARTEMIS-CUSTOM-0002: optional by default, a blocker only when ARTEMIS_REQUIRE_LLM is set.
     monkeypatch.delenv("ARTEMIS_REQUIRE_LLM", raising=False)
     assert probe.is_blocker is False
     monkeypatch.setenv("ARTEMIS_REQUIRE_LLM", "true")

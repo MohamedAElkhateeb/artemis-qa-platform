@@ -1,21 +1,21 @@
-# ARTEMIS — EXCP internal distribution
+# ARTEMIS — Custom ARTEMIS distribution
 
-This is Google's ARTEMIS (Apache-2.0) with three small company patches. Claude Code
+This is Google's ARTEMIS (Apache-2.0) with three small custom ARTEMIS patches. Claude Code
 uses it as its **Android device observation and automation layer**. Claude is the
 test brain; ARTEMIS only takes screenshots, reads the UI hierarchy and sends
 taps, swipes and text. No LLM key is needed, and none is used.
 
-Colleagues do **not** clone this repository by hand. The `artemis-setup` Claude
-Code plugin installs a pinned release of it and registers the MCP servers. See
-that plugin's `INSTALL.md`.
+Users do **not** clone this directory by hand. The `artemis-setup` Claude Code
+plugin installs a pinned release of it and registers the MCP servers. See
+`docs/INSTALL.md` at the repository root.
 
 ## What is different from upstream
 
 | Patch | Why | Doc |
 |---|---|---|
-| EXCP-0001 | Commands always reach the right device; a phone can be unplugged or swapped without reconnecting MCP; several devices → explicit choice | [patches/EXCP-0001](patches/EXCP-0001-dynamic-device-selection.md) |
-| EXCP-0002 | No LLM key needed: a missing key is "optional", not "blocked" | [patches/EXCP-0002](patches/EXCP-0002-optional-llm-credentials.md) |
-| EXCP-0003 | A Flutter project's `.env` (its API keys) is never loaded into ARTEMIS | [patches/EXCP-0003](patches/EXCP-0003-env-isolation.md) |
+| ARTEMIS-CUSTOM-0001 | Commands always reach the right device; a phone can be unplugged or swapped without reconnecting MCP; several devices → explicit choice | [patches/ARTEMIS-CUSTOM-0001](patches/ARTEMIS-CUSTOM-0001-dynamic-device-selection.md) |
+| ARTEMIS-CUSTOM-0002 | No LLM key needed: a missing key is "optional", not "blocked" | [patches/ARTEMIS-CUSTOM-0002](patches/ARTEMIS-CUSTOM-0002-optional-llm-credentials.md) |
+| ARTEMIS-CUSTOM-0003 | A Flutter project's `.env` (its API keys) is never loaded into ARTEMIS | [patches/ARTEMIS-CUSTOM-0003](patches/ARTEMIS-CUSTOM-0003-env-isolation.md) |
 
 Everything else is upstream, unchanged. The upstream base commit is in
 [`release.json`](release.json).
@@ -24,7 +24,7 @@ Everything else is upstream, unchanged. The upstream base commit is in
 
 The setup plugin registers them at user scope:
 
-| Name | Command | Tools used by the company |
+| Name | Command | Tools the plugins use |
 |---|---|---|
 | `artemis` | `<venv>\Scripts\python.exe -m mcp_server` | `mobile_get_device_state`, `mobile_diagnose` (never `mobile_run_task`) |
 | `artemis-adb` | `<venv>\Scripts\python.exe -m artemis.mcp.adb_server` | `tap`, `swipe`, `long_press_on`, `back`, `launch_app`, `stop_app`, `open_link`, `focus_and_input_text`, `focus_and_clear_text`, `erase_one_char`, `press_key`, `get_ui_hierarchy`, `take_screenshot`, `list_devices`, `select_device` |
@@ -41,7 +41,7 @@ ARTEMIS_HELPER_AUTO_INSTALL=false
 
 `ARTEMIS_KEEP_DEVICE_AWAKE=false` turns off upstream's keep-awake service. When it
 is on, that service runs `svc power stayon usb`, `KEYCODE_WAKEUP` and
-`wm dismiss-keyguard` on every attached device. The company rule is that a
+`wm dismiss-keyguard` on every attached device. The rule in this distribution is that a
 device is never woken, unlocked or reconfigured automatically.
 
 ## Developer workflow
@@ -62,7 +62,7 @@ $env:UV_PYTHON_PREFERENCE = "only-system"
 uv sync --dev --locked --python 3.13
 ```
 
-Device-free gates. These are the same as upstream CI plus the EXCP checks:
+Device-free gates. These are the same as upstream CI plus the custom checks:
 
 ```powershell
 $env:PYTHONUTF8 = "1"
@@ -74,8 +74,8 @@ uv run --locked python scripts/quality_ratchet.py
 $env:GEMINI_API_KEY = "excp-dummy-not-a-real-key"
 .venv\Scripts\python.exe -m pytest tests/unit tests/tools packages/artemis-client/tests -q
 Remove-Item Env:GEMINI_API_KEY
-.venv\Scripts\python.exe excp/scripts/smoke_mcp.py
-.venv\Scripts\python.exe excp/scripts/check_forbidden_paths.py --base upstream/main
+.venv\Scripts\python.exe artemis_custom/scripts/smoke_mcp.py
+.venv\Scripts\python.exe artemis_custom/scripts/check_forbidden_paths.py --base upstream/main
 ```
 
 Two notes on running these:
@@ -89,24 +89,19 @@ Two notes on running these:
 
 ```
 NOTICE-EXCP.md                 attribution and modification notice
-excp/README.md                 this file
-excp/MAINTAINING.md            upstream sync, patch and release procedure
-excp/CHANGELOG.md              company release history
-excp/release.json              release metadata (upstream base, patches, lock hash, tests)
-excp/patches/EXCP-000N-*.md    one document per company patch
-excp/scripts/smoke_mcp.py      device-free MCP smoke test (also used by artemis-setup verify)
-excp/scripts/check_forbidden_paths.py   forbidden files / secrets / notice gate
-excp/ci/azure-pipelines.yml    pipeline definition (not registered yet)
-tests/unit/excp/               company tests
+artemis_custom/README.md                 this file
+artemis_custom/MAINTAINING.md            upstream sync, patch and release procedure
+artemis_custom/CHANGELOG.md              release history of the custom distribution
+artemis_custom/release.json              release metadata (upstream base, patches, lock hash, tests)
+artemis_custom/patches/ARTEMIS-CUSTOM-000N-*.md    one document per custom ARTEMIS patch
+artemis_custom/scripts/smoke_mcp.py      device-free MCP smoke test (also used by artemis-setup verify)
+artemis_custom/scripts/check_forbidden_paths.py   forbidden files / secrets / notice gate
+artemis_custom/ci/azure-pipelines.yml    Azure Pipelines definition of the same gates (optional, not registered)
+tests/unit/excp/               custom ARTEMIS tests
 ```
 
-## Approvals
+## License
 
-Publishing needs these approvals; none of them is implied by this repository:
-
-1. **Legal/Engineering redistribution approval.** This covers hosting the modified
-   Apache-2.0 code in Azure DevOps and distributing it to colleagues.
-2. **Copyright holder and licence for EXCP changes.** The headers use
-   "ExProtectionProduects (EXCP)" and Apache-2.0 until Legal confirms them.
-3. **Reviewer Team approval** for every pull request into `main`. This is a
-   project-wide branch policy.
+Google ARTEMIS is licensed under the Apache License 2.0 ([`../LICENSE`](../LICENSE), unchanged).
+The custom changes are Copyright (c) Mohamed A. Elkhateeb and are licensed under the same
+Apache License 2.0. See [`../NOTICE-EXCP.md`](../NOTICE-EXCP.md).

@@ -1,5 +1,19 @@
 # Changelog — artemis-setup
 
+## 1.0.2 — 2026-12-15
+
+Public release. The installed ARTEMIS release is unchanged (`artemis-excp-1.0.0`, ARTEMIS tree
+`1a58a98`, same `uv.lock` hash); it is now downloaded from the public repository.
+
+- **Pin (`artemis-release.json`):** `repository` is <https://github.com/MohamedAElkhateeb/artemis-qa-platform>; `commit` is
+  `89a1a1931d6eab0ee13d0bb33d1f1b3ecf1cdae2`, the commit the tag `artemis-excp-1.0.0` points to in
+  that repository; `provenance` names the same repository. No sign-in is needed.
+- **Smoke test path:** `verify` runs `artemis_custom/scripts/smoke_mcp.py` when the installed release
+  has it and falls back to `excp/scripts/smoke_mcp.py` (releases up to `excp-1.0.0`).
+- **Ownership and license:** author Mohamed A. Elkhateeb; MIT license (`LICENSE` in the plugin);
+  file headers updated; "company ARTEMIS release" reads "custom ARTEMIS release".
+- `README.md`, `docs/TROUBLESHOOTING.md`: public install, no Azure DevOps access.
+
 ## 1.0.1 — 2026-12-13
 
 Fix release. The ARTEMIS pin is unchanged (`artemis-excp-1.0.0`, commit `7114736`), so

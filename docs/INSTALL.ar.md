@@ -6,8 +6,8 @@
 ستستخدم Marketplace واحد فيه Plugin اثنين، وأمر Setup واحد. يستغرق الأمر حوالي 10 دقائق، معظمها تحميل.
 **لا تحتاج** أي مفتاح LLM أو Gemini، ولا تنشئ مفتاحًا.
 
-المستودع الوحيد هو **artemis-platform**. المستودعات القديمة (`artemis` و `artemis-setup` و
-`artemis-flutter-qa`) دُمجت فيه ثم حُذفت.
+كل شيء يأتي من مستودع عام واحد، <https://github.com/MohamedAElkhateeb/artemis-qa-platform>، وهو نفسه الـ Marketplace `artemis-platform` في
+Claude Code. لا تحتاج حسابًا ولا طلب صلاحية ولا تسجيل دخول.
 
 **أين تكتب كل أمر:**
 - الأوامر التي تبدأ بـ `claude` أو `git` أو `uv` أو `python` أو `adb` تُكتب في **Terminal** (PowerShell أو Command Prompt).
@@ -19,7 +19,7 @@
 |---|---|---|
 | Windows 10 أو 11 | — | macOS و Linux **غير مدعومين حاليًا** (لم يُختبرا) |
 | **Claude Code CLI** — مطلوب حتى لو كنت تستخدم Claude Desktop | `claude --version` | القسم 0.1 |
-| Git for Windows، مع تسجيل الدخول إلى Azure DevOps | `git --version` | <https://git-scm.com/download/win> |
+| Git for Windows | `git --version` | <https://git-scm.com/download/win> |
 | uv | `uv --version` | <https://docs.astral.sh/uv/getting-started/installation/> |
 | Python **مثبّت على النظام**، الإصدار 3.13 أو 3.12 | `python --version` | "Python 3.13" من Microsoft Store، أو <https://www.python.org/downloads/windows/> |
 | Android platform-tools (`adb`) على `PATH`، لاختبار الأجهزة | `adb version` | القسم 0.2 |
@@ -28,15 +28,13 @@
 virtual environments المبنية من Python الذي يحمّله uv بنفسه (error 4551)، لذلك يستخدم Setup دائمًا Python
 مثبّتًا على النظام. ملاحظة: Python من Microsoft Store ليس معه الأمر `py`، فاستخدم `python --version` للتحقق.
 
-**صلاحية Azure DevOps:** تحتاج صلاحية قراءة على
-`https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform`.
-سجّل الدخول مرة واحدة من Terminal، لأن Claude Code لا يستطيع الرد على نافذة تسجيل دخول تفاعلية:
+فحص اختياري للاتصال (المستودع عام، فلن يُطلب منك تسجيل دخول):
 
 ```
-git ls-remote https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+git ls-remote https://github.com/MohamedAElkhateeb/artemis-qa-platform
 ```
 
-يجب أن يطبع سطرًا فيه `refs/heads/main`. في أول مرة سيطلب منك Git Credential Manager تسجيل الدخول.
+يجب أن يطبع سطرًا فيه `refs/heads/main`.
 
 ### 0.1 Claude Code CLI (مطلوب)
 
@@ -96,25 +94,12 @@ claude --version
 ## 1. إضافة الـ Marketplace وتثبيت الـ Plugin الاثنين
 
 ```
-claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
 claude plugin install artemis-flutter-qa@artemis-platform
 ```
 
 ثبّت الاثنين صراحةً، لأن Plugin الـ QA لا يثبّت artemis-setup تلقائيًا. بعد التثبيت أعد تشغيل Claude Code.
-
-إذا كنت ثبّت أحدهما سابقًا من الـ Marketplaces القديمة المنفصلة (`artemis-setup` أو `artemis-flutter-qa`)،
-فاحذفها حتى لا يكون عندك نسختان. مستودعاتها لم تعد موجودة، لذلك سيفشل تحديثها:
-
-```
-claude plugin marketplace list
-claude plugin uninstall artemis-flutter-qa@artemis-flutter-qa
-claude plugin marketplace remove artemis-flutter-qa
-claude plugin uninstall artemis-setup@artemis-setup
-claude plugin marketplace remove artemis-setup
-```
-
-نفّذ فقط الأسطر الخاصة بالـ Marketplaces التي يظهرها `marketplace list`.
 
 ## 2. الفحص (لا يغيّر أي شيء)
 
@@ -283,10 +268,9 @@ claude plugin update artemis-flutter-qa@artemis-platform
 | المشكلة | الحل |
 |---|---|
 | الأمر `claude` غير معروف | الـ Claude Code CLI غير مثبّت أو ليس على `PATH`: القسم 0.1 |
-| `marketplace add` يفشل بخطأ authentication أو يتوقف بلا استجابة | نفّذ فحص `git ls-remote` في القسم 0 وأكمل تسجيل الدخول |
-| `Invalid marketplace source format` | استخدم رابط `https://dev.azure.com/…/_git/artemis-platform` كما هو تمامًا (بدون `file://` وبدون `.git`) |
+| `marketplace add` يفشل أو يتوقف بلا استجابة | نفّذ فحص `git ls-remote` في القسم 0 وتحقق من الشبكة أو الـ proxy (المستودع عام ولا يحتاج تسجيل دخول) |
+| `Invalid marketplace source format` | استخدم الرابط `https://github.com/MohamedAElkhateeb/artemis-qa-platform` كما هو تمامًا |
 | الـ Plugin أو أوامر `/artemis-setup:…` لا تظهر | أعد تشغيل Claude Code، ويجب أن يُظهر `claude plugin list` الاثنين بحالة enabled |
-| `marketplace update` يفشل لـ `artemis-setup` أو `artemis-flutter-qa` | هذا Marketplace قديم محذوف، فاحذفه (القسم 1) |
 | أخطاء عن مسار غير موجود في عمق الـ plugin cache | حد طول المسارات في Windows: اترك مجلد إعدادات Claude Code الافتراضي، أو فعّل Windows long paths |
 | الأمر `adb` غير معروف | ثبّت platform-tools وأضف مجلده إلى `PATH`، ثم أعد فتح الـ Terminal وأعد تشغيل Claude Code: القسم 0.2 |
 | `adb devices` يُظهر `unauthorized` أو `offline` أو لا يُظهر شيئًا | القسم 6، الخطوة 3 |

@@ -1,11 +1,11 @@
-# Colleague trial — acceptance checklist (artemis-platform)
+# Acceptance checklist (artemis-qa-platform)
 
-**Status: NOT RUN.** Every item is `NOT RUN` until a colleague completes it on their own machine.
+**Status: NOT RUN.** Every item is `NOT RUN` until a tester completes it on their own machine.
 The maintainer's machine does not count.
 
 Fill in:
 
-- Colleague:
+- Tester:
 - Date:
 - Windows version:
 - Smart App Control (on / off / evaluation):
@@ -19,9 +19,9 @@ Never paste keys, tokens or `.env` contents.
 
 | # | Item | How to check | Result |
 |---|---|---|---|
-| 1 | Marketplace access succeeded | `claude plugin marketplace add …/_git/artemis-platform` completes without errors | NOT RUN |
+| 1 | Marketplace access succeeded | `claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform` completes without errors | NOT RUN |
 | 2 | Both plugins installed | `claude plugin list` shows `artemis-setup@artemis-platform` and `artemis-flutter-qa@artemis-platform` | NOT RUN |
-| 3 | ARTEMIS source downloaded from the company repository | `/artemis-setup:check` → `installed.source` is `https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform` | NOT RUN |
+| 3 | ARTEMIS source downloaded from the public repository | `/artemis-setup:check` → `installed.source` is `https://github.com/MohamedAElkhateeb/artemis-qa-platform` | NOT RUN |
 | 4 | Release verified | Setup did not refuse the release; `/artemis-setup:verify` → `release commit matches state`, `ARTEMIS source tree matches pin` and `uv.lock hash matches pin` PASS | NOT RUN |
 | 5 | Python environment created successfully | `/artemis-setup:verify` → `venv python starts` PASS | NOT RUN |
 | 6 | Dependencies installed successfully | `/artemis-setup:setup` finished without a `uv sync` error | NOT RUN |
@@ -37,10 +37,10 @@ Never paste keys, tokens or `.env` contents.
 
 Notes:
 
-- Items 13–15 touch the colleague's own device, so the colleague runs them.
+- Items 13–15 touch the tester's own device, so the tester runs them.
 - Items 13–15 need **one** authorized device. With several, Claude asks which one and calls
   `select_device`.
-- Trial acceptance is granted only when items 1–15 are PASS, signed by the colleague and the
+- Acceptance is granted only when items 1–15 are PASS, signed by the tester and the
   maintainer.
 
-Sign-off — colleague: ________ maintainer: ________
+Sign-off — tester: ________ maintainer: ________

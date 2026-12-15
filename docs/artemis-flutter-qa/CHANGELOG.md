@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2 — 2026-12-15
+
+Public release. No script, schema, template, testing rule, status or report format changed;
+`rules-version` stays 1 (the reference change is editorial), so projects need no re-analysis.
+
+- `.claude-plugin/plugin.json`: author Mohamed A. Elkhateeb, `homepage` and `repository`
+  <https://github.com/MohamedAElkhateeb/artemis-qa-platform>, license MIT; `LICENSE` added to the plugin.
+- `README.md`: install from the public repository; license section.
+- `references/01-install.md` (editorial row added) and `skills/flutter-qa/SKILL.md`: neutral wording.
+- Guard test `test_no_former_repository_references`: `plugin.json` must name the GitHub repository,
+  and no plugin file may contain a `dev.azure.com` URL.
+
 ## 1.0.1 — 2026-12-13
 
 Fix release after the move into the artemis-platform monorepo. No script, schema, template, testing

@@ -1,4 +1,4 @@
-# Copyright 2026 ExProtectionProduects (EXCP)
+# Copyright (c) Mohamed A. Elkhateeb
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@
 # limitations under the License.
 
 
-"""EXCP safe startup: with ARTEMIS_KEEP_DEVICE_AWAKE=false nothing touches a device."""
+"""Custom ARTEMIS safe startup: with ARTEMIS_KEEP_DEVICE_AWAKE=false nothing touches a device."""
 
 import pytest
 

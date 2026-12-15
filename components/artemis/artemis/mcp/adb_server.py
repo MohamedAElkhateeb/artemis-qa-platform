@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0001, 2026-12-13):
+# Modified by Mohamed A. Elkhateeb (ARTEMIS-CUSTOM-0001, 2026-12-13):
 # dynamic per-command device selection, list_devices and select_device tools.
-# See excp/patches/EXCP-0001-dynamic-device-selection.md.
+# See artemis_custom/patches/ARTEMIS-CUSTOM-0001-dynamic-device-selection.md.
 
 from collections.abc import Callable
 import json

@@ -30,7 +30,7 @@ project's `build.instructions` say the tester builds the app.
 1. **Install and register ARTEMIS with the `artemis-setup` plugin** (same marketplace:
    `claude plugin install artemis-setup@artemis-platform`). Run `/artemis-setup:check`, then
    `/artemis-setup:setup`, restart Claude Code, then `/artemis-setup:verify`. It installs the pinned
-   company ARTEMIS release and registers both servers at user scope under exactly the names this
+   custom ARTEMIS release and registers both servers at user scope under exactly the names this
    skill uses (`artemis`, `artemis-adb`), with no LLM key. If `artemis` and `artemis-adb` are already
    registered, do not register them again: run `/artemis-setup:verify` instead. Never edit those
    registrations by hand.
@@ -93,3 +93,4 @@ in the plugin folder). It never touches a run's `evidence/`, `results.json`, `ru
 | 2026-12-10 | 1 | First version (M15). |
 | 2026-12-13 | 1 | Editorial (plugin packaging): the Core is installed as a Claude Code plugin; self-test path from the installed plugin. No rule changed. |
 | 2026-12-13 | 1 | Editorial (plugin 1.0.1): install id `artemis-flutter-qa@artemis-platform`; section 2 installs ARTEMIS with the `artemis-setup` plugin, the manual registration is a fallback. No testing rule, status, schema or output changed. |
+| 2026-12-15 | 1 | Editorial (plugin 1.0.2): "company ARTEMIS release" reads "custom ARTEMIS release". No testing rule, status, schema or output changed. |

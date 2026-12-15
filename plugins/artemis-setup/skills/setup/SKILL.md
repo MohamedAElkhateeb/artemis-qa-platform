@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Install the company ARTEMIS release pinned by this plugin into a private virtual environment under %LOCALAPPDATA%\artemis-setup, register the artemis and artemis-adb MCP servers at user scope, and verify them without a device or LLM key. Asks before replacing any registration it did not create.
+description: Install the custom ARTEMIS release pinned by this plugin into a private virtual environment under %LOCALAPPDATA%\artemis-setup, register the artemis and artemis-adb MCP servers at user scope, and verify them without a device or LLM key. Asks before replacing any registration it did not create.
 disable-model-invocation: true
 argument-hint: "[--replace-foreign]"
 ---
@@ -47,7 +47,7 @@ If any registration is `conflict`:
    example an older manual ARTEMIS install such as one under `C:\Tools\artemis`.
 3. Explain that replacing it backs it up so it can be restored with
    `/artemis-setup:uninstall` (restore option).
-4. Ask: **"Replace the existing `<name>` MCP registration with the company
+4. Ask: **"Replace the existing `<name>` MCP registration with the custom
    release?"** Continue only with an explicit yes. Then pass `--replace-foreign`.
 
 If the user said no, stop. Nothing has been changed.

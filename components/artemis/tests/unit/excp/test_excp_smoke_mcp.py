@@ -1,4 +1,4 @@
-# Copyright 2026 ExProtectionProduects (EXCP)
+# Copyright (c) Mohamed A. Elkhateeb
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@
 # limitations under the License.
 
 
-"""Runs excp/scripts/smoke_mcp.py: both MCP servers start without an LLM key,
+"""Runs artemis_custom/scripts/smoke_mcp.py: both MCP servers start without an LLM key,
 list their tools, ignore a project .env, and never wake a device."""
 
 import json
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def test_mcp_servers_start_device_free_without_llm_key():
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "excp" / "scripts" / "smoke_mcp.py"), "--json"],
+        [sys.executable, str(ROOT / "artemis_custom" / "scripts" / "smoke_mcp.py"), "--json"],
         cwd=str(ROOT),
         capture_output=True,
         text=True,

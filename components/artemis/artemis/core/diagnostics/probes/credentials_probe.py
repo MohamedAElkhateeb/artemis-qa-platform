@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0002, 2026-12-13):
+# Modified by Mohamed A. Elkhateeb (ARTEMIS-CUSTOM-0002, 2026-12-13):
 # LLM credentials are optional unless ARTEMIS_REQUIRE_LLM is set.
-# See excp/patches/EXCP-0002-optional-llm-credentials.md.
+# See artemis_custom/patches/ARTEMIS-CUSTOM-0002-optional-llm-credentials.md.
 
 """LLM & Multimodal Vision Credentials Readiness Probe."""
 

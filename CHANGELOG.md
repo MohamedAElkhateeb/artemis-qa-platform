@@ -1,8 +1,31 @@
-# Changelog — artemis-platform (repository level)
+# Changelog — artemis-qa-platform (repository level)
 
-Component changelogs: ARTEMIS `components/artemis/excp/CHANGELOG.md`,
+Component changelogs: ARTEMIS `components/artemis/artemis_custom/CHANGELOG.md`,
 artemis-setup `docs/artemis-setup/CHANGELOG.md`, artemis-flutter-qa
 `docs/artemis-flutter-qa/CHANGELOG.md`.
+
+## 2026-12-15 — public release on GitHub
+
+- Published as a public repository: <https://github.com/MohamedAElkhateeb/artemis-qa-platform>. Installation needs no account or sign-in.
+- Licensing: the plugins, tooling and documentation are MIT, Copyright (c) Mohamed A. Elkhateeb
+  (`LICENSE`, plus a copy in each plugin). ARTEMIS stays Apache-2.0 (Google LLC); the custom
+  ARTEMIS changes are Copyright (c) Mohamed A. Elkhateeb under the same Apache-2.0 license.
+  The former proprietary, internal-use notices and the pending legal-confirmation notes are removed.
+  See `LICENSES.md`.
+- ARTEMIS: custom patches renamed `ARTEMIS-CUSTOM-0001..0003` (formerly `EXCP-0001..0003`); the
+  distribution folder `components/artemis/excp/` is now `components/artemis/artemis_custom/`; changed
+  upstream files carry "Modified by Mohamed A. Elkhateeb". The installed release (`excp-1.0.0`) is
+  unchanged.
+- Plugins 1.0.2 (`artemis-setup`, `artemis-flutter-qa`): GitHub URLs, author and MIT license; the
+  setup pin installs ARTEMIS from the public repository. See the plugin changelogs.
+- Documentation rewritten for public use: `README.md`, `docs/INSTALL.md`, `docs/INSTALL.ar.md`,
+  `docs/ONBOARDING.md`, `docs/ARCHITECTURE.md`, `docs/MAINTAINING.md`, the acceptance checklist and
+  the Flutter QA usage guide now use the GitHub repository and need no sign-in.
+- Removed from the current tree (still in the Git history): `docs/MIGRATION.md`,
+  `docs/VALIDATION-REPORT.md`, the superseded documents of the former standalone plugin
+  repositories under `docs/artemis-setup/` and `docs/artemis-flutter-qa/` (install guides, READMEs,
+  maintenance notes, trial checklist, legacy marketplace and manifest files) and the Arabic PDF
+  guide, which described the former private repositories and install steps.
 
 ## Documentation — 2026-12-13: post-migration audit (no component changed)
 

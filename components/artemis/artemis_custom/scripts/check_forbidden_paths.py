@@ -1,4 +1,4 @@
-# Copyright 2026 ExProtectionProduects (EXCP)
+# Copyright (c) Mohamed A. Elkhateeb
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Release gate for the EXCP ARTEMIS distribution (standard library only).
+"""Release gate for the Custom ARTEMIS distribution (standard library only).
 
 Checks the committed tree (``git ls-files``) and the company changes since the
 upstream base:
@@ -23,12 +23,12 @@ upstream base:
    Authorization headers or personal machine paths.
 3. Licensing: LICENSE and third_party/mobile_use/{LICENSE,NOTICE} are present
    and unchanged from upstream; NOTICE-EXCP.md exists; every upstream (Google)
-   file the company changed carries a "Modified by EXCP" notice; every new
-   company source file carries the EXCP Apache-2.0 header.
-4. Every EXCP patch listed in excp/release.json has its patch document.
+   file the company changed carries a "Modified by Mohamed A. Elkhateeb" notice; every new
+   custom source file carries the custom Apache-2.0 header.
+4. Every custom ARTEMIS patch listed in artemis_custom/release.json has its patch document.
 
 Usage:
-  python excp/scripts/check_forbidden_paths.py [--base upstream/main]
+  python artemis_custom/scripts/check_forbidden_paths.py [--base upstream/main]
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-SELF = "excp/scripts/check_forbidden_paths.py"
+SELF = "artemis_custom/scripts/check_forbidden_paths.py"
 
 FORBIDDEN_PATH_PATTERNS = [
     (re.compile(r"(^|/)\.env$"), ".env file"),
@@ -81,8 +81,8 @@ PERSONAL_PATH_PATTERNS = [
 ]
 
 GOOGLE_HEADER = "Copyright 2026 Google LLC"
-EXCP_HEADER = "Copyright 2026 ExProtectionProduects (EXCP)"
-MODIFIED_NOTICE = "Modified by EXCP"
+EXCP_HEADER = "Copyright (c) Mohamed A. Elkhateeb"
+MODIFIED_NOTICE = "Modified by Mohamed A. Elkhateeb"
 SOURCE_SUFFIXES = {".py", ".ps1", ".sh", ".yml", ".yaml"}
 UNCHANGED_LICENSE_FILES = (
     "LICENSE",
@@ -156,24 +156,28 @@ def check(base: str) -> list[str]:
             continue
         if path in added:
             if EXCP_HEADER not in head and GOOGLE_HEADER not in head:
-                problems.append(f"{path}: new company file lacks the EXCP license header")
+                problems.append(f"{path}: new custom file lacks the custom Apache-2.0 header")
         elif GOOGLE_HEADER in head and MODIFIED_NOTICE not in head:
-            problems.append(f"{path}: modified upstream file lacks a 'Modified by EXCP' notice")
+            problems.append(
+                f"{path}: modified upstream file lacks a 'Modified by Mohamed A. Elkhateeb' notice"
+            )
 
-    release = ROOT / "excp" / "release.json"
+    release = ROOT / "artemis_custom" / "release.json"
     if release.is_file():
         data = json.loads(release.read_text(encoding="utf-8"))
         for patch in data.get("patches", []):
             doc = ROOT / patch.get("document", "")
             if not patch.get("document") or not doc.is_file():
-                problems.append(f"excp/release.json: patch {patch.get('id')} has no document")
+                problems.append(
+                    f"artemis_custom/release.json: patch {patch.get('id')} has no document"
+                )
     else:
-        problems.append("excp/release.json: missing")
+        problems.append("artemis_custom/release.json: missing")
     return problems
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="EXCP forbidden-path and notice gate")
+    parser = argparse.ArgumentParser(description="Custom ARTEMIS forbidden-path and notice gate")
     parser.add_argument("--base", default="upstream/main", help="upstream base ref")
     args = parser.parse_args(argv)
     problems = check(args.base)

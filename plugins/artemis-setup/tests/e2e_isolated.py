@@ -1,5 +1,5 @@
-# Copyright (c) 2026 ExProtectionProduects. All rights reserved.
-# Proprietary — internal use only. See LICENSE at the repository root.
+# Copyright (c) Mohamed A. Elkhateeb
+# SPDX-License-Identifier: MIT. See LICENSE in this plugin.
 
 """Isolated end-to-end test of artemis_setup.py with the REAL claude, git and uv.
 

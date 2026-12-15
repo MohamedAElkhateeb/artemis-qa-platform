@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Device-free verification of the installed company ARTEMIS release — release commit, ARTEMIS source tree and uv.lock hash, venv start, both MCP registrations (command, args, safe env, no keys), and an MCP initialize + tools/list smoke test of both servers with no LLM key, from a fake Flutter project whose .env must not be loaded. Never touches a device.
+description: Device-free verification of the installed custom ARTEMIS release — release commit, ARTEMIS source tree and uv.lock hash, venv start, both MCP registrations (command, args, safe env, no keys), and an MCP initialize + tools/list smoke test of both servers with no LLM key, from a fake Flutter project whose .env must not be loaded. Never touches a device.
 argument-hint: "[--no-smoke]"
 ---
 

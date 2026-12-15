@@ -1,8 +1,9 @@
-# EXCP-0001 — Dynamic device selection in the ADB MCP server
+# ARTEMIS-CUSTOM-0001 — Dynamic device selection in the ADB MCP server
 
 | Field | Value |
 |---|---|
-| Patch id | EXCP-0001 |
+| Patch id | ARTEMIS-CUSTOM-0001 |
+| Former id | EXCP-0001 |
 | Upstream base | `351ca8422f7b5b54e80a9c1ce03a222e02415b6b` (google/artemis `main`) |
 | Status | Included in `excp-1.0.0` |
 | Upstream candidate | Yes — the change is generic and could be offered upstream |

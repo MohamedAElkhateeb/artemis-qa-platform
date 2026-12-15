@@ -1,5 +1,5 @@
-# Copyright (c) 2026 ExProtectionProduects. All rights reserved.
-# Proprietary — internal use only. See LICENSES.md at the repository root.
+# Copyright (c) Mohamed A. Elkhateeb
+# SPDX-License-Identifier: MIT. See LICENSE at the repository root.
 
 """Repository gate for artemis-platform (standard library only, read-only).
 
@@ -11,7 +11,7 @@ Checks
      values in plugins/*/tests/ are listed as allowed, not hidden.
   3. No personal path in the messages of the monorepo's own (first-parent) commits.
   4. Licenses: Google LICENSE and third_party/mobile_use LICENSE/NOTICE identical to the
-     upstream base; NOTICE-EXCP.md, LICENSES.md and each plugin's LICENSE present.
+     upstream base; NOTICE-EXCP.md, LICENSES.md, the root LICENSE and each plugin's LICENSE present.
   5. Marketplace: every plugin entry points at a plugin.json with the same name.
   6. Release pin of artemis-setup: commit exists, its components/artemis tree and uv.lock hash
      match the pin, the tag (if present locally) resolves to the commit. Reports whether the
@@ -38,8 +38,6 @@ LICENSE_FILES = ("LICENSE", "third_party/mobile_use/LICENSE", "third_party/mobil
 TEST_ALLOW_PREFIXES = ("plugins/artemis-setup/tests/", "plugins/artemis-flutter-qa/tests/")
 # Reviewed, non-personal hits in documentation: (path, label, substring of the line, reason).
 DOC_ALLOW = [
-    ("docs/artemis-flutter-qa/MAINTAINING.md", "personal Windows path", 'C:/Users/|/home/"',
-     "a git grep search pattern that looks FOR personal paths"),
     ("plugins/artemis-setup/skills/setup/SKILL.md", "local ARTEMIS clone path", "such as one under `C:\\Tools\\artemis`",
      "example of an older manual install the user may have; no user name"),
 ]
@@ -57,7 +55,7 @@ def git(*args: str, text: bool = True):
 
 
 def load_component_gate():
-    path = ROOT / ARTEMIS / "excp" / "scripts" / "check_forbidden_paths.py"
+    path = ROOT / ARTEMIS / "artemis_custom" / "scripts" / "check_forbidden_paths.py"
     spec = importlib.util.spec_from_file_location("excp_gate", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -114,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
                 fails.append(f"commit {sha[:10]} message: {label}")
 
     # 4. licenses
-    release = json.loads((ROOT / ARTEMIS / "excp" / "release.json").read_text(encoding="utf-8"))
+    release = json.loads((ROOT / ARTEMIS / "artemis_custom" / "release.json").read_text(encoding="utf-8"))
     base = release.get("upstream", {}).get("base_commit") or ""
     for rel in LICENSE_FILES:
         ours = git("rev-parse", f"HEAD:{ARTEMIS}/{rel}").stdout.strip()
@@ -125,8 +123,8 @@ def main(argv: list[str] | None = None) -> int:
             fails.append(f"{ARTEMIS}/{rel}: upstream base {base[:10] or '?'} not available to compare")
         elif ours != theirs:
             fails.append(f"{ARTEMIS}/{rel}: differs from upstream {base[:10]}")
-    for rel in (f"{ARTEMIS}/NOTICE-EXCP.md", "LICENSES.md", "docs/artemis-setup/LICENSE",
-                "docs/artemis-flutter-qa/LICENSE"):
+    for rel in (f"{ARTEMIS}/NOTICE-EXCP.md", "LICENSES.md", "LICENSE", "plugins/artemis-setup/LICENSE",
+                "plugins/artemis-flutter-qa/LICENSE"):
         if rel not in tracked:
             fails.append(f"{rel}: missing")
 

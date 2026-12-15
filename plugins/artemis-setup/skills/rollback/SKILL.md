@@ -1,6 +1,6 @@
 ---
 name: rollback
-description: Switch the artemis and artemis-adb MCP registrations back to the previously installed company ARTEMIS release and verify it.
+description: Switch the artemis and artemis-adb MCP registrations back to the previously installed custom ARTEMIS release and verify it.
 disable-model-invocation: true
 ---
 

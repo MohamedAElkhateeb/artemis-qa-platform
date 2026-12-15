@@ -1,5 +1,5 @@
-# Copyright (c) 2026 ExProtectionProduects. All rights reserved.
-# Proprietary — internal use only. See LICENSE at the repository root.
+# Copyright (c) Mohamed A. Elkhateeb
+# SPDX-License-Identifier: MIT. See LICENSE in this plugin.
 
 """Unit tests for scripts/artemis_setup.py (standard library unittest, no network,
 no device, no real Claude config). Run: python -m unittest discover -s tests -v"""
@@ -205,12 +205,12 @@ class Pin(_Env):
         pin = s.load_pin()
         self.assertEqual(pin["version"], "excp-1.0.0")
         self.assertEqual(pin["tag"], "artemis-excp-1.0.0")
-        self.assertTrue(pin["repository"].endswith("/_git/artemis-platform"), pin["repository"])
+        self.assertEqual(pin["repository"], "https://github.com/MohamedAElkhateeb/artemis-qa-platform")
         self.assertTrue(s.pin_is_published(pin))
         self.assertEqual(pin["subdir"], "components/artemis")
         self.assertRegex(pin["subdir_tree"], r"^[0-9a-f]{40}$")
-        self.assertEqual(pin["provenance"]["commit"], "d890187aabfcaadfd50f26dbf900303211d1e241")
-        self.assertEqual(pin["patches"], ["EXCP-0001", "EXCP-0002", "EXCP-0003"])
+        self.assertEqual(pin["provenance"]["commit"], "7549851b51073bb7662e5a0a86a8466cfb88fe69")
+        self.assertEqual(pin["patches"], ["ARTEMIS-CUSTOM-0001", "ARTEMIS-CUSTOM-0002", "ARTEMIS-CUSTOM-0003"])
         self.assertRegex(pin["uv_lock_sha256"], r"^[0-9A-F]{64}$")
         self.assertEqual(
             set(pin["servers"]["artemis-adb"]["required_tools"]) & {"list_devices", "select_device"},

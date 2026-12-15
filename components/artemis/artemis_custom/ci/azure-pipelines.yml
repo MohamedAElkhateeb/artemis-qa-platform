@@ -1,4 +1,4 @@
-# Copyright 2026 ExProtectionProduects (EXCP)
+# Copyright (c) Mohamed A. Elkhateeb
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Device-free gates for the EXCP ARTEMIS distribution.
+# Device-free gates for the Custom ARTEMIS distribution.
 # NOT REGISTERED: creating the pipeline in Azure DevOps needs a project
 # administrator (pipeline creation permission was not verified). No device,
 # emulator or secret is used; the Gemini variable is a dummy that only lets the
@@ -65,7 +65,7 @@ steps:
     displayName: Unit tests
 
   - pwsh: |
-      uv run --locked python excp/scripts/smoke_mcp.py
+      uv run --locked python artemis_custom/scripts/smoke_mcp.py
       git fetch origin upstream/main
-      uv run --locked python excp/scripts/check_forbidden_paths.py --base origin/upstream/main
-    displayName: EXCP smoke and forbidden-path gates
+      uv run --locked python artemis_custom/scripts/check_forbidden_paths.py --base origin/upstream/main
+    displayName: Custom ARTEMIS smoke and forbidden-path gates

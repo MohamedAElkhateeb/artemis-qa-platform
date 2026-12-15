@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "[--restore-foreign] [--purge-data]"
 ---
 
-# /artemis-setup:uninstall — remove the company ARTEMIS install
+# /artemis-setup:uninstall — remove the custom ARTEMIS install
 
 1. Run `check` and show the user what will happen:
 
@@ -20,7 +20,7 @@ argument-hint: "[--restore-foreign] [--purge-data]"
    - if artemis-setup replaced someone else's registration earlier, it can be
      restored.
 
-2. Ask: **"Uninstall the company ARTEMIS release and remove its MCP
+2. Ask: **"Uninstall the custom ARTEMIS release and remove its MCP
    registrations?"**
    - If artemis-setup replaced a registration earlier, also ask: **"Restore the
      previous `<name>` registration?"**

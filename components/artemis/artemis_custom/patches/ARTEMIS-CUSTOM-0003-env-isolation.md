@@ -1,8 +1,9 @@
-# EXCP-0003 — ARTEMIS never loads the caller's `.env`
+# ARTEMIS-CUSTOM-0003 — ARTEMIS never loads the caller's `.env`
 
 | Field | Value |
 |---|---|
-| Patch id | EXCP-0003 |
+| Patch id | ARTEMIS-CUSTOM-0003 |
+| Former id | EXCP-0003 |
 | Upstream base | `351ca8422f7b5b54e80a9c1ce03a222e02415b6b` |
 | Status | Included in `excp-1.0.0` |
 | Upstream candidate | Yes — security fix |
@@ -57,5 +58,5 @@ temporary Flutter project whose `.env` contains sentinel secrets, and checks tha
 - the SDK agent no longer calls a bare `load_dotenv()`.
 
 All four tests fail on the unpatched upstream base, which was verified on 2026-12-13.
-`excp/scripts/smoke_mcp.py` repeats the isolation check against both running MCP
+`artemis_custom/scripts/smoke_mcp.py` repeats the isolation check against both running MCP
 servers.

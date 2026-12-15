@@ -1,4 +1,4 @@
-# Copyright 2026 ExProtectionProduects (EXCP)
+# Copyright (c) Mohamed A. Elkhateeb
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# EXCP company test (EXCP-0001). See excp/patches/EXCP-0001-dynamic-device-selection.md.
+# Custom ARTEMIS test (ARTEMIS-CUSTOM-0001). See artemis_custom/patches/ARTEMIS-CUSTOM-0001-dynamic-device-selection.md.
 
 """Dynamic device selection in the stdio ADB MCP server.
 

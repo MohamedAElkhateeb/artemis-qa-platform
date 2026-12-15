@@ -1,19 +1,7 @@
-> **Partly superseded (2026-12-13):** this document comes from the former standalone
-> `artemis-flutter-qa` repository (deleted; now part of artemis-platform). **Sections A and B
-> (prerequisites, installation, MCP registration) are replaced by `docs/INSTALL.md`** at the repository
-> root: install both plugins from the `artemis-platform` marketplace and let `/artemis-setup:setup`
-> install and register ARTEMIS. **Sections C to F (project onboarding, test execution, reports,
-> troubleshooting) remain the usage guide.** Where it shows `artemis-flutter-qa@artemis-flutter-qa` or a
-> cache path `…/cache/artemis-flutter-qa/artemis-flutter-qa/…`, read `artemis-flutter-qa@artemis-platform`
-> and `…/cache/artemis-platform/artemis-flutter-qa/…`. The original text follows unchanged, except
-> the `<skill>` row of the conventions table, which now points to `docs/INSTALL.md` section 1 instead
-> of the superseded section B.2, and the hands-on checklist line, which now points to
-> `docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md` instead of the superseded `COLLEAGUE-TRIAL.md`.
+# ARTEMIS Flutter QA — Usage Guide
 
-# ARTEMIS Flutter QA — Colleague Quickstart
-
-This guide explains how to install the **ARTEMIS Flutter QA** plugin (`artemis-flutter-qa`, version
-1.0.0), prepare **your own** Flutter project for its `flutter-qa` skill, run a QA cycle on an Android
+This guide explains how to use the **ARTEMIS Flutter QA** plugin (`artemis-flutter-qa`): prepare
+**your own** Flutter project for its `flutter-qa` skill, run a QA cycle on an Android
 device and read the outputs. It documents the plugin exactly as released (Core rules version 1).
 Every command below exists in the plugin; nothing here changes how the skill works.
 
@@ -47,130 +35,26 @@ python -I -B -X utf8 <skill>/scripts/<script>.py ...
 
 ---
 
-## A. Prerequisites
+## A–B. Prerequisites and installation
 
-| Dependency | Version | Why | How to verify |
-|---|---|---|---|
-| Python | **3.11 or newer**, standard library only (no `pip install`) | every script (`tomllib` needs 3.11) | `python --version` → `Python 3.11.x` or higher |
-| Git | any recent | the run folder must be proven git-ignored (`git check-ignore`); your project must be a git work tree | `git --version`; in the project: `git rev-parse --is-inside-work-tree` → `true` |
-| Android SDK platform-tools (`adb`) | any recent, **on PATH** | read-only device listing, `logcat` capture, `dumpsys package` | `adb version`; `adb devices -l` lists your device as `device` |
-| Android device or emulator | authorized (state `device`) | execution | `adb devices -l` |
-| Claude Code | a version with plugin marketplaces (`claude plugin --help` works) | runs the plugin | `claude --version` |
-| ARTEMIS (team build) with its own virtual environment | the build that provides the `artemis` and `artemis-adb` MCP servers | device observation and actions | section B.4 |
-| Your app build | a debug / test build that logs HTTP through **PrettyDioLogger** (`pretty_dio_logger`) to logcat | API evidence **and** environment detection | section C.1 |
-
-Not needed: Flutter SDK (unless you build the app yourself), any Python package, any LLM API key.
-
----
-
-## B. Installation
-
-Installing the plugin gives you the skill, its scripts, schemas, templates, references and self-test.
-It does **not** install ARTEMIS, register any MCP server, install `adb` or connect a device — those
-are machine set-up steps (B.4 and section A). Full install / update / uninstall reference: `INSTALL.md`
-in the repository root.
-
-### B.1 Access
-
-The marketplace is a private Azure DevOps git repository. Claude Code clones it with your normal git
-credentials (Git Credential Manager on Windows). Check that plain git can read it first — it must
-not ask for anything you cannot answer:
+Install both plugins and ARTEMIS with [`docs/INSTALL.md`](../INSTALL.md) at the repository root
+(Arabic: [`docs/INSTALL.ar.md`](../INSTALL.ar.md)):
 
 ```
-git ls-remote https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-flutter-qa
+claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
+claude plugin install artemis-setup@artemis-platform
+claude plugin install artemis-flutter-qa@artemis-platform
 ```
 
-Never put a token or password in the URL or in any file.
-
-### B.2 Add the marketplace and install the plugin
-
-In a terminal (or the same commands with a leading `/` inside Claude Code):
-
-```
-claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-flutter-qa
-claude plugin install artemis-flutter-qa@artemis-flutter-qa
-```
-
-Then restart Claude Code so the session loads it. Check:
-
-```
-claude plugin list
-```
-
-shows `artemis-flutter-qa@artemis-flutter-qa`, version `1.0.0`, enabled. The installed folder — what
-this guide calls `<skill>` — is the `installPath` printed by `claude plugin list --json` (normally
-`~/.claude/plugins/cache/artemis-flutter-qa/artemis-flutter-qa/1.0.0`). Inside Claude Code the skill
-refers to the same folder as `${CLAUDE_PLUGIN_ROOT}` and runs the scripts from there; you never copy
-anything into your project. Do not edit files under `<skill>`: an update replaces the folder.
-
-### B.3 Self-test the plugin (no device, no network)
-
-From your project root, with `<skill>` replaced by the `installPath`:
+then `/artemis-setup:setup` and `/artemis-setup:verify` inside Claude Code. The skill is started only
+by you (`disable-model-invocation: true`): type `/artemis-flutter-qa:flutter-qa` followed by what you
+want. Self-test of the installed plugin (no device, no network):
 
 ```
 python -I -B -X utf8 -m unittest discover -s "<skill>/tests"
 ```
 
-Expected: `Ran 193 tests …` and the last line `OK` (tests that need `git` are reported as skipped,
-never passed, if git is missing). Run it once now and again after you create your profile (C.3): it
-must stay `OK`.
-
-The guard test `test_no_project_specific_terms` derives the distinctive terms of every profile it
-finds in your repository (app id, display name, report prefix, tenant header, hosts) and fails if one
-of them occurs in the plugin — that would mean project data leaked into the shared plugin. Generic
-environment and infrastructure labels such as `uat-api`, `qa`, `cms` or `api-v2` are not project
-terms (fixed in 1.0.0; the handover package reported them as a false positive). If it fails after
-you create your profile, the output names the term and the plugin file: report it, do not edit the
-plugin.
-
-### B.4 Register the ARTEMIS MCP servers (machine configuration, outside the repo)
-
-`<skill>/templates/mcp.json` shows the two servers. Its placeholders:
-
-| Placeholder | Replace with |
-|---|---|
-| `<ARTEMIS_DIR>` | the folder where ARTEMIS is installed on **your** machine |
-| `<PYTHON>` | ARTEMIS's virtual-environment Python: `<ARTEMIS_DIR>\.venv\Scripts\python.exe` (Windows) or `<ARTEMIS_DIR>/.venv/bin/python` (macOS / Linux) |
-
-Register both at user scope (recommended; never in the repository):
-
-```
-claude mcp add artemis -s user -e PYTHONUNBUFFERED=1 -e PYTHONPATH=<ARTEMIS_DIR> -- <PYTHON> -m mcp_server
-claude mcp add artemis-adb -s user -e PYTHONPATH=<ARTEMIS_DIR> -- <PYTHON> -m artemis.mcp.adb_server
-```
-
-Alternatively put the `mcpServers` block of `<skill>/templates/mcp.json`, with the placeholders replaced, into
-your machine's own MCP configuration. Never commit a filled copy, and never add an LLM key: this
-skill never uses one.
-
-Verify:
-
-1. `claude mcp list` → `artemis` and `artemis-adb` both connected.
-2. In Claude Code, `/mcp` shows both servers; if one is not connected, choose it → Reconnect.
-3. In a Claude Code session, ask Claude: *"Run mobile_diagnose."* The verdict must be `ready` or
-   `degraded`. **Ignore LLM-credential findings** (they only concern `mobile_run_task`, which this
-   skill never calls). `degraded` means an optional feature is off; it is enough.
-
-ARTEMIS reads its `.env` and configuration when a server starts: after any change, reconnect
-(`/mcp`). A device pin in that configuration (`ARTEMIS_DEVICE_ID`, `ANDROID_SERIAL`,
-`ADB_DEVICE_SERIAL`) is **not** proof of the target device; the device gate (section D.4) is.
-
-### B.5 Check that Claude Code sees the skill
-
-- Open Claude Code in your project root. Type `/` — `artemis-flutter-qa:flutter-qa` appears in the
-  list (plugin skills are namespaced with the plugin name).
-- Type `/artemis-flutter-qa:flutter-qa` and send it (you may add your request in the same message,
-  for example `/artemis-flutter-qa:flutter-qa Onboard this project.`). Claude loads the skill and
-  answers following it.
-
-### B.6 `disable-model-invocation: true` — what it means
-
-The skill's `SKILL.md` front matter sets `disable-model-invocation: true`. Claude **never loads the
-skill by itself** because a request looks like QA work; it is loaded only when **you** type
-`/artemis-flutter-qa:flutter-qa`. This is deliberate: a QA run touches a device and a backend, so it starts only on an
-explicit request. Leave the setting as it is.
-
----
+It must end with `OK`.
 
 ## C. Project onboarding
 

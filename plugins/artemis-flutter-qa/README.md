@@ -1,6 +1,6 @@
 # artemis-flutter-qa (plugin)
 
-ARTEMIS Flutter QA, version 1.0.1. One skill, `flutter-qa`, invoked explicitly as
+ARTEMIS Flutter QA, version 1.0.2. One skill, `flutter-qa`, invoked explicitly as
 `/artemis-flutter-qa:flutter-qa` (`disable-model-invocation: true`: Claude never starts it on its
 own). Claude is the test brain; ARTEMIS (`artemis` and `artemis-adb` MCP servers) is the device
 layer. Standard-library Python 3.11+ only; no LLM key.
@@ -8,7 +8,7 @@ layer. Standard-library Python 3.11+ only; no LLM key.
 Install:
 
 ```
-claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
 claude plugin install artemis-flutter-qa@artemis-platform
 ```
@@ -36,5 +36,13 @@ python -I -B -X utf8 -m unittest discover -s "<installPath>/tests"
 ```
 
 `<installPath>` comes from `claude plugin list --json`. Expected: `Ran 194 tests` and `OK`.
-In the artemis-platform repository: installation `docs/INSTALL.md`; use (project onboarding, test
-execution, reports, troubleshooting) sections C–F of `docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`.
+
+Documentation in the repository <https://github.com/MohamedAElkhateeb/artemis-qa-platform>:
+installation `docs/INSTALL.md`; use (project onboarding, test execution, reports, troubleshooting)
+sections C–F of `docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`; writing the requirement documents
+`docs/WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md`.
+
+## License
+
+MIT, Copyright (c) Mohamed A. Elkhateeb — see `LICENSE`. ARTEMIS, which this plugin drives through
+its MCP servers, is a separate work under the Apache License 2.0.

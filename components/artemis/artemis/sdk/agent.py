@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Modified by EXCP for the internal ARTEMIS distribution (EXCP-0003, 2026-12-13):
+# Modified by Mohamed A. Elkhateeb (ARTEMIS-CUSTOM-0003, 2026-12-13):
 # load_dotenv uses the ARTEMIS env file instead of searching the cwd.
-# See excp/patches/EXCP-0003-env-isolation.md.
+# See artemis_custom/patches/ARTEMIS-CUSTOM-0003-env-isolation.md.
 
 import asyncio
 import inspect
@@ -58,7 +58,7 @@ from third_party.mobile_use.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-# EXCP-0003: never search the caller's working directory for a .env file.
+# ARTEMIS-CUSTOM-0003: never search the caller's working directory for a .env file.
 load_dotenv(dotenv_path=get_env_file())
 
 

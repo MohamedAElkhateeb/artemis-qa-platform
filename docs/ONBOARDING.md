@@ -22,16 +22,16 @@ English first. **The Egyptian Arabic version follows below: "الدليل بال
 |---|---|
 | Windows 10 or 11 (macOS / Linux not supported yet) | — |
 | Claude Code **CLI** — required, also if you use Claude Desktop | `claude --version` |
-| Git for Windows, with read access to the artemis-platform repo on Azure DevOps | `git --version` |
+| Git for Windows | `git --version` |
 | uv | `uv --version` |
 | A **system** Python 3.13 or 3.12 — setup always uses it, never uv's own Python (Smart App Control blocks that) | `python --version` |
 | Android platform-tools (`adb`) on `PATH`, for device testing | `adb version` |
 
-Sign in to Azure DevOps once in a terminal (Claude Code cannot answer a sign-in prompt). It must
+Optional network check — the repository is public, so no account or sign-in is needed. It must
 print a `refs/heads/main` line:
 
 ```
-git ls-remote https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+git ls-remote https://github.com/MohamedAElkhateeb/artemis-qa-platform
 ```
 
 **Where to type what:** commands that start with `claude`, `git`, `uv`, `python` or `adb` go in a
@@ -43,7 +43,7 @@ session**.
 In a terminal:
 
 ```
-claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
 claude plugin install artemis-flutter-qa@artemis-platform
 ```
@@ -551,7 +551,7 @@ claude plugin update artemis-flutter-qa@artemis-platform
 | Symptom | Fix |
 |---|---|
 | `claude` is not recognized | install the Claude Code CLI (`docs/INSTALL.md` section 0.1) |
-| `marketplace add` fails or hangs | run the `git ls-remote` check of section 2 and sign in |
+| `marketplace add` fails or hangs | run the `git ls-remote` check of section 2 and check your network or proxy |
 | a plugin or `/artemis-setup:…` command is missing | restart Claude Code; `claude plugin list` must show both plugins |
 | `adb` is not recognized | install platform-tools and add it to `PATH` (`docs/INSTALL.md` section 0.2), restart the terminal and Claude Code |
 | `adb devices` shows `unauthorized` / `offline` | section 4, step 3 |
@@ -589,16 +589,16 @@ Never paste keys, tokens, `.env` contents or `~/.claude.json` into a chat or a t
 |---|---|
 | Windows 10 أو 11 (macOS / Linux لسه مش مدعومين) | — |
 | Claude Code **CLI** — لازم، حتى لو بتستخدم Claude Desktop | `claude --version` |
-| Git for Windows، ومعاك صلاحية قراءة على الـ repo بتاع artemis-platform في Azure DevOps | `git --version` |
+| Git for Windows | `git --version` |
 | uv | `uv --version` |
 | Python **متثبت على الجهاز** 3.13 أو 3.12 — الـ setup دايمًا بيستخدمه، مش الـ Python بتاع uv (لأن Smart App Control بيمنعه) | `python --version` |
 | Android platform-tools (`adb`) على الـ `PATH`، عشان التيست على الموبايل | `adb version` |
 
-اعمل sign in على Azure DevOps مرة واحدة من الـ terminal (Claude Code مايعرفش يرد على شاشة الـ sign in).
+فحص اختياري للنت — الـ repo عام، فمش محتاج حساب ولا sign in.
 لازم يطبع سطر فيه `refs/heads/main`:
 
 ```
-git ls-remote https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+git ls-remote https://github.com/MohamedAElkhateeb/artemis-qa-platform
 ```
 
 **تكتب فين إيه:** أي أمر بيبدأ بـ `claude` أو `git` أو `uv` أو `python` أو `adb` بيتكتب في
@@ -609,7 +609,7 @@ git ls-remote https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/
 في الـ terminal:
 
 ```
-claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
 claude plugin install artemis-flutter-qa@artemis-platform
 ```
@@ -1111,7 +1111,7 @@ claude plugin update artemis-flutter-qa@artemis-platform
 | المشكلة | الحل |
 |---|---|
 | `claude` مش معروف كأمر | نزّل Claude Code CLI (`docs/INSTALL.md` القسم 0.1) |
-| `marketplace add` بيفشل أو بيعلّق | شغّل أمر `git ls-remote` اللي في القسم 2 واعمل sign in |
+| `marketplace add` بيفشل أو بيعلّق | شغّل أمر `git ls-remote` اللي في القسم 2 واتأكد من النت أو الـ proxy |
 | plugin أو أمر `/artemis-setup:…` مش ظاهر | اقفل Claude Code وافتحه؛ `claude plugin list` لازم يبيّن الـ plugins الاتنين |
 | `adb` مش معروف كأمر | نزّل platform-tools وحطه على الـ `PATH` (`docs/INSTALL.md` القسم 0.2)، واقفل الـ terminal و Claude Code وافتحهم |
 | `adb devices` بيقول `unauthorized` / `offline` | القسم 4، الخطوة 3 |

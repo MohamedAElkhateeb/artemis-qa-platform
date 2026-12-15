@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "release": "excp-1.0.0",
-  "status": "prepared-not-published",
+  "status": "published",
   "prepared": "2026-12-13",
   "upstream": {
     "repository": "https://github.com/google/artemis",
@@ -9,24 +9,24 @@
     "base_commit": "351ca8422f7b5b54e80a9c1ce03a222e02415b6b"
   },
   "company": {
-    "repository": "https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis",
+    "repository": "https://github.com/MohamedAElkhateeb/artemis-qa-platform",
     "commit": "A file cannot contain its own commit SHA. The released commit is the target of the annotated tag excp-1.0.0 and is pinned in artemis-setup/plugins/artemis-setup/artemis-release.json."
   },
   "patches": [
     {
-      "id": "EXCP-0001",
+      "id": "ARTEMIS-CUSTOM-0001",
       "title": "Dynamic per-command device selection; list_devices / select_device",
-      "document": "excp/patches/EXCP-0001-dynamic-device-selection.md"
+      "document": "artemis_custom/patches/ARTEMIS-CUSTOM-0001-dynamic-device-selection.md"
     },
     {
-      "id": "EXCP-0002",
+      "id": "ARTEMIS-CUSTOM-0002",
       "title": "LLM credentials optional unless ARTEMIS_REQUIRE_LLM is set",
-      "document": "excp/patches/EXCP-0002-optional-llm-credentials.md"
+      "document": "artemis_custom/patches/ARTEMIS-CUSTOM-0002-optional-llm-credentials.md"
     },
     {
-      "id": "EXCP-0003",
+      "id": "ARTEMIS-CUSTOM-0003",
       "title": "Never load the caller's working-directory .env",
-      "document": "excp/patches/EXCP-0003-env-isolation.md"
+      "document": "artemis_custom/patches/ARTEMIS-CUSTOM-0003-env-isolation.md"
     }
   ],
   "uv_lock_sha256": "2C63863DD5827482D7E206A887219C6438CE61DC494D9CC596F862378DECC19A",
@@ -57,7 +57,7 @@
   "license": {
     "artemis": "Apache-2.0, Google LLC (LICENSE, unchanged)",
     "third_party": "third_party/mobile_use: Apache-2.0, Minitap (LICENSE and NOTICE, unchanged)",
-    "excp_changes": "Apache-2.0, ExProtectionProduects (EXCP) — PENDING Legal confirmation",
+    "excp_changes": "Apache-2.0, Copyright (c) Mohamed A. Elkhateeb",
     "notice": "NOTICE-EXCP.md"
   },
   "tests": {
@@ -74,7 +74,7 @@
     },
     "python_3_12": {
       "interpreter": "CPython 3.12.16 (uv-managed base interpreter; its venv launcher is blocked by Smart App Control, so dependencies were installed into a target directory)",
-      "pytest": "2559 passed, 2 failed, 9 skipped. Both failures are not caused by EXCP: test_readiness_engine_reuses_cache_until_forced fails identically on the unpatched upstream base under Python 3.12; test_mcp_stdio_handshake_immediate_input spawns a child interpreter that cannot see the target-dir packages (harness limitation). The 3 subprocess-based EXCP tests were deselected for the same reason; they pass on 3.13."
+      "pytest": "2559 passed, 2 failed, 9 skipped. Both failures are not caused by the custom patches: test_readiness_engine_reuses_cache_until_forced fails identically on the unpatched upstream base under Python 3.12; test_mcp_stdio_handshake_immediate_input spawns a child interpreter that cannot see the target-dir packages (harness limitation). The 3 subprocess-based EXCP tests were deselected for the same reason; they pass on 3.13."
     },
     "upstream_baseline_python_3_13": "2524 passed, 0 failed (with dummy GEMINI_API_KEY); without any key 80 upstream agent tests fail because they construct a Gemini client"
   }

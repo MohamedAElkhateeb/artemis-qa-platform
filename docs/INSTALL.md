@@ -1,4 +1,4 @@
-# Installing ARTEMIS + Flutter QA for Claude Code (colleagues)
+# Installing ARTEMIS + Flutter QA for Claude Code
 
 One marketplace, two plugins, one setup command. About 10 minutes, most of it downloads.
 You do **not** need an LLM / Gemini key. Do not create one.
@@ -9,8 +9,8 @@ Where to type what: commands that start with `claude`, `git`, `uv`, `python` or 
 **terminal** (PowerShell or Command Prompt). Commands that start with `/` (for example
 `/artemis-setup:setup`) are typed **inside a Claude Code session**.
 
-The only repository is **artemis-platform**. The former separate repositories (`artemis`,
-`artemis-setup`, `artemis-flutter-qa`) were merged into it and deleted.
+Everything comes from one public repository, <https://github.com/MohamedAElkhateeb/artemis-qa-platform>, which is also the Claude Code
+marketplace `artemis-platform`. No account, access request or sign-in is needed.
 
 ## 0. Before you start
 
@@ -18,7 +18,7 @@ The only repository is **artemis-platform**. The former separate repositories (`
 |---|---|---|
 | Windows 10 or 11 | — | macOS / Linux are **not supported yet** (not tested) |
 | Claude Code **CLI** — required, also if you use Claude Desktop | `claude --version` | section 0.1 |
-| Git for Windows, signed in to Azure DevOps | `git --version` | <https://git-scm.com/download/win> |
+| Git for Windows | `git --version` | <https://git-scm.com/download/win> |
 | uv | `uv --version` | <https://docs.astral.sh/uv/getting-started/installation/> |
 | A **system** Python 3.13 or 3.12 | `python --version` | Microsoft Store "Python 3.13", or <https://www.python.org/downloads/windows/> |
 | Android platform-tools (`adb`) on `PATH`, for device testing | `adb version` | section 0.2 |
@@ -27,15 +27,13 @@ Why a *system* Python: on PCs with Windows **Smart App Control** on, Windows blo
 environments built from uv's own downloaded Python (error 4551). Setup always uses an installed
 system Python. (The Microsoft Store Python has no `py` launcher; `python --version` is the check.)
 
-Azure DevOps access: you need read access to
-`https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform`.
-Sign in once in a terminal, because Claude Code cannot answer an interactive sign-in prompt:
+Optional network check (the repository is public, so no sign-in is asked):
 
 ```
-git ls-remote https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+git ls-remote https://github.com/MohamedAElkhateeb/artemis-qa-platform
 ```
 
-It must print a `refs/heads/main` line. Git Credential Manager asks you to sign in the first time.
+It must print a `refs/heads/main` line.
 
 ### 0.1 Claude Code CLI (required)
 
@@ -94,27 +92,13 @@ installs without it.)
 ## 1. Add the marketplace and install both plugins
 
 ```
-claude plugin marketplace add https://dev.azure.com/ExProtectionProduects/Common%20Project/_git/artemis-platform
+claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
 claude plugin install artemis-flutter-qa@artemis-platform
 ```
 
 Install both explicitly: the QA plugin does not pull in artemis-setup by itself. Restart Claude
 Code.
-
-If you installed either plugin earlier from the old separate marketplaces (`artemis-setup` or
-`artemis-flutter-qa`), remove them so you do not have two copies. Their repositories no longer
-exist, so updating them fails:
-
-```
-claude plugin marketplace list
-claude plugin uninstall artemis-flutter-qa@artemis-flutter-qa
-claude plugin marketplace remove artemis-flutter-qa
-claude plugin uninstall artemis-setup@artemis-setup
-claude plugin marketplace remove artemis-setup
-```
-
-Run only the lines for the marketplaces that `marketplace list` shows.
 
 ## 2. Check (changes nothing)
 
@@ -281,10 +265,9 @@ Your projects' `.qa/` profiles, runs and reports are in your projects and are no
 | Symptom | Fix |
 |---|---|
 | `claude` is not recognized as a command | the Claude Code CLI is not installed or not on `PATH`: section 0.1 |
-| `marketplace add` fails with an authentication error or hangs | run the `git ls-remote` check of section 0 and complete the sign-in |
-| `Invalid marketplace source format` | use the exact `https://dev.azure.com/…/_git/artemis-platform` URL (no `file://`, no `.git`) |
+| `marketplace add` fails or hangs | run the `git ls-remote` check of section 0; check your network or proxy (the repository is public and needs no sign-in) |
+| `Invalid marketplace source format` | use the exact URL `https://github.com/MohamedAElkhateeb/artemis-qa-platform` |
 | a plugin or `/artemis-setup:…` command is not listed | restart Claude Code; `claude plugin list` must show both plugins enabled |
-| `marketplace update` fails for `artemis-setup` or `artemis-flutter-qa` | that is an old, deleted marketplace: remove it (section 1) |
 | errors about a path that cannot be found deep inside the plugin cache | Windows path-length limit: keep the default Claude Code config folder, or enable Windows long paths |
 | `adb` is not recognized as a command | install platform-tools and add its folder to `PATH`, reopen the terminal and restart Claude Code: section 0.2 |
 | `adb devices` shows `unauthorized`, `offline` or nothing | section 6, step 3 |

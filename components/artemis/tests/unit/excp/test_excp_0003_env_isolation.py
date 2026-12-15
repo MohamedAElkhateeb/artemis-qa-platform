@@ -1,4 +1,4 @@
-# Copyright 2026 ExProtectionProduects (EXCP)
+# Copyright (c) Mohamed A. Elkhateeb
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@
 # limitations under the License.
 
 
-"""EXCP-0003: ARTEMIS never loads the caller's working-directory .env."""
+"""ARTEMIS-CUSTOM-0003: ARTEMIS never loads the caller's working-directory .env."""
 
 import json
 import os

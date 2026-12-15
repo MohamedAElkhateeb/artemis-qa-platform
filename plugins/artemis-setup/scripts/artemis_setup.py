@@ -1,7 +1,7 @@
-# Copyright (c) 2026 ExProtectionProduects. All rights reserved.
-# Proprietary — internal use only. See LICENSE at the repository root.
+# Copyright (c) Mohamed A. Elkhateeb
+# SPDX-License-Identifier: MIT. See LICENSE in this plugin.
 
-"""artemis-setup — install, register and verify the EXCP ARTEMIS release.
+"""artemis-setup — install, register and verify the custom ARTEMIS release.
 
 Standard library only; runs with any Python >= 3.9. Windows first.
 
@@ -603,7 +603,10 @@ def build_venv(release: Path, python: str) -> None:
 
 
 def smoke(release: Path, root: Path, timeout: float = 180) -> dict[str, Any]:
-    script = release / "excp" / "scripts" / "smoke_mcp.py"
+    # Releases up to excp-1.0.0 keep the smoke test under excp/; later releases use artemis_custom/.
+    script = release / "artemis_custom" / "scripts" / "smoke_mcp.py"
+    if not script.is_file():
+        script = release / "excp" / "scripts" / "smoke_mcp.py"
     if not script.is_file():
         raise SetupError(f"Release has no smoke script: {script}")
     py = str(venv_python(release))
