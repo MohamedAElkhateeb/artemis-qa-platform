@@ -6,8 +6,8 @@ Mohamed A. Elkhateeb. There is no single license for every file; each path is co
 | Path | License | Copyright | Files |
 |---|---|---|---|
 | `components/artemis/` (original ARTEMIS code) | Apache License 2.0 | Google LLC | `components/artemis/LICENSE` (unchanged from upstream) |
-| Changes to upstream files inside `components/artemis/` | Apache License 2.0 | Mohamed A. Elkhateeb (the changes); Google LLC (the original file) | `components/artemis/NOTICE-EXCP.md`; each changed file carries a "Modified by Mohamed A. Elkhateeb" notice under its Google header |
-| New custom files inside `components/artemis/` (`artemis_custom/`, `tests/unit/excp/`, `tests/unit/mcp/test_adb_server_device_selection.py`, `NOTICE-EXCP.md`) | Apache License 2.0 | Mohamed A. Elkhateeb (`Copyright (c) Mohamed A. Elkhateeb` header) | `components/artemis/NOTICE-EXCP.md` |
+| Changes to upstream files inside `components/artemis/` | Apache License 2.0 | Mohamed A. Elkhateeb (the changes); Google LLC (the original file) | `components/artemis/NOTICE-CUSTOM.md`; each changed file carries a "Modified by Mohamed A. Elkhateeb" notice under its Google header |
+| New custom files inside `components/artemis/` (`artemis_custom/`, `tests/unit/custom/`, `tests/unit/mcp/test_adb_server_device_selection.py`, `NOTICE-CUSTOM.md`) | Apache License 2.0 | Mohamed A. Elkhateeb (`Copyright (c) Mohamed A. Elkhateeb` header) | `components/artemis/NOTICE-CUSTOM.md` |
 | `components/artemis/third_party/mobile_use/` | Apache License 2.0 | Minitap | `components/artemis/third_party/mobile_use/LICENSE` and `NOTICE` (unchanged) |
 | `plugins/artemis-setup/` | MIT License | Mohamed A. Elkhateeb | `plugins/artemis-setup/LICENSE` |
 | `plugins/artemis-flutter-qa/` | MIT License | Mohamed A. Elkhateeb | `plugins/artemis-flutter-qa/LICENSE` |
@@ -19,7 +19,7 @@ The root [`LICENSE`](LICENSE) is the standard MIT License text. It covers everyt
 repository **except** the directory `components/artemis/`, which is ARTEMIS by Google LLC with custom
 modifications and is licensed under the Apache License, Version 2.0 (see
 [`components/artemis/LICENSE`](components/artemis/LICENSE) and
-[`components/artemis/NOTICE-EXCP.md`](components/artemis/NOTICE-EXCP.md)), including its third-party
+[`components/artemis/NOTICE-CUSTOM.md`](components/artemis/NOTICE-CUSTOM.md)), including its third-party
 code under `components/artemis/third_party/` (see the `LICENSE` and `NOTICE` files there). Each plugin
 under `plugins/` also carries its own copy of the MIT License.
 

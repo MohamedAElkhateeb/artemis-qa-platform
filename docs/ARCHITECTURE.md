@@ -5,7 +5,7 @@ artemis-qa-platform/
 ├── .claude-plugin/marketplace.json     one marketplace "artemis-platform" (2 plugins)
 ├── components/
 │   └── artemis/                        ARTEMIS engine (Python, uv). NOT a Claude Code plugin.
-│       ├── LICENSE, NOTICE-EXCP.md, third_party/mobile_use/{LICENSE,NOTICE}
+│       ├── LICENSE, NOTICE-CUSTOM.md, third_party/mobile_use/{LICENSE,NOTICE}
 │       ├── artemis_custom/             custom release info, patch docs, smoke test, gate
 │       └── (upstream Google source + ARTEMIS-CUSTOM-0001..0003)
 ├── plugins/

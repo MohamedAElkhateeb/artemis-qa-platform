@@ -7,11 +7,11 @@ Checks
   1. No forbidden file is tracked anywhere (.env, venvs, caches, traces, IPC data,
      screenshots, secrets files, local Claude settings) — same rules as the ARTEMIS gate.
   2. No secret and no personal machine path in any tracked text file outside
-     components/artemis (the ARTEMIS gate covers the company changes inside it). Synthetic
+     components/artemis (the ARTEMIS gate covers the custom changes inside it). Synthetic
      values in plugins/*/tests/ are listed as allowed, not hidden.
   3. No personal path in the messages of the monorepo's own (first-parent) commits.
   4. Licenses: Google LICENSE and third_party/mobile_use LICENSE/NOTICE identical to the
-     upstream base; NOTICE-EXCP.md, LICENSES.md, the root LICENSE and each plugin's LICENSE present.
+     upstream base; NOTICE-CUSTOM.md, LICENSES.md, the root LICENSE and each plugin's LICENSE present.
   5. Marketplace: every plugin entry points at a plugin.json with the same name.
   6. Release pin of artemis-setup: commit exists, its components/artemis tree and uv.lock hash
      match the pin, the tag (if present locally) resolves to the commit. Reports whether the
@@ -56,7 +56,7 @@ def git(*args: str, text: bool = True):
 
 def load_component_gate():
     path = ROOT / ARTEMIS / "artemis_custom" / "scripts" / "check_forbidden_paths.py"
-    spec = importlib.util.spec_from_file_location("excp_gate", path)
+    spec = importlib.util.spec_from_file_location("artemis_gate", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             fails.append(f"{ARTEMIS}/{rel}: upstream base {base[:10] or '?'} not available to compare")
         elif ours != theirs:
             fails.append(f"{ARTEMIS}/{rel}: differs from upstream {base[:10]}")
-    for rel in (f"{ARTEMIS}/NOTICE-EXCP.md", "LICENSES.md", "LICENSE", "plugins/artemis-setup/LICENSE",
+    for rel in (f"{ARTEMIS}/NOTICE-CUSTOM.md", "LICENSES.md", "LICENSE", "plugins/artemis-setup/LICENSE",
                 "plugins/artemis-flutter-qa/LICENSE"):
         if rel not in tracked:
             fails.append(f"{rel}: missing")

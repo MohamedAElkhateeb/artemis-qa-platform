@@ -10,7 +10,7 @@
 
 ## Problem
 
-The company uses ARTEMIS only as a device observation and automation layer:
+This distribution uses ARTEMIS only as a device observation and automation layer:
 
 - `mobile_get_device_state`;
 - `mobile_diagnose`;
@@ -19,7 +19,7 @@ The company uses ARTEMIS only as a device observation and automation layer:
 Claude is the test brain, so no LLM key is used or wanted. Upstream's
 `LLMCredentialsProbe` was always a blocker. A machine without a Gemini key
 therefore always reported verdict `blocked` and told the user to add a key, even
-though every tool the company uses works without one.
+though every tool this distribution uses works without one.
 
 ## Change
 
@@ -44,11 +44,11 @@ config and the accessibility helper. Only the LLM credential changes category.
 | `mcp_server/tools/diagnose.py` | verdict and step tagging honour the switch; ready message; modification notice |
 | `tests/unit/core/test_diagnostics.py` | structure test covers both modes |
 | `tests/unit/mcp/test_diagnose_tool.py` | invalid-primary-key test sets the switch |
-| `tests/unit/excp/test_excp_0002_optional_llm.py` | new company tests |
+| `tests/unit/custom/test_custom_0002_optional_llm.py` | new custom tests |
 
 ## Tests
 
-`tests/unit/excp/test_excp_0002_optional_llm.py` covers:
+`tests/unit/custom/test_custom_0002_optional_llm.py` covers:
 
 - the switch values;
 - no LLM credentials → ready;
@@ -58,10 +58,10 @@ config and the accessibility helper. Only the LLM credential changes category.
 - an invalid optional key → degraded / `[OPTIONAL]`;
 - an invalid required key → blocked / `[REQUIRED]`.
 
-`tests/unit/excp/test_excp_smoke_mcp.py` starts both MCP servers with every LLM
+`tests/unit/custom/test_custom_smoke_mcp.py` starts both MCP servers with every LLM
 variable removed and checks their tool lists.
 
 ## Not changed
 
-`mobile_run_task` still needs an LLM key and fails without one. The company rules
+`mobile_run_task` still needs an LLM key and fails without one. The plugin rules
 forbid calling it.

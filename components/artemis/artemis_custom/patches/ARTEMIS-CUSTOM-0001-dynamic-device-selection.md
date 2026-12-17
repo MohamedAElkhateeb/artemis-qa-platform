@@ -53,7 +53,7 @@ There are two new tools:
 | `artemis/mcp/adb_server.py` | resolution logic, `list_devices`, `select_device`, modification notice |
 | `artemis/core/diagnostics/device_smoke.py` | docstring updated, modification notice |
 | `tests/fixtures/action_surfaces/adb_server_manifest.json` | schemas of the two new tools |
-| `tests/unit/mcp/test_adb_server_device_selection.py` | new company tests (synthetic serials only) |
+| `tests/unit/mcp/test_adb_server_device_selection.py` | new custom tests (synthetic serials only) |
 
 ## Tests
 

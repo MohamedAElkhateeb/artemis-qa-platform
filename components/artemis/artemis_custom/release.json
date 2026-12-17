@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "release": "excp-1.0.0",
+  "release": "custom-1.0.1",
   "status": "published",
-  "prepared": "2026-12-13",
+  "prepared": "2026-12-17",
   "upstream": {
     "repository": "https://github.com/google/artemis",
     "branch": "main",
     "base_commit": "351ca8422f7b5b54e80a9c1ce03a222e02415b6b"
   },
-  "company": {
+  "distribution": {
     "repository": "https://github.com/MohamedAElkhateeb/artemis-qa-platform",
-    "commit": "A file cannot contain its own commit SHA. The released commit is the target of the annotated tag excp-1.0.0 and is pinned in artemis-setup/plugins/artemis-setup/artemis-release.json."
+    "commit": "A file cannot contain its own commit SHA. The released commit is the target of the annotated tag artemis-custom-1.0.1 and is pinned in plugins/artemis-setup/artemis-release.json."
   },
   "patches": [
     {
@@ -57,10 +57,11 @@
   "license": {
     "artemis": "Apache-2.0, Google LLC (LICENSE, unchanged)",
     "third_party": "third_party/mobile_use: Apache-2.0, Minitap (LICENSE and NOTICE, unchanged)",
-    "excp_changes": "Apache-2.0, Copyright (c) Mohamed A. Elkhateeb",
-    "notice": "NOTICE-EXCP.md"
+    "custom_changes": "Apache-2.0, Copyright (c) Mohamed A. Elkhateeb",
+    "notice": "NOTICE-CUSTOM.md"
   },
   "tests": {
+    "recorded_for": "excp-1.0.0. custom-1.0.1 changes only comments, documentation, notices, file names and the release gate script; the full suite has not been re-run for it.",
     "environment": "Windows 11 Pro 10.0.26300, Smart App Control on, no device attached, no LLM key (agent unit tests get a dummy GEMINI_API_KEY value only)",
     "python_3_13": {
       "interpreter": "CPython 3.13.14 (Microsoft Store), uv 0.13.9 venv",

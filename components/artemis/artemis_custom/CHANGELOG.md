@@ -1,15 +1,17 @@
 # Changelog — Custom ARTEMIS distribution
 
-## Unreleased — 2026-12-15
+## custom-1.0.1 — 2026-12-17
 
-No code behaviour changed; the released `excp-1.0.0` is unchanged.
+Attribution release. No behaviour of ARTEMIS or its MCP servers changed from `excp-1.0.0`.
 
 - Custom patches renamed `ARTEMIS-CUSTOM-0001..0003` (formerly `EXCP-0001..0003`); each patch document
   records its former id. The folder `excp/` is now `artemis_custom/`.
 - Attribution: changed upstream files carry "Modified by Mohamed A. Elkhateeb"; new custom files carry
-  `Copyright (c) Mohamed A. Elkhateeb` with the Apache-2.0 notice; `NOTICE-EXCP.md` updated, the
-  internal-use and pending-legal notes removed.
-- `scripts/check_forbidden_paths.py`: looks for the new notice and header; formatting only otherwise.
+  `Copyright (c) Mohamed A. Elkhateeb` with the Apache-2.0 notice. The notice file is now
+  `NOTICE-CUSTOM.md` (formerly `NOTICE-EXCP.md`), without the internal-use and pending-legal notes.
+- `tests/unit/excp/` is now `tests/unit/custom/`. Releases are named `custom-X.Y.Z`, tag
+  `artemis-custom-X.Y.Z`.
+- `scripts/check_forbidden_paths.py`: looks for the new notice file, notice and header.
 
 ## excp-1.0.0 — unreleased (prepared 2026-12-13)
 

@@ -60,7 +60,7 @@ steps:
     displayName: Lint, format, ratchet, types
 
   - pwsh: |
-      $env:GEMINI_API_KEY = "excp-dummy-not-a-real-key"
+      $env:GEMINI_API_KEY = "dummy-not-a-real-key"
       uv run --locked python -m pytest tests/unit tests/tools packages/artemis-client/tests -q
     displayName: Unit tests
 

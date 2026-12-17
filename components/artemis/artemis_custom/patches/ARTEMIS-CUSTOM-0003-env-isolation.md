@@ -45,11 +45,11 @@ here as a known dormant path. Re-check it on every upstream sync.
 |---|---|
 | `artemis/config/settings.py` | absolute `env_file` tuple, modification notice |
 | `artemis/sdk/agent.py` | explicit dotenv path, modification notice |
-| `tests/unit/excp/test_excp_0003_env_isolation.py` | new company tests |
+| `tests/unit/custom/test_custom_0003_env_isolation.py` | new custom tests |
 
 ## Tests
 
-`tests/unit/excp/test_excp_0003_env_isolation.py` starts a fresh interpreter in a
+`tests/unit/custom/test_custom_0003_env_isolation.py` starts a fresh interpreter in a
 temporary Flutter project whose `.env` contains sentinel secrets, and checks that:
 
 - none of those secrets are loaded or printed;

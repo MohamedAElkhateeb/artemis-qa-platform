@@ -47,9 +47,9 @@ Full details: [`artemis_custom/patches/`](artemis_custom/patches/).
 
 ## Files added by Mohamed A. Elkhateeb
 
-- `NOTICE-EXCP.md` (this file);
+- `NOTICE-CUSTOM.md` (this file);
 - everything under `artemis_custom/`;
-- `tests/unit/excp/`;
+- `tests/unit/custom/`;
 - `tests/unit/mcp/test_adb_server_device_selection.py`.
 
 These carry a custom Apache-2.0 header (`Copyright (c) Mohamed A. Elkhateeb` followed by the

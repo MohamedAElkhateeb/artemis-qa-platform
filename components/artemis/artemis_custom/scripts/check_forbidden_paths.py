@@ -14,16 +14,16 @@
 
 """Release gate for the Custom ARTEMIS distribution (standard library only).
 
-Checks the committed tree (``git ls-files``) and the company changes since the
+Checks the committed tree (``git ls-files``) and the custom changes since the
 upstream base:
 
 1. No forbidden files are tracked anywhere: ``.env`` files, virtualenvs,
    personal backups, scratch/trace/IPC output, live screenshots, secrets files.
-2. Files changed or added by the company contain no API keys, tokens,
+2. Files changed or added by this distribution contain no API keys, tokens,
    Authorization headers or personal machine paths.
 3. Licensing: LICENSE and third_party/mobile_use/{LICENSE,NOTICE} are present
-   and unchanged from upstream; NOTICE-EXCP.md exists; every upstream (Google)
-   file the company changed carries a "Modified by Mohamed A. Elkhateeb" notice; every new
+   and unchanged from upstream; NOTICE-CUSTOM.md exists; every upstream (Google)
+   file this distribution changed carries a "Modified by Mohamed A. Elkhateeb" notice; every new
    custom source file carries the custom Apache-2.0 header.
 4. Every custom ARTEMIS patch listed in artemis_custom/release.json has its patch document.
 
@@ -81,7 +81,7 @@ PERSONAL_PATH_PATTERNS = [
 ]
 
 GOOGLE_HEADER = "Copyright 2026 Google LLC"
-EXCP_HEADER = "Copyright (c) Mohamed A. Elkhateeb"
+CUSTOM_HEADER = "Copyright (c) Mohamed A. Elkhateeb"
 MODIFIED_NOTICE = "Modified by Mohamed A. Elkhateeb"
 SOURCE_SUFFIXES = {".py", ".ps1", ".sh", ".yml", ".yaml"}
 UNCHANGED_LICENSE_FILES = (
@@ -98,7 +98,7 @@ def git(*args: str) -> str:
 
 
 def changed_files(base: str) -> tuple[list[str], set[str]]:
-    """Company-changed files since the merge base, and which of them are new."""
+    """Custom-changed files since the merge base, and which of them are new."""
     rows = git("diff", "--name-status", "--no-renames", f"{base}...HEAD").splitlines()
     changed, added = [], set()
     for row in rows:
@@ -144,8 +144,8 @@ def check(base: str) -> list[str]:
             problems.append(f"{path}: required license file is missing")
         elif path in changed:
             problems.append(f"{path}: upstream license/notice file was modified")
-    if not (ROOT / "NOTICE-EXCP.md").is_file():
-        problems.append("NOTICE-EXCP.md: missing")
+    if not (ROOT / "NOTICE-CUSTOM.md").is_file():
+        problems.append("NOTICE-CUSTOM.md: missing")
 
     for path in changed:
         if Path(path).suffix not in SOURCE_SUFFIXES:
@@ -155,7 +155,7 @@ def check(base: str) -> list[str]:
         except (UnicodeDecodeError, FileNotFoundError):
             continue
         if path in added:
-            if EXCP_HEADER not in head and GOOGLE_HEADER not in head:
+            if CUSTOM_HEADER not in head and GOOGLE_HEADER not in head:
                 problems.append(f"{path}: new custom file lacks the custom Apache-2.0 header")
         elif GOOGLE_HEADER in head and MODIFIED_NOTICE not in head:
             problems.append(

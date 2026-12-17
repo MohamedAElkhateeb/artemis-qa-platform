@@ -79,7 +79,7 @@ Changelogs: [CHANGELOG.md](CHANGELOG.md) (repository),
 - ARTEMIS (`components/artemis/`) is by Google LLC under the Apache License 2.0
   ([components/artemis/LICENSE](components/artemis/LICENSE)); the custom changes are by
   Mohamed A. Elkhateeb under the same license
-  ([components/artemis/NOTICE-EXCP.md](components/artemis/NOTICE-EXCP.md)).
+  ([components/artemis/NOTICE-CUSTOM.md](components/artemis/NOTICE-CUSTOM.md)).
 - `components/artemis/third_party/mobile_use/` is by Minitap under the Apache License 2.0.
 
 Full map: [LICENSES.md](LICENSES.md).

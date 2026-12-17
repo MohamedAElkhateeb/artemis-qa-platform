@@ -6,8 +6,8 @@
 |---|---|---|
 | `upstream/main` | Unmodified mirror of `google/artemis` `main` at the recorded base commit | Fast-forward only, during an upstream sync |
 | `main` | Upstream + custom ARTEMIS patches; what releases are cut from | Pull requests only |
-| `excp/<topic>` | Work branches | The author |
-| `excp-X.Y.Z` | Annotated release tags on `main` | Release maintainer |
+| `custom/<topic>` | Work branches | The author |
+| `artemis-custom-X.Y.Z` | Annotated release tags on `main` | Release maintainer |
 
 Rules:
 
@@ -35,7 +35,7 @@ Rules:
 1. `git fetch https://github.com/google/artemis.git main`
 2. Fast-forward `upstream/main` to the fetched commit and push it. This is a
    fast-forward, never a force push.
-3. Create `excp/sync-<short-sha>` from `main` and `git merge upstream/main`.
+3. Create `custom/sync-<short-sha>` from `main` and `git merge upstream/main`.
    Merge, do not rebase, so that history is preserved.
 4. Resolve conflicts in the patched files. For each custom ARTEMIS patch, re-read its
    document and confirm the behaviour still holds. Also re-check the dormant path
@@ -54,8 +54,8 @@ Mark its document "Superseded by upstream <sha>" and keep the document.
 1. Make sure all gates passed on the commit that will be released, and record the
    results in `artemis_custom/release.json` → `tests`.
 2. Merge the release pull request into `main`.
-3. Tag the merge commit: `git tag -a excp-X.Y.Z <sha> -m "<summary>"` and
-   `git push origin excp-X.Y.Z`. Tags are never moved or deleted. A bad release is
+3. Tag the merge commit: `git tag -a artemis-custom-X.Y.Z <sha> -m "<summary>"` and
+   `git push origin artemis-custom-X.Y.Z`. Tags are never moved or deleted. A bad release is
    superseded by a new version.
 4. Compute `uv.lock` SHA-256 at the tag and confirm it matches `release.json`.
 5. Update the `artemis-setup` plugin pin (`artemis-release.json`): tag, **commit
@@ -64,7 +64,7 @@ Mark its document "Superseded by upstream <sha>" and keep the document.
 
 ## Versioning
 
-`excp-MAJOR.MINOR.PATCH`:
+`custom-MAJOR.MINOR.PATCH` (releases up to 1.0.0 were named `excp-…`):
 
 - **MAJOR** changes when an MCP tool name, registration or behaviour changes
   incompatibly;

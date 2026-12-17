@@ -71,7 +71,7 @@ uv run --locked ruff check .
 uv run --locked python scripts/quality_ratchet.py
 .venv\Scripts\python.exe -m pyright --project pyright-core.json
 # upstream agent tests construct a Gemini client: any dummy value works, no network is used
-$env:GEMINI_API_KEY = "excp-dummy-not-a-real-key"
+$env:GEMINI_API_KEY = "dummy-not-a-real-key"
 .venv\Scripts\python.exe -m pytest tests/unit tests/tools packages/artemis-client/tests -q
 Remove-Item Env:GEMINI_API_KEY
 .venv\Scripts\python.exe artemis_custom/scripts/smoke_mcp.py
@@ -88,7 +88,7 @@ Two notes on running these:
 ## Layout
 
 ```
-NOTICE-EXCP.md                 attribution and modification notice
+NOTICE-CUSTOM.md               attribution and modification notice
 artemis_custom/README.md                 this file
 artemis_custom/MAINTAINING.md            upstream sync, patch and release procedure
 artemis_custom/CHANGELOG.md              release history of the custom distribution
@@ -97,11 +97,11 @@ artemis_custom/patches/ARTEMIS-CUSTOM-000N-*.md    one document per custom ARTEM
 artemis_custom/scripts/smoke_mcp.py      device-free MCP smoke test (also used by artemis-setup verify)
 artemis_custom/scripts/check_forbidden_paths.py   forbidden files / secrets / notice gate
 artemis_custom/ci/azure-pipelines.yml    Azure Pipelines definition of the same gates (optional, not registered)
-tests/unit/excp/               custom ARTEMIS tests
+tests/unit/custom/             custom ARTEMIS tests
 ```
 
 ## License
 
 Google ARTEMIS is licensed under the Apache License 2.0 ([`../LICENSE`](../LICENSE), unchanged).
 The custom changes are Copyright (c) Mohamed A. Elkhateeb and are licensed under the same
-Apache License 2.0. See [`../NOTICE-EXCP.md`](../NOTICE-EXCP.md).
+Apache License 2.0. See [`../NOTICE-CUSTOM.md`](../NOTICE-CUSTOM.md).
