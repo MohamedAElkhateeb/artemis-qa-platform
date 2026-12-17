@@ -6,7 +6,7 @@ Usage:
 Filters: --path SUBSTRING, --method GET, --status 500, --failed (status >= 400 or success:false), --slow MS
 Without --show: one summary line per matching call (number, method, status, ms, host, path).
 --show N: that call in full - URL, kept headers, request body and response body (bodies cut at --max-body, default
-4000 characters; the cut is stated). Captures are already redacted by the adapter; this script only reads them.
+4000 characters; the cut is stated). Captures are redacted by the adapter, and again here for captures of older versions; the file is only read.
 Exit codes: 0 found | 1 no matching call | 2 file problem.
 """
 import argparse
@@ -14,12 +14,15 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import redact  # noqa: E402
+
 
 def load(path):
     if os.path.isdir(path):
         path = os.path.join(path, 'api.json')
     with open(path, encoding='utf-8') as f:
-        data = json.load(f)
+        data = redact.redact_capture(json.load(f))
     return data.get('calls', []) if isinstance(data, dict) else data
 
 

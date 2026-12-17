@@ -1,7 +1,7 @@
 {
   "name": "artemis-flutter-qa",
   "displayName": "ARTEMIS Flutter QA",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Generic mobile QA for Flutter apps on Android: Claude is the test brain, ARTEMIS (artemis-adb) is the device layer. Project onboarding and profile validation, documentation readiness gates, test-catalog review and traceability, approved-scope execution with screen and API evidence, QA report, Postman handoff and a separate performance report.",
   "author": {
     "name": "Mohamed A. Elkhateeb",

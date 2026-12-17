@@ -14,8 +14,8 @@ Writes:
 Prints a compact summary (one row per call, plus Flutter errors) and host warnings classified with
 the profile (rule R): production -> STOP line; unknown host -> UNKNOWN HOST line.
 
-Secrets are removed before anything is written: Authorization / bearer values, JWTs,
-firebaseDeviceId values, password / otp / token fields. Raw logcat is never saved.
+Secrets are removed before anything is written (rules: scripts/redact.py), from bodies, kept headers, URLs
+and errors, including values the logger wrapped over several lines. Raw logcat is never saved.
 Exit: 0 parsed | 2 usage or profile problem (nothing written).
 """
 import argparse
@@ -26,6 +26,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import qa_profile  # noqa: E402
+import redact  # noqa: E402
 
 PREFIX_RE = re.compile(r"^.*?\b[IWEDV][/ ]?flutter\s*(\(\s*\d+\))?\s*:\s?")
 TS_RE = re.compile(r"^\d{1,2}:\d{2}:\d{2}\.\d{3}\s?")
@@ -37,23 +38,6 @@ SECTION_RE = re.compile("^╔" + r"\s*(Headers|Body|Extras|Query Parameters|Body
 ERR_RE = re.compile(r"(FlutterError|Unhandled Exception|is not a subtype|RangeError|Bad state|E/flutter)")
 BOX = ("║", "╟", "╚", "╔")      # the frame characters PrettyDioLogger prints
 TOP, SIDE, BOTTOM = "╔", "║", "╚"
-
-SECRET_PATTERNS = [
-    (re.compile(r"eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+"), "<JWT>"),
-    (re.compile(r"(?i)(bearer)\s+[A-Za-z0-9._\-]+"), r"\1 <redacted>"),
-    (re.compile(r"(?i)(authorization\"?\s*[:=]\s*\"?)[^\",}\n]+"), r"\1<redacted>"),
-    (re.compile(r"(?i)(firebaseDeviceId\"?\s*[:=]\s*\"?)[^\",}\s]+"), r"\1<redacted>"),
-    (re.compile(r"(?i)(\"?(password|newPassword|oldPassword|otp|otpCode|pin|refresh_?token|access_?token|token)\"?\s*[:=]\s*\"?)[^\",}\s]+"), r"\1<redacted>"),
-]
-
-
-def redact(text):
-    if text is None:
-        return None
-    for rx, rep in SECRET_PATTERNS:
-        text = rx.sub(rep, text)
-    return text
-
 
 def clean(line):
     line = line.rstrip("\r\n")
@@ -71,6 +55,17 @@ def strip_box(line):
     return s.rstrip()
 
 
+def body_line(line):
+    """(frame character, text) of a printed body line. Trailing spaces stay: a wrapped value may end in one."""
+    s = line.lstrip()
+    return (s[0], s[1:]) if s[:1] in BOX else ('', s)
+
+
+def body_text(items):
+    out = redact.redact_body([t for _, t in items], [f for f, _ in items])
+    return "\n".join(x.rstrip() for x in out).strip() or None
+
+
 def parse(lines, keep_headers):
     """Return (calls, flutter_errors). keep_headers: lower-case header names kept in evidence."""
     keep = {h.lower() for h in keep_headers}
@@ -81,7 +76,7 @@ def parse(lines, keep_headers):
     for raw in lines:
         line = clean(raw)
         if ERR_RE.search(raw) and TOP not in line and SIDE not in line:
-            errors.append(redact(line.strip())[:300])
+            errors.append(redact.redact_text(line.strip())[:300])
         m = REQ_RE.search(line)
         if m:
             cur = {"method": m.group(1), "url": None, "headers": {}, "request_body": []}
@@ -116,9 +111,9 @@ def parse(lines, keep_headers):
             if hm and hm.group(1).lower() in keep:
                 cur["headers"][hm.group(1)] = hm.group(2).strip()
         elif kind == "req" and section and section.startswith("body"):
-            cur["request_body"].append(body)
+            cur["request_body"].append(body_line(line))
         elif kind == "res" and section and section.startswith("body"):
-            cur["response_body"].append(body)
+            cur["response_body"].append(body_line(line))
 
     # pair responses with requests (same URL, first unmatched)
     out = []
@@ -126,7 +121,7 @@ def parse(lines, keep_headers):
         req = next((r for r in pending if r.get("url") == res.get("url") and not r.get("_used")), None)
         if req:
             req["_used"] = True
-        url = res.get("url") or ""
+        url = redact.redact_text(res.get("url")) or ""
         host = re.sub(r"^https?://([^/]+).*$", r"\1", url) if url else ""
         path = re.sub(r"^https?://[^/]+", "", url)
         out.append({
@@ -138,19 +133,19 @@ def parse(lines, keep_headers):
             "ms": res.get("ms"),
             "accept_language": (req or {}).get("headers", {}).get("Accept-Language")
                                or (req or {}).get("headers", {}).get("accept-language"),
-            "headers": (req or {}).get("headers", {}),
-            "request_body": redact("\n".join((req or {}).get("request_body", [])).strip()) or None,
-            "response_body": redact("\n".join(res.get("response_body", [])).strip()) or None,
+            "headers": redact.redact_headers((req or {}).get("headers")),
+            "request_body": body_text((req or {}).get("request_body", [])),
+            "response_body": body_text(res.get("response_body", [])),
         })
     # requests that never got a response
     for r in pending:
         if not r.get("_used"):
-            url = r.get("url") or ""
+            url = redact.redact_text(r.get("url")) or ""
             out.append({"method": r["method"], "url": url,
                         "host": re.sub(r"^https?://([^/]+).*$", r"\1", url) if url else "",
                         "path": re.sub(r"^https?://[^/]+", "", url).split("?")[0],
                         "status": 0, "ms": None, "accept_language": r["headers"].get("Accept-Language"),
-                        "headers": r["headers"], "request_body": redact("\n".join(r["request_body"]).strip()) or None,
+                        "headers": redact.redact_headers(r["headers"]), "request_body": body_text(r["request_body"]),
                         "response_body": None, "no_response": True})
     return out, errors
 

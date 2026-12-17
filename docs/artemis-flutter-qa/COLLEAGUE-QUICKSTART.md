@@ -455,8 +455,9 @@ data state it needs did not exist) with the reason and evidence — never PASS.
 4. Screenshots of each important state and of every failure are saved under
    `<QA_DIR>/evidence/<TC-ID>/` and cited in results as `<runs.dir>/run-…/evidence/<TC-ID>/<file>`.
 5. `collect_api_log.py stop <TC-ID> --qa-dir <QA_DIR>` → `evidence/<TC-ID>/api.json` + `api.log`
-   (redacted: Authorization / bearer values, JWTs, password / otp / token fields; raw logcat is never
-   written), a one-line-per-call summary, and a host check against the run's environment.
+   (redacted by key name and shape in bodies, kept headers and URLs: passwords, tokens, API keys, OTP /
+   PIN, session and device ids, JWTs, bearer values; a secret under a neutral key name is not recognised,
+   so look through evidence before sharing it; raw logcat is never written), a one-line-per-call summary, and a host check against the run's environment.
 6. Open only the call that matters:
    `python -I -B -X utf8 <skill>/scripts/api_query.py <QA_DIR>/evidence/<TC-ID> [--path …] [--failed] [--slow MS] [--show N]`.
 7. Decide the status from screen **and** API against the quoted expected result, then persist at once:

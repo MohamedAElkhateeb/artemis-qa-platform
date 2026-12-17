@@ -12,6 +12,7 @@ from urllib.parse import urlsplit, parse_qsl
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qa_profile  # noqa: E402
+import redact  # noqa: E402
 _PA = {}
 for _flag in ('--app', '--profile', '--root'):
     if _flag in sys.argv:
@@ -43,7 +44,7 @@ BASE = f'https://{HOST}'
 OUT = sys.argv[2] if len(sys.argv) > 2 else f'{RUN}/Postman'
 NAME = sys.argv[3] if len(sys.argv) > 3 else f'{ENV}_Failed_Requests.postman_collection.json'
 OTHER = sys.argv[4].rstrip('/\\').replace('\\', '/') if len(sys.argv) > 4 else None
-CAPS = {os.path.dirname(p).replace(os.sep, '/'): json.load(open(p, encoding='utf-8'))
+CAPS = {os.path.dirname(p).replace(os.sep, '/'): redact.redact_capture(json.load(open(p, encoding='utf-8')))
         for p in sorted(glob.glob(f'{RUN}/evidence/*/api.json'))}
 defects = {x['id']: x for x in d.get('defects', [])}
 scs = d['scenarios']

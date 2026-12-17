@@ -4,8 +4,10 @@ Component changelogs: ARTEMIS `components/artemis/artemis_custom/CHANGELOG.md`,
 artemis-setup `docs/artemis-setup/CHANGELOG.md`, artemis-flutter-qa
 `docs/artemis-flutter-qa/CHANGELOG.md`.
 
-## 2026-12-17 — ARTEMIS custom-1.0.1, artemis-setup 1.0.3
+## 2026-12-17 — ARTEMIS custom-1.0.1, artemis-setup 1.0.3, artemis-flutter-qa 1.0.3
 
+- artemis-flutter-qa 1.0.3 fixes secrets that stayed in captured API evidence. See its changelog for the
+  check to run on older run folders.
 - The setup plugin now installs ARTEMIS `custom-1.0.1`, whose notices match this repository
   (`NOTICE-CUSTOM.md`). The code is the same as `excp-1.0.0`.
 - Earlier tags and commits are unchanged and keep the notices they were released with.

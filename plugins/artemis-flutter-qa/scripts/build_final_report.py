@@ -47,6 +47,7 @@ RR.BASE_DIRS[:] = [os.getcwd(), os.path.abspath(RUN), os.path.dirname(os.path.ab
 e, norm = RR.e, RR.norm
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qa_profile  # noqa: E402
+import redact  # noqa: E402
 try:
     PROFILE = qa_profile.load_profile(PROFILE_ARGS.get('profile'), PROFILE_ARGS.get('root', '.'), PROFILE_ARGS.get('app'))
 except qa_profile.ProfileError as _ex:
@@ -65,7 +66,7 @@ defects = {d['id']: d for d in data.get('defects', [])}
 FILES = sorted(norm(p) for p in glob.glob(f'{RUN}/evidence/**/*', recursive=True) if os.path.isfile(p))
 IMGS = [f for f in FILES if RR.is_img(f)]
 TXTS = [f for f in FILES if f.endswith('.txt')]
-CAPS = OrderedDict((os.path.dirname(f), json.load(open(f, encoding='utf-8'))) for f in FILES if f.endswith('/api.json'))
+CAPS = OrderedDict((os.path.dirname(f), redact.redact_capture(json.load(open(f, encoding='utf-8')))) for f in FILES if f.endswith('/api.json'))
 REDACT = re.compile(r'(?im)^(\s*(?:signature|challenge)\s*:\s*)(\S+)')
 redactions = []
 folder_of = lambda p: norm(p).split('/evidence/')[1].split('/')[0]
@@ -380,7 +381,7 @@ def main():
     vis = html.unescape(re.sub(r'data:image/[a-z]+;base64,[A-Za-z0-9+/=]+', '', body))
     rx = {'JWT': r'eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}', 'bearer': r'(?i)bearer\s+(?!<redacted)[A-Za-z0-9._\-]{12,}',
           'token': r'(?i)"?(access_?token|refresh_?token|token)"?\s*[:=]\s*"?(?!<redacted)[A-Za-z0-9._\-]{16,}',
-          'password': r'(?i)"?password"?\s*[:=]\s*"?(?!<redacted)[^\s",}<]{3,}', 'firebase': r'(?i)firebaseDeviceId"?\s*[:=]\s*"?(?!<redacted)[A-Za-z0-9:_\-]{12,}',
+          'password': r'(?i)"?password"?\s*[:=]\s*"?(?!<redacted|null\b|true\b|false\b)[^\s",}<]{3,}', 'firebase': r'(?i)firebaseDeviceId"?\s*[:=]\s*"?(?!<redacted)[A-Za-z0-9:_\-]{12,}',
           'biometric': r'(?im)^\s*(signature|challenge)\s*:\s*(?!<redacted)\S{8,}'}
     hits = {k: len(re.findall(v, vis)) for k, v in rx.items()}
     chk('secret scan', not any(hits.values()), str({k: v for k, v in hits.items() if v}))

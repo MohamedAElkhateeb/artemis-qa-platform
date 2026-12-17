@@ -1,6 +1,6 @@
 # artemis-flutter-qa (plugin)
 
-ARTEMIS Flutter QA, version 1.0.2. One skill, `flutter-qa`, invoked explicitly as
+ARTEMIS Flutter QA, version 1.0.3. One skill, `flutter-qa`, invoked explicitly as
 `/artemis-flutter-qa:flutter-qa` (`disable-model-invocation: true`: Claude never starts it on its
 own). Claude is the test brain; ARTEMIS (`artemis` and `artemis-adb` MCP servers) is the device
 layer. Standard-library Python 3.11+ only; no LLM key.
@@ -20,7 +20,7 @@ and registers both MCP servers: `/artemis-setup:setup`, then `/artemis-setup:ver
 |---|---|
 | `skills/flutter-qa/SKILL.md` | stages, gates, hard rules, and where every rule lives |
 | `references/` | the detailed rules, read on demand (`01-install.md` … ) |
-| `scripts/` | deterministic tools: discovery, profile, index, readiness, catalog lint, trace, device gate, API capture, run, results, reports, Postman, performance, usage, cleanup |
+| `scripts/` | deterministic tools: discovery, profile, index, readiness, catalog lint, trace, device gate, API capture, secret redaction, run, results, reports, Postman, performance, usage, cleanup |
 | `schemas/` | JSON schemas: project profile, catalog, readiness, results, performance |
 | `templates/` | project profile, approvals, catalog, draft and report templates, `mcp.json` |
 | `tests/` | the self-test with a synthetic fixture project (example domains only) |
@@ -35,7 +35,7 @@ Self-test (no device, no network):
 python -I -B -X utf8 -m unittest discover -s "<installPath>/tests"
 ```
 
-`<installPath>` comes from `claude plugin list --json`. Expected: `Ran 194 tests` and `OK`.
+`<installPath>` comes from `claude plugin list --json`. Expected: `Ran 211 tests` and `OK`.
 
 Documentation in the repository <https://github.com/MohamedAElkhateeb/artemis-qa-platform>:
 installation `docs/INSTALL.md`; use (project onboarding, test execution, reports, troubleshooting)

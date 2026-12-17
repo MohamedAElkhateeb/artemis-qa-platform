@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.3 — 2026-12-17
+
+Security fix: captured API evidence could still hold secrets. No testing rule, status, schema or profile
+key changed; `rules-version` stays 1, so projects need no re-analysis.
+
+- **What leaked** into `api.json` / `api.log` (and from there into reports and the Postman collection):
+  the rest of a long token that PrettyDioLogger wraps over several lines (refresh tokens, JWTs); tokens in
+  URL query parameters; the words of a password after its first space; `apiKey`, `client_secret`,
+  `sessionId` and similar keys; lists of tokens.
+- **Fix:** new `scripts/redact.py`, used by the capture adapter. A wrapped value is judged as a whole, a
+  secret is recognised by its key name or shape, and URLs and kept headers are covered. `null`, `true`,
+  `false` and empty values stay visible, because they are evidence.
+- `build_final_report.py`, `build_postman.py` and `api_query.py` redact again when they read a capture, so
+  runs captured by an older version are covered when their reports are rebuilt.
+- **Runs captured before 1.0.3:** `redact.py <runs.dir>` lists the captures that still hold a secret
+  (values are never printed); `--fix` rewrites them. Rebuild their reports, and renew any real token that
+  was shared in one.
+- Known limits are stated at the top of `redact.py`.
+- Tests: `tests/test_redact.py` (17 tests, 211 in total).
+
 ## 1.0.2 — 2026-12-15
 
 Public release. No script, schema, template, testing rule, status or report format changed;
