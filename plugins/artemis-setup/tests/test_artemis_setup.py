@@ -203,8 +203,8 @@ class Lifecycle(_Env):
 class Pin(_Env):
     def test_shipped_pin_is_well_formed(self):
         pin = s.load_pin()
-        self.assertEqual(pin["version"], "excp-1.0.0")
-        self.assertEqual(pin["tag"], "artemis-excp-1.0.0")
+        self.assertEqual(pin["version"], "custom-1.0.1")
+        self.assertEqual(pin["tag"], "artemis-custom-1.0.1")
         self.assertEqual(pin["repository"], "https://github.com/MohamedAElkhateeb/artemis-qa-platform")
         self.assertTrue(s.pin_is_published(pin))
         self.assertEqual(pin["subdir"], "components/artemis")

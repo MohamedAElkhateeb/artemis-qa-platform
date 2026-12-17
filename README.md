@@ -8,7 +8,7 @@ Maintained by Mohamed A. Elkhateeb — <https://github.com/MohamedAElkhateeb/art
 
 | Component | Path | What it is | Version | License |
 |---|---|---|---|---|
-| **ARTEMIS** (engine) | `components/artemis/` | Google ARTEMIS + custom ARTEMIS patches ARTEMIS-CUSTOM-0001..0003. Two MCP servers: `artemis` (device state, diagnostics) and `artemis-adb` (taps, swipes, text, keys, apps, UI hierarchy, screenshots, device selection). **Not** a Claude Code plugin. | `excp-1.0.0` (tag `artemis-excp-1.0.0`) | Apache-2.0 (Google LLC), modified by Mohamed A. Elkhateeb |
+| **ARTEMIS** (engine) | `components/artemis/` | Google ARTEMIS + custom ARTEMIS patches ARTEMIS-CUSTOM-0001..0003. Two MCP servers: `artemis` (device state, diagnostics) and `artemis-adb` (taps, swipes, text, keys, apps, UI hierarchy, screenshots, device selection). **Not** a Claude Code plugin. | `custom-1.0.1` (tag `artemis-custom-1.0.1`) | Apache-2.0 (Google LLC), modified by Mohamed A. Elkhateeb |
 | **artemis-setup** (plugin) | `plugins/artemis-setup/` | Installs the pinned ARTEMIS release from this repository into `%LOCALAPPDATA%\artemis-setup`, registers both MCP servers, verifies, updates, rolls back, uninstalls. | `version` in its `plugin.json` | MIT |
 | **artemis-flutter-qa** (plugin) | `plugins/artemis-flutter-qa/` | Flutter QA on Android: project onboarding, requirement readiness, test-case catalog and traceability, execution with screen and API evidence, QA report, Postman handoff, optional performance report. | `version` in its `plugin.json` | MIT |
 

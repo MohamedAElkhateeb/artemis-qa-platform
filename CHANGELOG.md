@@ -4,6 +4,12 @@ Component changelogs: ARTEMIS `components/artemis/artemis_custom/CHANGELOG.md`,
 artemis-setup `docs/artemis-setup/CHANGELOG.md`, artemis-flutter-qa
 `docs/artemis-flutter-qa/CHANGELOG.md`.
 
+## 2026-12-17 — ARTEMIS custom-1.0.1, artemis-setup 1.0.3
+
+- The setup plugin now installs ARTEMIS `custom-1.0.1`, whose notices match this repository
+  (`NOTICE-CUSTOM.md`). The code is the same as `excp-1.0.0`.
+- Earlier tags and commits are unchanged and keep the notices they were released with.
+
 ## 2026-12-15 — public release on GitHub
 
 - Published as a public repository: <https://github.com/MohamedAElkhateeb/artemis-qa-platform>. Installation needs no account or sign-in.

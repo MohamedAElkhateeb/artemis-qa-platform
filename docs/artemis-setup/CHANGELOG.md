@@ -1,5 +1,16 @@
 # Changelog — artemis-setup
 
+## 1.0.3 — 2026-12-17
+
+- **Pin:** installs ARTEMIS `custom-1.0.1` (tag `artemis-custom-1.0.1`, commit `7d066ef`, tree
+  `c12477c`, same `uv.lock` hash). It is the attribution release of `excp-1.0.0`: same code, with the
+  current notices. `/artemis-setup:update` moves an existing install to it.
+- `tests/e2e_isolated.py`: the throwaway marker is written to `artemis_custom/`; `excp/` no longer
+  exists in the new release.
+- Remaining "company release" wording now reads "custom release".
+
+Validated: unit tests. The isolated E2E (Windows) has not been run against this release yet.
+
 ## 1.0.2 — 2026-12-15
 
 Public release. The installed ARTEMIS release is unchanged (`artemis-excp-1.0.0`, ARTEMIS tree

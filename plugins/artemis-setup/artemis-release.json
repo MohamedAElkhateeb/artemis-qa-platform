@@ -1,12 +1,12 @@
 {
   "schema": 2,
-  "version": "excp-1.0.0",
+  "version": "custom-1.0.1",
   "repository": "https://github.com/MohamedAElkhateeb/artemis-qa-platform",
-  "tag": "artemis-excp-1.0.0",
-  "commit": "89a1a1931d6eab0ee13d0bb33d1f1b3ecf1cdae2",
+  "tag": "artemis-custom-1.0.1",
+  "commit": "7d066ef83082bccd0b7c23d92a2142cde5ec43ef",
   "subdir": "components/artemis",
-  "subdir_tree": "1a58a985d68a03d4a36f53f54d4875bca202e23a",
-  "subdir_tree_of": "`git rev-parse <commit>:components/artemis`; equals the tree of the ARTEMIS release merge commit 7549851b",
+  "subdir_tree": "c12477c7ff01b7510c270bac8d090d41ba0617da",
+  "subdir_tree_of": "`git rev-parse <commit>:components/artemis`; same code as excp-1.0.0 (merge commit 7549851b, see provenance); only comments, documentation, notices, file names and the release gate script differ",
   "provenance": {
     "repository": "https://github.com/MohamedAElkhateeb/artemis-qa-platform",
     "commit": "7549851b51073bb7662e5a0a86a8466cfb88fe69",
@@ -63,7 +63,7 @@
     }
   },
   "license": {
-    "artemis": "Apache-2.0 (Google LLC), modified by Mohamed A. Elkhateeb — see components/artemis/LICENSE and components/artemis/NOTICE-EXCP.md",
+    "artemis": "Apache-2.0 (Google LLC), modified by Mohamed A. Elkhateeb — see components/artemis/LICENSE and components/artemis/NOTICE-CUSTOM.md",
     "third_party": "components/artemis/third_party/mobile_use: Apache-2.0 (Minitap), see its LICENSE and NOTICE"
   }
 }

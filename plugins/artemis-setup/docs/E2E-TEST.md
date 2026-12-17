@@ -10,7 +10,7 @@ python tests/e2e_isolated.py --artemis-repo <scratch clone of the artemis-platfo
     --commit-a <release commit> --work <empty dir outside temp> --json-out e2e.json
 ```
 
-The script creates two local tags (`excp-e2e-a`, `excp-e2e-b`) and a throwaway
+The script creates two local tags (`custom-e2e-a`, `custom-e2e-b`) and a throwaway
 branch in the given clone, and deletes them at the end. It never pushes.
 
 It checks 30 things (26 before the monorepo; the monorepo layout adds: a pin whose

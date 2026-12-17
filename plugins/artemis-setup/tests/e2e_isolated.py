@@ -12,8 +12,8 @@ Nothing outside the work directory is changed:
 The source is a local clone of the artemis-platform monorepo (--artemis-repo; ARTEMIS
 lives in the pin's subdir, components/artemis). Use a scratch clone: two local-only tags
 and a branch are created there for the run and deleted afterwards:
-  excp-e2e-a  -> --commit-a (the release candidate)
-  excp-e2e-b  -> a throwaway commit on top of it (to exercise update/rollback)
+  custom-e2e-a  -> --commit-a (the release candidate)
+  custom-e2e-b  -> a throwaway commit on top of it (to exercise update/rollback)
 
 No device is used: the servers start with ARTEMIS_KEEP_DEVICE_AWAKE=false and
 only receive initialize + tools/list.
@@ -150,18 +150,18 @@ def main() -> int:
 
     commit_a = git(repo, "rev-parse", args.commit_a)
     start_branch = git(repo, "rev-parse", "--abbrev-ref", "HEAD")
-    git(repo, "tag", "excp-e2e-a", commit_a)
-    git(repo, "switch", "-q", "-c", "excp-e2e-tmp", commit_a)
-    (repo / PREFIX / "excp" / "E2E-MARKER.txt").write_text("e2e throwaway commit\n", encoding="utf-8")
-    git(repo, "add", f"{PREFIX}excp/E2E-MARKER.txt")
+    git(repo, "tag", "custom-e2e-a", commit_a)
+    git(repo, "switch", "-q", "-c", "custom-e2e-tmp", commit_a)
+    (repo / PREFIX / "artemis_custom" / "E2E-MARKER.txt").write_text("e2e throwaway commit\n", encoding="utf-8")
+    git(repo, "add", f"{PREFIX}artemis_custom/E2E-MARKER.txt")
     git(repo, "-c", "user.name=e2e", "-c", "user.email=e2e@invalid", "commit", "-q", "-m", "e2e")
     commit_b = git(repo, "rev-parse", "HEAD")
-    git(repo, "tag", "excp-e2e-b", commit_b)
+    git(repo, "tag", "custom-e2e-b", commit_b)
     git(repo, "switch", "-q", start_branch)
 
     r = Runner(work)
-    pin_a = make_pin(work, repo, "excp-e2e-a", commit_a)
-    pin_b = make_pin(work, repo, "excp-e2e-b", commit_b)
+    pin_a = make_pin(work, repo, "custom-e2e-a", commit_a)
+    pin_b = make_pin(work, repo, "custom-e2e-b", commit_b)
     src = str(repo)
     try:
         res = r.setup_cli("check", pin=pin_a)
@@ -271,9 +271,9 @@ def main() -> int:
         r.record("uninstall deleted the releases", not (work / "home" / "releases").exists())
         r.record("data dir kept", (work / "home" / "data").exists())
     finally:
-        git(repo, "tag", "-d", "excp-e2e-a")
-        git(repo, "tag", "-d", "excp-e2e-b")
-        git(repo, "branch", "-q", "-D", "excp-e2e-tmp")
+        git(repo, "tag", "-d", "custom-e2e-a")
+        git(repo, "tag", "-d", "custom-e2e-b")
+        git(repo, "branch", "-q", "-D", "custom-e2e-tmp")
         r.record("real ~/.claude.json mcpServers unchanged", sha(real_cfg) == real_before)
 
     ok = all(s["ok"] for s in r.steps)

@@ -73,13 +73,13 @@ install those files. Record it in the root `CHANGELOG.md`.
   find, so also search for your own project's names and hosts before a release, for example
   `git grep -n -i -E "<your app or company names>|<your hosts>" -- plugins/artemis-flutter-qa`.
 
-## Releasing ARTEMIS (`artemis-excp-x.y.z`)
+## Releasing ARTEMIS (`artemis-custom-x.y.z`)
 
 1. Change `components/artemis/` on a branch: patches follow
    `components/artemis/artemis_custom/MAINTAINING.md` (patch document, "Modified by Mohamed A. Elkhateeb" notice, tests).
    Update `components/artemis/artemis_custom/release.json` and `artemis_custom/CHANGELOG.md`.
 2. Run the ARTEMIS full suite, smoke and gate. Pull request to `main`, reviewed.
-3. Tag the merge commit `artemis-excp-x.y.z` and push the tag.
+3. Tag the merge commit `artemis-custom-x.y.z` and push the tag.
 4. In a **second** PR, point setup at it: in `plugins/artemis-setup/artemis-release.json` set
    `version`, `tag`, `commit` (the tagged commit), `subdir_tree`
    (`git rev-parse <commit>:components/artemis`) and `uv_lock_sha256`
@@ -118,7 +118,7 @@ git subtree merge --prefix=components/artemis FETCH_HEAD -m "ARTEMIS: sync upstr
 ```
 
 Then follow `components/artemis/artemis_custom/MAINTAINING.md` (re-check every custom ARTEMIS patch, update
-`release.json`, full suite, gate), pull request, review, tag `artemis-excp-x.y.z`, and update the
+`release.json`, full suite, gate), pull request, review, tag `artemis-custom-x.y.z`, and update the
 setup pin as above.
 
 This repository was assembled on 2026-12-13 from three earlier repositories (the ARTEMIS

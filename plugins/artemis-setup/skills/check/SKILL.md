@@ -1,6 +1,6 @@
 ---
 name: check
-description: Read-only check of the ARTEMIS installation for Claude Code — prerequisites (Windows, Git, uv, system Python 3.12/3.13, adb, Claude CLI, Smart App Control), the installed company ARTEMIS release, and the current artemis / artemis-adb MCP registrations. Changes nothing. Use when the user asks whether ARTEMIS is installed or set up correctly, or before /artemis-setup:setup.
+description: Read-only check of the ARTEMIS installation for Claude Code — prerequisites (Windows, Git, uv, system Python 3.12/3.13, adb, Claude CLI, Smart App Control), the installed custom ARTEMIS release, and the current artemis / artemis-adb MCP registrations. Changes nothing. Use when the user asks whether ARTEMIS is installed or set up correctly, or before /artemis-setup:setup.
 ---
 
 # /artemis-setup:check — read-only status
