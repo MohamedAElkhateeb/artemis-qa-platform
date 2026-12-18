@@ -2,6 +2,8 @@
 
 ## custom-1.1.0 — 2026-12-18
 
+Tag `artemis-custom-1.1.0`. Not yet run on a device; see `release.json` → `tests`.
+
 - **ARTEMIS-CUSTOM-0004:** `artemis-adb get_ui_hierarchy` takes an optional `compact` flag. With
   `compact=true` it returns one text line per element that has text, content-desc, hint,
   resource-id or a state flag, with the same pixel bounds and an index into the full list: about

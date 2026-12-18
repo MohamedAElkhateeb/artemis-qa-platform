@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "release": "custom-1.1.0",
-  "status": "prepared",
+  "status": "published",
   "prepared": "2026-12-18",
   "upstream": {
     "repository": "https://github.com/google/artemis",
