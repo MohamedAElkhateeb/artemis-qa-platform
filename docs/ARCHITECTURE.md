@@ -7,7 +7,7 @@ artemis-qa-platform/
 │   └── artemis/                        ARTEMIS engine (Python, uv). NOT a Claude Code plugin.
 │       ├── LICENSE, NOTICE-CUSTOM.md, third_party/mobile_use/{LICENSE,NOTICE}
 │       ├── artemis_custom/             custom release info, patch docs, smoke test, gate
-│       └── (upstream Google source + ARTEMIS-CUSTOM-0001..0003)
+│       └── (upstream Google source + ARTEMIS-CUSTOM-0001..0004)
 ├── plugins/
 │   ├── artemis-setup/                  plugin: install / register / verify / update / rollback / uninstall
 │   │   ├── .claude-plugin/plugin.json, LICENSE (MIT)
