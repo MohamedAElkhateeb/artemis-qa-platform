@@ -42,6 +42,7 @@ its original Google header.
 | ARTEMIS-CUSTOM-0001 | Dynamic per-command device selection; `list_devices` / `select_device` tools | `artemis/mcp/adb_server.py`, `artemis/core/diagnostics/device_smoke.py`, `tests/fixtures/action_surfaces/adb_server_manifest.json` |
 | ARTEMIS-CUSTOM-0002 | LLM credentials optional unless `ARTEMIS_REQUIRE_LLM` is set | `artemis/core/diagnostics/probes/credentials_probe.py`, `mcp_server/tools/diagnose.py`, `tests/unit/core/test_diagnostics.py`, `tests/unit/mcp/test_diagnose_tool.py` |
 | ARTEMIS-CUSTOM-0003 | Never load the caller's working-directory `.env` | `artemis/config/settings.py`, `artemis/sdk/agent.py` |
+| ARTEMIS-CUSTOM-0004 | Optional compact output for `get_ui_hierarchy` (default unchanged) | `artemis/mcp/adb_server.py`, `tests/fixtures/action_surfaces/adb_server_manifest.json` |
 
 Full details: [`artemis_custom/patches/`](artemis_custom/patches/).
 
@@ -49,6 +50,7 @@ Full details: [`artemis_custom/patches/`](artemis_custom/patches/).
 
 - `NOTICE-CUSTOM.md` (this file);
 - everything under `artemis_custom/`;
+- `artemis/mcp/compact_hierarchy.py`;
 - `tests/unit/custom/`;
 - `tests/unit/mcp/test_adb_server_device_selection.py`.
 

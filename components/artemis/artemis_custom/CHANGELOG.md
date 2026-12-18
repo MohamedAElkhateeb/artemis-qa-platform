@@ -1,5 +1,13 @@
 # Changelog — Custom ARTEMIS distribution
 
+## custom-1.1.0 — 2026-12-18
+
+- **ARTEMIS-CUSTOM-0004:** `artemis-adb get_ui_hierarchy` takes an optional `compact` flag. With
+  `compact=true` it returns one text line per element that has text, content-desc, hint,
+  resource-id or a state flag, with the same pixel bounds and an index into the full list: about
+  a tenth of the size. Without it, the output is unchanged.
+- Added `artemis/mcp/compact_hierarchy.py` and `tests/unit/custom/test_custom_0004_compact_hierarchy.py`.
+
 ## custom-1.0.1 — 2026-12-17
 
 Attribution release. No behaviour of ARTEMIS or its MCP servers changed from `excp-1.0.0`.

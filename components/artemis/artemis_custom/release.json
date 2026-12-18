@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "release": "custom-1.0.1",
-  "status": "published",
-  "prepared": "2026-12-17",
+  "release": "custom-1.1.0",
+  "status": "prepared",
+  "prepared": "2026-12-18",
   "upstream": {
     "repository": "https://github.com/google/artemis",
     "branch": "main",
@@ -10,7 +10,7 @@
   },
   "distribution": {
     "repository": "https://github.com/MohamedAElkhateeb/artemis-qa-platform",
-    "commit": "A file cannot contain its own commit SHA. The released commit is the target of the annotated tag artemis-custom-1.0.1 and is pinned in plugins/artemis-setup/artemis-release.json."
+    "commit": "A file cannot contain its own commit SHA. The released commit is the target of the annotated tag artemis-custom-1.1.0 and is pinned in plugins/artemis-setup/artemis-release.json."
   },
   "patches": [
     {
@@ -27,6 +27,11 @@
       "id": "ARTEMIS-CUSTOM-0003",
       "title": "Never load the caller's working-directory .env",
       "document": "artemis_custom/patches/ARTEMIS-CUSTOM-0003-env-isolation.md"
+    },
+    {
+      "id": "ARTEMIS-CUSTOM-0004",
+      "title": "Optional compact output for get_ui_hierarchy (default unchanged)",
+      "document": "artemis_custom/patches/ARTEMIS-CUSTOM-0004-compact-hierarchy.md"
     }
   ],
   "uv_lock_sha256": "2C63863DD5827482D7E206A887219C6438CE61DC494D9CC596F862378DECC19A",
@@ -61,6 +66,12 @@
     "notice": "NOTICE-CUSTOM.md"
   },
   "tests": {
+    "custom_1_1_0": {
+      "environment": "Linux, CPython 3.13, no device. The pinned dependencies (mcp 1.x, adbutils, pydantic-settings, langchain) could not be installed there, so imports these tests do not use were stubbed, and FastMCP was replaced by a stand-in whose tool() returns the function, as mcp 1.x does.",
+      "pytest": "tests/unit/custom/test_custom_0004_compact_hierarchy.py 7 passed; tests/unit/mcp/test_adb_server_device_selection.py 12 passed",
+      "ruff": "format and check PASS on the changed files",
+      "adb_server_manifest": "get_ui_hierarchy entry written from the tool's Python 3.13 docstring and its pydantic schema. The full suite, including test_adb_server_contract.py, has not been re-run with the pinned dependencies for this release."
+    },
     "recorded_for": "excp-1.0.0. custom-1.0.1 changes only comments, documentation, notices, file names and the release gate script; the full suite has not been re-run for it.",
     "environment": "Windows 11 Pro 10.0.26300, Smart App Control on, no device attached, no LLM key (agent unit tests get a dummy GEMINI_API_KEY value only)",
     "python_3_13": {

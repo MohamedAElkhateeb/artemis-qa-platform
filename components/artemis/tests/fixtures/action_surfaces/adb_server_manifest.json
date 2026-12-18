@@ -213,9 +213,15 @@
     }
   },
   "get_ui_hierarchy": {
-    "description": "Retrieves the current UI elements hierarchy from the device.",
+    "description": "Retrieves the current UI elements hierarchy from the device.\n\nBy default returns the full element list as JSON. With 'compact' true, returns\none text line per element that has text, content-desc, hint, resource-id or a\nflag (clickable, checked, disabled, ...), with the same pixel bounds and an\nindex into the full list. About a tenth of the size of the full list.\n",
     "inputSchema": {
-      "properties": {},
+      "properties": {
+        "compact": {
+          "default": false,
+          "title": "Compact",
+          "type": "boolean"
+        }
+      },
       "title": "get_ui_hierarchyArguments",
       "type": "object"
     }

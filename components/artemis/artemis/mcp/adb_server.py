@@ -15,6 +15,10 @@
 # Modified by Mohamed A. Elkhateeb (ARTEMIS-CUSTOM-0001, 2026-12-13):
 # dynamic per-command device selection, list_devices and select_device tools.
 # See artemis_custom/patches/ARTEMIS-CUSTOM-0001-dynamic-device-selection.md.
+#
+# Modified by Mohamed A. Elkhateeb (ARTEMIS-CUSTOM-0004, 2026-12-18):
+# optional compact output for get_ui_hierarchy (default unchanged).
+# See artemis_custom/patches/ARTEMIS-CUSTOM-0004-compact-hierarchy.md.
 
 from collections.abc import Callable
 import json
@@ -47,6 +51,7 @@ except Exception as exc:  # pylint: disable=broad-exception-caught
 from artemis.clients.screen_client_factory import create_screen_client
 from artemis.context import ArtemisContext, DeviceContext, DevicePlatform
 from artemis.controllers.unified_controller import UnifiedMobileController
+from artemis.mcp.compact_hierarchy import compact_elements
 from artemis.platform import platform
 from third_party.mobile_use.utils.app_launch_utils import launch_app_with_retries
 
@@ -570,8 +575,14 @@ async def take_screenshot(ctx: Context) -> str:
 
 
 @_tool()
-async def get_ui_hierarchy(ctx: Context) -> str:
-    """Retrieves the current UI elements hierarchy from the device."""
+async def get_ui_hierarchy(ctx: Context, compact: bool = False) -> str:
+    """Retrieves the current UI elements hierarchy from the device.
+
+    By default returns the full element list as JSON. With 'compact' true, returns
+    one text line per element that has text, content-desc, hint, resource-id or a
+    flag (clickable, checked, disabled, ...), with the same pixel bounds and an
+    index into the full list. About a tenth of the size of the full list.
+    """
     try:
         controller = _get_controller()
     except Exception as e:
@@ -580,6 +591,8 @@ async def get_ui_hierarchy(ctx: Context) -> str:
 
     try:
         elements = await controller.get_ui_elements()
+        if compact:
+            return compact_elements(elements)
         return json.dumps(elements)
     except Exception as e:
         logger.exception("Failed to get UI elements in get_ui_hierarchy")
