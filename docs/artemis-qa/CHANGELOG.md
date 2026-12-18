@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 — 2026-12-18
+
+Fewer tokens per test step. Profiles, analyses, test cases, reports and the Flutter and React Native
+capture are unchanged; no project is re-analysed.
+
+- **Compact hierarchy (N9, T12 improved):** each step reads `artemis-adb get_ui_hierarchy(compact=true)`:
+  one line per element that has text, content-desc, hint, resource-id or a flag, with pixel bounds and
+  its index in the full list. The full JSON is read only when a compact line is not enough. On a
+  synthetic 58-element screen the hierarchy is about 2,200 characters instead of about 32,700.
+- While a screen is loading, the re-checks use the compact hierarchy alone; the screenshot is taken
+  once the screen has settled. Evidence screenshots are unchanged.
+- New rule: judge from the screenshot what only the screen shows (images, colours, layout, text drawn
+  without an accessibility label); text missing from the hierarchy does not prove it is missing.
+- Needs ARTEMIS custom-1.1.0 (ARTEMIS-CUSTOM-0004). With an older ARTEMIS, `compact` is ignored and
+  the full JSON comes back, which the rules accept, so nothing breaks before the engine is updated.
+
 ## 1.1.1 — 2026-12-18
 
 React Native logger fixes. Nothing changes for Flutter projects, profiles, rules or reports.

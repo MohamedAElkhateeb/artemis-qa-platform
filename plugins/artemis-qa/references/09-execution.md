@@ -32,7 +32,7 @@ Owners and severity: `triage.md`.
 
 1. `device_gate.py quick --qa-dir $QA_DIR` (fingerprint). Mismatch → full check; failure → STOP.
 2. `collect_api_log.py start`.
-3. Run the steps with the per-step loop (`02-artemis-tools.md`): observe (screenshot + hierarchy) →
+3. Run the steps with the per-step loop (`02-artemis-tools.md`): observe (screenshot + compact hierarchy) →
    decide from the approved expected result → act through `artemis-adb` → let the UI settle →
    re-observe. Never assume a tool's "Success". Before an approved mutation: quick device check, then
    tap once.

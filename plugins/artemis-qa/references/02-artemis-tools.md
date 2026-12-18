@@ -23,13 +23,22 @@ device layer: screenshots, UI hierarchy, taps, swipes, text input. Nothing here 
 |---|---|---|
 | Observe | `mobile_get_device_state` (`view_type` `screenshot` or `hierarchy`) | always pass `device_serial` = the verified device; the screenshot is a file path to Read; hierarchy bounds are **normalized 0–1000** |
 | Act | `artemis-adb`: `tap`, `long_press_on`, `swipe`, `back`, `press_key`, `focus_and_input_text`, `focus_and_clear_text`, `erase_one_char`, `launch_app`, `stop_app`, `open_link` | coordinates in **pixels** |
-| Act-side hierarchy | `artemis-adb get_ui_hierarchy` | pixel `bounds`, `content-desc`, `clickable` |
+| Act-side hierarchy | `artemis-adb get_ui_hierarchy(compact=true)` | one line per element: pixel bounds, text, `desc`, `hint`, `id`, flags (`clickable`, `disabled`, `checked`, `password`, …) and its index in the full list |
 | Evidence image | `artemis-adb take_screenshot` | base64 and expensive: only to save evidence |
 | Devices | `artemis-adb list_devices`, `select_device` | when the installed ARTEMIS has them (method (a)) |
 | Diagnose | `mobile_diagnose` | no LLM; see section 5 |
 
-Coordinates: take tap targets from `get_ui_hierarchy` (pixels, no conversion). From
-`mobile_get_device_state(hierarchy)`: `x_px = x / 1000 × width`, `y_px = y / 1000 × height`.
+Coordinates: take tap targets from `get_ui_hierarchy` (pixels, no conversion): tap the centre of the
+bounds. From `mobile_get_device_state(hierarchy)`: `x_px = x / 1000 × width`, `y_px = y / 1000 × height`.
+
+Compact or full hierarchy:
+
+- Use `get_ui_hierarchy(compact=true)` for every observation. Its lines keep every element that has
+  text, content-desc, hint, resource-id or a flag; only empty layout containers are left out.
+- Call `get_ui_hierarchy()` without `compact` (the full JSON) only when the compact line is not
+  enough: an attribute it leaves out, or text cut at 300 characters (marked `see the full list`).
+  Find the element by the index the compact line shows.
+- An ARTEMIS older than custom-1.1.0 ignores `compact` and returns the full JSON: use it as it is.
 
 ## 3. Device gate (no action on an unverified device)
 
@@ -52,8 +61,9 @@ Accepted proof (one must pass, otherwise **STOP**):
   extra devices (method (c)). Never assume the first device is the intended one.
 - `mobile_get_device_state` always gets `device_serial` = the verified device. Its success does **not**
   prove which device the action tools reach.
-- Before the first action after any verification, compare `artemis-adb get_ui_hierarchy` with
-  `mobile_get_device_state(hierarchy, device_serial)`: screen size, package, visible texts. A
+- Before the first action after any verification, compare `artemis-adb get_ui_hierarchy(compact=true)`
+  with `mobile_get_device_state(hierarchy, device_serial)`: screen size, package, visible texts (the
+  compact header gives the screen size and the packages). A
   difference → STOP. A match is supporting evidence only; the proof is (a) or (c).
 - Record: `<QA_DIR>/device_state.json` (written by `full`): serial, model, method, fingerprint (hash of
   all `adb devices -l` lines), time, ARTEMIS commit and whether its working tree is modified, and the
@@ -75,12 +85,16 @@ before every authorized mutation. If it fails → full check; if that fails → 
 
 ## 4. Per-step loop
 
-1. Observe: screenshot + hierarchy. 2. Identify the screen and its controls. 3. Decide the next action
-from the approved test case. 4. Act through `artemis-adb`. 5. Let the UI settle, then observe again;
-if it is still loading, observe again instead of acting. 6. Compare with the expected result and
-record the status with evidence.
+1. Observe: screenshot + compact hierarchy. 2. Identify the screen and its controls. 3. Decide the
+next action from the approved test case. 4. Act through `artemis-adb`. 5. Let the UI settle, then
+observe again; while it is still loading (a spinner, a progress bar, the expected element not there
+yet), re-check with the compact hierarchy alone and take the screenshot once it has settled.
+6. Compare with the expected result and record the status with evidence.
 
 - Never assume an action worked because the tool returned success: check the resulting screen.
+- Judge from the screenshot what only the screen shows: images, colours, layout, overlap, and text the
+  app draws without an accessibility label (common in Flutter). Text missing from the hierarchy is not
+  proof that it is missing from the screen.
 - Save evidence screenshots for important transitions and for every failure.
 - Never tap a submit or payment button twice. Never press Pay, enter card data or confirm a payment.
 

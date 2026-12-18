@@ -152,7 +152,9 @@ Full registry, measurement rules and changelog: `references/12-token-efficiency.
 - Read sources once per version; afterwards refer to stable IDs. Load only the sections the current
   feature or test case needs.
 - Never read raw logcat; use the parsed API evidence and open only the call that matters.
-- Per step: hierarchy + screenshot to act; short notes; no dumps. Take screenshots as files through
+- Per step: compact hierarchy (`get_ui_hierarchy(compact=true)`) + screenshot to act; while the
+  screen is loading, re-check with the compact hierarchy alone; the full hierarchy only when the
+  compact line is not enough. Short notes; no dumps. Take screenshots as files through
   `mobile_get_device_state`; use base64 `take_screenshot` only to save evidence.
 - Persist each result as soon as it is decided; resume from disk; suggest `/clear` after about
   8 scenarios.

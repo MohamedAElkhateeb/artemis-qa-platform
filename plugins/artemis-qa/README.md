@@ -1,6 +1,6 @@
 # artemis-qa (plugin)
 
-ARTEMIS QA, version 1.1.1, for Flutter and React Native apps on Android. One skill, `mobile-qa`, invoked explicitly as
+ARTEMIS QA, version 1.2.0, for Flutter and React Native apps on Android. One skill, `mobile-qa`, invoked explicitly as
 `/artemis-qa:mobile-qa` (`disable-model-invocation: true`: Claude never starts it on its
 own). Claude is the test brain; ARTEMIS (`artemis` and `artemis-adb` MCP servers) is the device
 layer. Standard-library Python 3.11+ only; no LLM key.

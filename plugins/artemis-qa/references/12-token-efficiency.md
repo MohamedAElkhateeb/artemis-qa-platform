@@ -30,7 +30,7 @@ QA accuracy, evidence traceability or coverage.
 | T9 | A short `evidence_excerpt` instead of the full body | small results file | Preserve | results schema (unchanged); `statuses.md` section 6 | Active |
 | T10 | Save each scenario as soon as it is decided; resume from disk | no repeated work after a break | **Improve**: `append_result.py` appends with validation, without reading the whole results file | `scripts/append_result.py` | Active (M13) |
 | T11 | Suggest `/clear` after about 8 scenarios and resume from the results file | bounded context | Preserve | `SKILL.md` token rules | Active |
-| T12 | Hierarchy + screenshot per step to act; short notes; no dumps | minimal per-step context | Preserve | `SKILL.md` token rules; `09-execution.md` | Active (M13) |
+| T12 | Hierarchy + screenshot per step to act; short notes; no dumps | minimal per-step context | **Improve** (N9): the hierarchy is the compact one; loading re-checks skip the screenshot | `SKILL.md` token rules; `09-execution.md`; `02-artemis-tools.md` section 4 | Active (M13) |
 | T13 | Reports are built and validated by scripts only | no hand-written reports | Preserve | hard rule 10 in `SKILL.md`; report scripts | Active (M5) |
 | T14 | Validators print a short verdict and an exit code; details go to a file | small tool output | Preserve | report scripts | Active (M5) |
 | T15 | `--map` shows evidence ownership without writing anything | cheap inspection | Preserve | final report script | Active (M5) |
@@ -52,6 +52,7 @@ QA accuracy, evidence traceability or coverage.
 | N6 | Catalog split into one file per feature; incremental generation | unchanged test cases are not regenerated | `07-test-case-generation.md` | Active (M11) |
 | N7 | Focused questions: each shows only the items it unblocks, ordered by how many test cases it unblocks | no repeated full-project presentations | `04-readiness-gate.md` | Active (M8) |
 | N8 | Static guards: `SKILL.md` ≤ 250 lines; no reference loads every source at once; no project-specific content in the Core | keeps the always-loaded part small | review checks at each phase; `tests/test_core_guards.py` | Active (review checks; automated test since M2) |
+| N9 | Compact act-side hierarchy: `get_ui_hierarchy(compact=true)` per step, the full JSON only when a compact line is not enough; loading re-checks without a screenshot | the per-step hierarchy drops from every node with every attribute to one line per useful element. Output-size proxy on a synthetic 58-element screen: about 32,700 → 2,200 characters | `02-artemis-tools.md` sections 2 and 4; ARTEMIS custom-1.1.0 (ARTEMIS-CUSTOM-0004) | Active |
 
 ## Trade-offs and mitigations
 
@@ -97,3 +98,4 @@ multi-iteration requests flagged, the byte proxy labelled) and computes no grand
 | 1 | 2026-12-10 | Initial registry (M1): T1–T20 carried over, none removed; N1–N8 added. | semantic |
 | 1 | 2026-12-10 | Status only (M2): T8 profile key active; N8 automated guard test added. No rule changed. | editorial |
 | 1 | 2026-12-10 | Status only (M16): every T and N mechanism is Active in its listed home; `usage_report.py` added for measurement. No rule changed. | editorial |
+| 1 | 2026-12-18 | N9 added and T12 improved, approved by the user: compact hierarchy per step, loading re-checks without a screenshot. Execution only: no analysis artifact depends on it, so `rules-version` stays 1 and no project is re-analysed. | execution |
