@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.1 — 2026-12-18
+
+React Native logger fixes. Nothing changes for Flutter projects, profiles, rules or reports.
+
+- **Expo SDK 56 and later:** Expo installs its own native `fetch()`, which does not run on
+  `XMLHttpRequest`, so 1.1.0 missed every `fetch()` call in those apps (axios calls were still logged).
+  The logger now wraps a global `fetch()` that does not send an `XMLHttpRequest`, reads the response from a
+  copy, and never logs a call twice. `installArtemisHttpLogger({ fetch: false })` turns it off. In an Expo
+  app, call the logger after the import of `expo` or `expo-router/entry` (see `react-native/README.md`).
+- **No change to the app's requests:** 1.1.0 listened to `readystatechange`, which in React Native switches
+  the native request to chunked (incremental) delivery. The logger now listens to `loadend` only, so the
+  app's requests run exactly as without it.
+- Checked against React Native 0.76's own `XMLHttpRequest`, `whatwg-fetch` 3.6.20 and axios 1.19, with a
+  stand-in for the Android networking module: the same ten calls (success, 500, timeout, refused,
+  aborted, 204) give identical app results and identical native request options with and without the
+  logger, and `rn_http` parses all of them. New unit tests cover the native `fetch()` wrapper and the
+  JS error hook.
+
 ## 1.1.0 — 2026-12-18
 
 **Renamed:** the plugin `artemis-flutter-qa` is now `artemis-qa` (install id `artemis-qa@artemis-platform`),

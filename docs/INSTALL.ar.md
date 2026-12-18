@@ -201,8 +201,9 @@ claude mcp list
 
 **تطبيق React Native:** بدل PrettyDioLogger، أضف إلى الـ debug build أداة ARTEMIS HTTP logger. انسخ
 `plugins/artemis-qa/react-native/artemisHttpLogger.js` إلى التطبيق، واكتب
-`if (__DEV__) installArtemisHttpLogger();` في أول `index.js`، وفي ملف الإعدادات اكتب
-`framework = "react_native"` و `capture.adapter = "rn_http"`. الأداة تغطي `fetch()` و axios. الخطوات
+`if (__DEV__) installArtemisHttpLogger();` في `index.js` (وفي تطبيق Expo بعد سطر الـ import الخاص بـ `expo` أو
+`expo-router/entry`)، وفي ملف الإعدادات اكتب `framework = "react_native"` و `capture.adapter = "rn_http"`.
+الأداة تغطي `fetch()` و axios، وتغطي أيضًا الـ `fetch()` الـ native في Expo. الخطوات
 الكاملة وأمر التحقق في `plugins/artemis-qa/react-native/README.md`.
 
 ### التشغيل

@@ -238,18 +238,22 @@ NODE = shutil.which('node')
 HARNESS = r'''
 const out = [];
 console.log = (s) => out.push(String(s));
-let timers = [];
-global.setTimeout = (f) => timers.push(f);
+let previousErr = null;
+global.ErrorUtils = { handler: (e, fatal) => { previousErr = [String(e.message), fatal]; },
+  getGlobalHandler() { return this.handler; }, setGlobalHandler(h) { this.handler = h; } };
+const kinds = new Set();
+// Event order of React Native's XMLHttpRequest.setReadyState(DONE): readystatechange, then
+// abort | timeout | error | load, then loadend.
 class FakeXHR {
   constructor() { this.listeners = {}; this.readyState = 0; this.responseType = ''; }
   open() {} setRequestHeader() {} send() {}
-  addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); }
+  addEventListener(t, f) { kinds.add(t); (this.listeners[t] = this.listeners[t] || []).push(f); }
   getAllResponseHeaders() { return 'content-type: application/json\r\n'; }
   finish(status, text, failure) {
     this.status = status; this.responseText = text; this.readyState = 4;
     (this.listeners.readystatechange || []).forEach(f => f());
-    if (failure) (this.listeners[failure] || []).forEach(f => f());
-    const t = timers; timers = []; t.forEach(f => f());
+    (this.listeners[failure || 'load'] || []).forEach(f => f());
+    (this.listeners.loadend || []).forEach(f => f());
   }
 }
 global.XMLHttpRequest = FakeXHR;
@@ -261,6 +265,9 @@ let x = new FakeXHR(); x.open('post', 'https://h.example/a');
 x.setRequestHeader('Authorization', 'Bearer SECRETzz'); x.setRequestHeader('Accept-Language', 'ar');
 x.send(big); x.finish(200, big);
 x = new FakeXHR(); x.open('GET', 'https://h.example/t'); x.send(); x.finish(0, '', 'timeout');
+ErrorUtils.getGlobalHandler()(new Error('boom in render'), true);
+results.previousErr = previousErr;
+results.kinds = [...kinds].sort();
 results.lines = out;
 process.stdout.write(JSON.stringify(results));
 '''
@@ -280,9 +287,20 @@ class Logger(unittest.TestCase):
 
     def test_lines_never_split_an_emoji(self):
         for line in self.res['lines']:
-            self.assertLessEqual(len(line.split('|', 5)[5]), 1000)
+            if line.startswith('ARTEMIS_HTTP|'):
+                self.assertLessEqual(len(line.split('|', 5)[5]), 1000)
             for ch in line:
                 self.assertFalse(0xD800 <= ord(ch) <= 0xDFFF, 'half of an emoji in a log line')
+
+    def test_never_switches_rn_to_incremental_delivery(self):
+        # In React Native a 'readystatechange' or 'progress' listener turns on chunked native delivery.
+        self.assertEqual(self.res['kinds'], ['abort', 'error', 'loadend', 'timeout'])
+
+    def test_js_errors_are_printed_and_passed_on(self):
+        err = [x for x in self.res['lines'] if x.startswith('ARTEMIS_ERR|v1|')]
+        self.assertEqual(len(err), 1)
+        self.assertIn('fatal: Error: boom in render', err[0])
+        self.assertEqual(self.res['previousErr'], ['boom in render', True])
 
     def test_round_trip_and_masking(self):
         lines = [f'12-18 10:00:00.000 I/ReactNativeJS( 7): {x}\n' for x in self.res['lines']]
@@ -292,6 +310,79 @@ class Logger(unittest.TestCase):
         self.assertNotIn('SECRETzz', ''.join(self.res['lines']))
         self.assertEqual((calls[0]['method'], calls[0]['accept_language']), ('POST', 'ar'))
         self.assertEqual((calls[1]['status'], calls[1]['error']), (0, 'timeout'))
+
+
+FETCH_HARNESS = r'''
+const out = [];
+console.log = (s) => out.push(String(s));
+class FakeXHR { open() {} setRequestHeader() {} send() {} addEventListener() {} getAllResponseHeaders() { return ''; } }
+global.XMLHttpRequest = FakeXHR;
+const NativeResponse = Response;   // Node's own Response: a real clone() with an independent body
+let mode = 'native';
+function nativeFetch(input) {      // like Expo's native fetch: never touches XMLHttpRequest
+  if (mode === 'xhr') {            // like React Native's fetch: sends an XMLHttpRequest synchronously
+    const x = new XMLHttpRequest(); x.open('GET', String(input)); x.send();
+    return Promise.resolve(new NativeResponse('{}', { status: 200 }));
+  }
+  if (mode === 'fail') { const e = new Error('cancelled'); e.name = 'AbortError'; return Promise.reject(e); }
+  return Promise.resolve(new NativeResponse(JSON.stringify({ ok: true, name: 'n\u00e9e \u{1F4E6}' }),
+    { status: 201, headers: { 'content-type': 'application/json' } }));
+}
+nativeFetch.marker = 'kept';
+global.fetch = nativeFetch;
+const off = process.argv[2] === 'off';
+const { installArtemisHttpLogger } = require(process.argv[1]);
+installArtemisHttpLogger(off ? { fetch: false } : {});
+(async () => {
+  const res = { same: global.fetch === nativeFetch, marker: global.fetch.marker };
+  const r = await fetch('https://h.example/api/me', { method: 'post', headers: { Authorization: 'Bearer SECRETzz', 'Accept-Language': 'ar' }, body: '{"a":1}' });
+  res.appBody = await r.text();
+  mode = 'xhr'; await fetch('https://h.example/api/via-xhr');
+  mode = 'fail'; try { await fetch('https://h.example/api/cancel'); } catch (e) { res.appError = e.name; }
+  await new Promise((done) => setTimeout(done, 50));
+  res.lines = out;
+  process.stdout.write(JSON.stringify(res));
+})();
+'''
+
+
+@unittest.skipUnless(NODE, 'Node.js is not installed')
+class NativeFetch(unittest.TestCase):
+    # Expo SDK 56+ installs a native fetch() that does not run on XMLHttpRequest.
+    @staticmethod
+    def run_harness(*extra):
+        r = subprocess.run([NODE, '-e', FETCH_HARNESS, LOGGER, *extra], capture_output=True, text=True, encoding='utf-8', timeout=60)
+        if r.returncode:
+            raise AssertionError(r.stderr)
+        return json.loads(r.stdout)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.res = cls.run_harness()
+        lines = [f'12-18 10:00:00.000 I/ReactNativeJS( 7): {x}\n' for x in cls.res['lines']]
+        cls.calls, _, cls.problems = rn_http.parse(lines, ['accept-language'])
+
+    def test_native_fetch_is_logged_and_the_app_still_reads_its_body(self):
+        self.assertEqual(self.problems, [])
+        me = self.calls[0]
+        self.assertEqual((me['method'], me['status'], me['accept_language']), ('POST', 201, 'ar'))
+        self.assertIn(BOX, me['response_body'])
+        self.assertEqual(json.loads(self.res['appBody'])['ok'], True)
+        self.assertNotIn('SECRETzz', ''.join(self.res['lines']))
+        self.assertEqual(self.res['marker'], 'kept')
+
+    def test_fetch_over_xhr_is_not_logged_twice(self):
+        self.assertFalse([c for c in self.calls if c['url'].endswith('/via-xhr')])
+
+    def test_rejected_fetch_is_logged_as_aborted(self):
+        self.assertEqual(self.res['appError'], 'AbortError')
+        cancel = [c for c in self.calls if c['url'].endswith('/cancel')]
+        self.assertEqual([(c['status'], c['error']) for c in cancel], [(0, 'aborted')])
+
+    def test_fetch_option_off_leaves_fetch_alone(self):
+        res = self.run_harness('off')
+        self.assertTrue(res['same'])
+        self.assertEqual(res['lines'], [])
 
 
 if __name__ == '__main__':

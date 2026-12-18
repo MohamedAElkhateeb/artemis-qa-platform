@@ -4,10 +4,11 @@
  *
  * Prints every HTTP call to the device log so the QA plugin can read it with `adb logcat`, the same way
  * PrettyDioLogger does for Flutter. It patches XMLHttpRequest, which React Native's fetch() and axios both
- * use, so one call at app start covers both.
+ * use. When the global fetch() does not run on XMLHttpRequest (Expo SDK 56 and later install their own
+ * native fetch), it wraps fetch() as well. One call at app start covers all of them.
  *
  *   import { installArtemisHttpLogger } from './artemisHttpLogger';
- *   if (__DEV__) installArtemisHttpLogger();      // first lines of index.js, before any request
+ *   if (__DEV__) installArtemisHttpLogger();      // in index.js, after the import of 'expo' or 'expo-router/entry'
  *
  * Output lines look like:  ARTEMIS_HTTP|v1|<call id>|<part>|<parts>|<part of a JSON record>
  * A record is cut into parts because Android cuts long log lines.
@@ -22,6 +23,8 @@ var PART = 1000;                 // characters per log line (non-Latin text is u
 var MASKED_HEADERS = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key|api-key|x-auth-token)$/i;
 var installed = false;
 var counter = 0;
+var fetchDepth = 0;              // > 0 while the global fetch() is running synchronously
+var fetchUsedXhr = false;        // that fetch() call sent an XMLHttpRequest, which already logs it
 
 function newId() {
   counter += 1;
@@ -85,6 +88,63 @@ function parseResponseHeaders(raw) {
   return out;
 }
 
+function headersObject(h) {
+  var out = {};
+  var put = function (name, value) {
+    out[String(name).toLowerCase()] = MASKED_HEADERS.test(name) ? '<masked>' : String(value);
+  };
+  try {
+    if (!h) return out;
+    if (typeof h.forEach === 'function' && !Array.isArray(h)) { h.forEach(function (value, name) { put(name, value); }); }
+    else if (Array.isArray(h)) { h.forEach(function (pair) { put(pair[0], pair[1]); }); }
+    else { Object.keys(h).forEach(function (name) { put(name, h[name]); }); }
+  } catch (e) { /* ignore */ }
+  return out;
+}
+
+function failureKind(err) {
+  var name = err && err.name;
+  if (name === 'AbortError') return 'aborted';
+  if (name === 'TimeoutError') return 'timeout';
+  return 'network error';
+}
+
+var TEXT_TYPES = /json|text|xml|x-www-form-urlencoded|javascript|graphql/i;
+
+// Log a fetch() call that did not go through XMLHttpRequest (for example Expo's native fetch).
+// The app's own promise and response are returned untouched; the body is read from a clone.
+function logNativeFetch(input, init, promise, maxBody) {
+  var start = Date.now();
+  var isRequest = input && typeof input === 'object' && typeof input.url === 'string';
+  var method = String((init && init.method) || (isRequest && input.method) || 'GET').toUpperCase();
+  var url = isRequest ? input.url : String(input);
+  var headers = headersObject((init && init.headers) || (isRequest && input.headers));
+  var reqBody = cut(init && init.body !== undefined ? describeBody(init.body) : (isRequest ? '[Request body]' : null), maxBody);
+  var record = function (status, type, text, failure) {
+    var res = cut(text === undefined ? null : text, maxBody);
+    emit({
+      id: newId(), method: method, url: url, status: status, ms: Date.now() - start,
+      requestHeaders: headers, responseContentType: type || null,
+      requestBody: reqBody.text, requestBodyTruncated: reqBody.truncated,
+      responseBody: res.text, responseBodyTruncated: res.truncated,
+      error: status === 0 ? (failure || 'no response') : null
+    });
+  };
+  promise.then(function (res) {
+    var type = null;
+    try { type = res.headers && typeof res.headers.get === 'function' ? res.headers.get('content-type') : null; } catch (e) { /* ignore */ }
+    if (type && (/event-stream/i.test(type) || !TEXT_TYPES.test(type))) {
+      return record(res.status, type, '[' + type + ' body not read]');
+    }
+    var copy = null;
+    try { copy = res.clone(); } catch (e) { return record(res.status, type, '[body could not be read: ' + (e && e.message) + ']'); }
+    copy.text().then(function (text) { record(res.status, type, text); },
+      function (e) { record(res.status, type, '[body could not be read: ' + (e && e.message) + ']'); });
+  }, function (err) {
+    record(0, null, null, failureKind(err));
+  });
+}
+
 function readResponse(xhr, done) {
   var type = xhr.responseType;
   try {
@@ -108,6 +168,7 @@ function readResponse(xhr, done) {
  *   enabled   default true; pass __DEV__ to be sure it never runs in release
  *   maxBody   characters kept per body, default 65536 (a cut is marked in the evidence)
  *   errors    also print uncaught JS errors (ARTEMIS_ERR lines), default true
+ *   fetch     also wrap a global fetch() that does not use XMLHttpRequest, default true
  * Returns false when it did nothing.
  */
 function installArtemisHttpLogger(options) {
@@ -134,6 +195,7 @@ function installArtemisHttpLogger(options) {
 
   proto.send = function (body) {
     var xhr = this, info = xhr.__artemis;
+    if (fetchDepth > 0) fetchUsedXhr = true;
     if (info && !info.sent) {
       info.sent = true;
       info.start = Date.now();
@@ -143,12 +205,13 @@ function installArtemisHttpLogger(options) {
       xhr.addEventListener('timeout', fail('timeout'));
       xhr.addEventListener('abort', fail('aborted'));
       var finished = false;
-      // readyState 4 comes before the error / timeout / abort event, so the record waits one tick for it.
-      xhr.addEventListener('readystatechange', function () {
-        if (xhr.readyState !== 4 || finished) return;
+      // 'loadend' comes last, after load / error / timeout / abort, so the failure reason is already known.
+      // Never listen to 'readystatechange' or 'progress' here: in React Native either one switches the native
+      // request to incremental (chunked) delivery, which would change how the app's own requests run.
+      xhr.addEventListener('loadend', function () {
+        if (finished) return;
         finished = true;
-        var ms = Date.now() - info.start;
-        setTimeout(function () { finish(ms); }, 0);
+        finish(Date.now() - info.start);
       });
       var finish = function (ms) {
         var status = xhr.status || 0;
@@ -168,6 +231,26 @@ function installArtemisHttpLogger(options) {
     }
     return send.apply(this, arguments);
   };
+
+  var G = typeof globalThis !== 'undefined' ? globalThis : (typeof global !== 'undefined' ? global : null);
+  var originalFetch = G && G.fetch;
+  if (opts.fetch !== false && typeof originalFetch === 'function') {
+    var wrapped = function (input, init) {
+      fetchDepth += 1;
+      fetchUsedXhr = false;
+      var promise;
+      try { promise = originalFetch.apply(this, arguments); } finally { fetchDepth -= 1; }
+      // React Native's own fetch() sends an XMLHttpRequest synchronously, and that request is logged already.
+      if (!fetchUsedXhr && promise && typeof promise.then === 'function') logNativeFetch(input, init, promise, maxBody);
+      return promise;
+    };
+    Object.getOwnPropertyNames(originalFetch).concat(Object.getOwnPropertySymbols ? Object.getOwnPropertySymbols(originalFetch) : [])
+      .forEach(function (key) {
+        if (key === 'length' || key === 'name' || key === 'prototype' || key === 'arguments' || key === 'caller') return;
+        try { Object.defineProperty(wrapped, key, Object.getOwnPropertyDescriptor(originalFetch, key)); } catch (e) { /* ignore */ }
+      });
+    try { G.fetch = wrapped; } catch (e) { /* a read-only fetch stays as it is */ }
+  }
 
   var EU = typeof global !== 'undefined' ? global.ErrorUtils : undefined;
   if (opts.errors !== false && EU && typeof EU.getGlobalHandler === 'function') {

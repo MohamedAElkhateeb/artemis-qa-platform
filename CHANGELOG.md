@@ -1,8 +1,13 @@
 # Changelog — artemis-qa-platform (repository level)
 
 Component changelogs: ARTEMIS `components/artemis/artemis_custom/CHANGELOG.md`,
-artemis-setup `docs/artemis-setup/CHANGELOG.md`, artemis-flutter-qa
-`docs/artemis-flutter-qa/CHANGELOG.md`.
+artemis-setup `docs/artemis-setup/CHANGELOG.md`, artemis-qa
+`docs/artemis-qa/CHANGELOG.md`.
+
+## 2026-12-18 — artemis-qa 1.1.1
+
+- React Native logger: Expo SDK 56+ `fetch()` calls are now recorded, and the logger no longer changes how
+  the app's requests are delivered. Copy the new `artemisHttpLogger.js` into apps that use 1.1.0.
 
 ## 2026-12-18 — artemis-qa 1.1.0
 

@@ -202,8 +202,9 @@ How to check:
 
 **React Native app:** the build must include the ARTEMIS HTTP logger instead. Copy
 `plugins/artemis-qa/react-native/artemisHttpLogger.js` into the app, call
-`if (__DEV__) installArtemisHttpLogger();` at the top of `index.js`, and set `framework = "react_native"`
-and `capture.adapter = "rn_http"` in the profile. It covers `fetch()` and axios. Full steps and the check
+`if (__DEV__) installArtemisHttpLogger();` in `index.js` (in an Expo app, after the import of `expo` or
+`expo-router/entry`), and set `framework = "react_native"` and `capture.adapter = "rn_http"` in the
+profile. It covers `fetch()` and axios, including Expo's native `fetch()`. Full steps and the check
 command: `plugins/artemis-qa/react-native/README.md`.
 
 Then open Claude Code in the root of your app project (a git repository) and run:
