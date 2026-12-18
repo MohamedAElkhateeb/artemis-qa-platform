@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "flutter-qa generated test case (one `| Field | Value |` table under `### <ID> — <title>`)",
+ "title": "mobile-qa generated test case (one `| Field | Value |` table under `### <ID> — <title>`)",
  "description": "Single source of the fields of a generated catalog entry; an unknown field is an error. Field names are the table's Field cells, lower-cased with spaces replaced by underscores.",
  "type": "object",
  "additionalProperties": false,

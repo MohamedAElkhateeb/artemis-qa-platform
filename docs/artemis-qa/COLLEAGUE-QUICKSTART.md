@@ -1,7 +1,7 @@
-# ARTEMIS Flutter QA — Usage Guide
+# ARTEMIS QA — Usage Guide
 
-This guide explains how to use the **ARTEMIS Flutter QA** plugin (`artemis-flutter-qa`): prepare
-**your own** Flutter project for its `flutter-qa` skill, run a QA cycle on an Android
+This guide explains how to use the **ARTEMIS QA** plugin (`artemis-qa`): prepare
+**your own** Flutter project for its `mobile-qa` skill, run a QA cycle on an Android
 device and read the outputs. It documents the plugin exactly as released (Core rules version 1).
 Every command below exists in the plugin; nothing here changes how the skill works.
 
@@ -43,11 +43,11 @@ Install both plugins and ARTEMIS with [`docs/INSTALL.md`](../INSTALL.md) at the 
 ```
 claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
-claude plugin install artemis-flutter-qa@artemis-platform
+claude plugin install artemis-qa@artemis-platform
 ```
 
 then `/artemis-setup:setup` and `/artemis-setup:verify` inside Claude Code. The skill is started only
-by you (`disable-model-invocation: true`): type `/artemis-flutter-qa:flutter-qa` followed by what you
+by you (`disable-model-invocation: true`): type `/artemis-qa:mobile-qa` followed by what you
 want. Self-test of the installed plugin (no device, no network):
 
 ```
@@ -152,7 +152,7 @@ List the exact production API host instead (`["api.acme.example"]`): then `api.a
 
 ### C.4 Identify your User Flow and Business Logic, and register them
 
-Who decides what (`<skill>/skills/flutter-qa/SKILL.md`, "Source responsibilities"):
+Who decides what (`<skill>/skills/mobile-qa/SKILL.md`, "Source responsibilities"):
 
 | Source (`kind`) | Decides |
 |---|---|
@@ -364,7 +364,7 @@ You drive it in conversation. Claude runs the commands below and asks you at eac
 ### D.1 Start
 
 ```
-/artemis-flutter-qa:flutter-qa Run a QA cycle on catalog <id> using the test build installed on my device.
+/artemis-qa:mobile-qa Run a QA cycle on catalog <id> using the test build installed on my device.
 ```
 
 Claude first runs `qa_profile.py check` (must be `PROFILE OK`; a missing or invalid profile stops
@@ -587,4 +587,4 @@ No `mobile_run_task` / autonomous agent; no LLM key; read-only adb only; never p
 payment; mutations only after your approval; no secrets in files, evidence or reports; no expected
 result without an approved source; no code or configuration changes (including `.gitignore`, MCP,
 ARTEMIS) without your approval; no action on an unverified device; reports only from scripts; the
-Postman collection is never sent; performance stays separate. Full list: `<skill>/skills/flutter-qa/SKILL.md`.
+Postman collection is never sent; performance stays separate. Full list: `<skill>/skills/mobile-qa/SKILL.md`.

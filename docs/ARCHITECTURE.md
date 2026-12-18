@@ -16,24 +16,24 @@ artemis-qa-platform/
 │   │   ├── skills/{check,setup,verify,update,rollback,uninstall}/
 │   │   ├── tests/                      unit tests + isolated end-to-end test
 │   │   └── docs/                       troubleshooting, E2E notes
-│   └── artemis-flutter-qa/             plugin: Flutter QA (skill, references, scripts, schemas,
+│   └── artemis-qa/             plugin: Flutter and React Native QA (skill, references, scripts, schemas,
 │                                       templates, tests, LICENSE (MIT))
 ├── docs/                               install guides, onboarding, checklist, architecture,
 │   ├── artemis-setup/                  maintenance; the plugins' changelogs and the
-│   └── artemis-flutter-qa/             Flutter QA usage guide
+│   └── artemis-qa/             QA usage guide
 ├── tools/check_monorepo.py             repository gate
 ├── README.md  CHANGELOG.md  LICENSE  LICENSES.md
 ```
 
 ## The three components
 
-| | ARTEMIS | artemis-setup | artemis-flutter-qa |
+| | ARTEMIS | artemis-setup | artemis-qa |
 |---|---|---|---|
 | Kind | Python engine, two MCP stdio servers | Claude Code plugin | Claude Code plugin |
-| Version source | `components/artemis/artemis_custom/release.json` (`custom-1.0.1`) | `plugins/artemis-setup/.claude-plugin/plugin.json` | `plugins/artemis-flutter-qa/.claude-plugin/plugin.json` |
-| Release tag | `artemis-custom-<x.y.z>` | `artemis-setup-<x.y.z>` | `artemis-flutter-qa-<x.y.z>` |
-| Tests | pytest in `components/artemis` | `python -m unittest discover -s plugins/artemis-setup/tests` + E2E | `python -m unittest discover -s plugins/artemis-flutter-qa/tests` |
-| Changelog | `components/artemis/artemis_custom/CHANGELOG.md` | `docs/artemis-setup/CHANGELOG.md` | `docs/artemis-flutter-qa/CHANGELOG.md` |
+| Version source | `components/artemis/artemis_custom/release.json` (`custom-1.0.1`) | `plugins/artemis-setup/.claude-plugin/plugin.json` | `plugins/artemis-qa/.claude-plugin/plugin.json` |
+| Release tag | `artemis-custom-<x.y.z>` | `artemis-setup-<x.y.z>` | `artemis-qa-<x.y.z>` |
+| Tests | pytest in `components/artemis` | `python -m unittest discover -s plugins/artemis-setup/tests` + E2E | `python -m unittest discover -s plugins/artemis-qa/tests` |
+| Changelog | `components/artemis/artemis_custom/CHANGELOG.md` | `docs/artemis-setup/CHANGELOG.md` | `docs/artemis-qa/CHANGELOG.md` |
 
 Each component is versioned, tagged and tested on its own. A change under one component's path
 must not change files of another; `tools/check_monorepo.py` reports which components a change
@@ -42,7 +42,7 @@ touches.
 ## Dependencies
 
 ```
-artemis-flutter-qa ──uses MCP servers "artemis", "artemis-adb"──▶ registered by artemis-setup
+artemis-qa ──uses MCP servers "artemis", "artemis-adb"──▶ registered by artemis-setup
 artemis-setup ──clones tag artemis-custom-x.y.z, installs components/artemis──▶ ARTEMIS
 ```
 

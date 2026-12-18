@@ -10,7 +10,7 @@ Mohamed A. Elkhateeb. There is no single license for every file; each path is co
 | New custom files inside `components/artemis/` (`artemis_custom/`, `tests/unit/custom/`, `tests/unit/mcp/test_adb_server_device_selection.py`, `NOTICE-CUSTOM.md`) | Apache License 2.0 | Mohamed A. Elkhateeb (`Copyright (c) Mohamed A. Elkhateeb` header) | `components/artemis/NOTICE-CUSTOM.md` |
 | `components/artemis/third_party/mobile_use/` | Apache License 2.0 | Minitap | `components/artemis/third_party/mobile_use/LICENSE` and `NOTICE` (unchanged) |
 | `plugins/artemis-setup/` | MIT License | Mohamed A. Elkhateeb | `plugins/artemis-setup/LICENSE` |
-| `plugins/artemis-flutter-qa/` | MIT License | Mohamed A. Elkhateeb | `plugins/artemis-flutter-qa/LICENSE` |
+| `plugins/artemis-qa/` | MIT License | Mohamed A. Elkhateeb | `plugins/artemis-qa/LICENSE` |
 | Everything else (root files, `docs/`, `tools/`, `.claude-plugin/`) | MIT License | Mohamed A. Elkhateeb | `LICENSE` at the repository root |
 
 ## Scope of the root `LICENSE`

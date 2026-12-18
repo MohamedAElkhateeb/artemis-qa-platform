@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "flutter-qa performance data (<QA_DIR>/perf/perf.json), written by build_perf_report.py",
+ "title": "mobile-qa performance data (<QA_DIR>/perf/perf.json), written by build_perf_report.py",
  "type": "object",
  "additionalProperties": false,
  "required": ["perf_version", "run", "app", "authorized_by", "thresholds_ms", "summary", "not_measured", "endpoints", "calls"],

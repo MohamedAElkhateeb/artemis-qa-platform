@@ -7,7 +7,7 @@ and credential environment variables. The plugin (Core) and the project package 
 personal path, host credential or key.
 
 **The Core is a Claude Code plugin.** It is installed from the team marketplace
-(`claude plugin install artemis-flutter-qa@artemis-platform`) into the plugin cache;
+(`claude plugin install artemis-qa@artemis-platform`) into the plugin cache;
 `${CLAUDE_PLUGIN_ROOT}` is that installed folder. Installing it does **not** install or configure
 ARTEMIS, register its MCP servers or connect a device: section 2 does that, once per machine.
 
@@ -18,7 +18,7 @@ ARTEMIS, register its MCP servers or connect a device: section 2 does that, once
 | Python | ≥ 3.11 (standard library only; `tomllib`) | every script | `python --version` |
 | git | any recent | run-folder ignore check, D14 safety | `git --version` |
 | Android platform-tools (`adb`) | any recent | read-only device listing, logcat capture, `dumpsys package` | `adb version` |
-| Claude Code | with plugin support (`claude plugin`) | runs the skill | `claude --version`; `claude plugin list` shows `artemis-flutter-qa` |
+| Claude Code | with plugin support (`claude plugin`) | runs the skill | `claude --version`; `claude plugin list` shows `artemis-qa` |
 | ARTEMIS | the team's build with `artemis-adb` (`list_devices`, `select_device` for device-gate method (a)) | device observation and actions | `mobile_diagnose` |
 | An Android device or emulator | authorized, state `device` | execution | `adb devices -l` |
 
@@ -93,5 +93,5 @@ in the plugin folder). It never touches a run's `evidence/`, `results.json`, `ru
 |---|---|---|
 | 2026-12-10 | 1 | First version (M15). |
 | 2026-12-13 | 1 | Editorial (plugin packaging): the Core is installed as a Claude Code plugin; self-test path from the installed plugin. No rule changed. |
-| 2026-12-13 | 1 | Editorial (plugin 1.0.1): install id `artemis-flutter-qa@artemis-platform`; section 2 installs ARTEMIS with the `artemis-setup` plugin, the manual registration is a fallback. No testing rule, status, schema or output changed. |
+| 2026-12-13 | 1 | Editorial (plugin 1.0.1): install id `artemis-qa@artemis-platform`; section 2 installs ARTEMIS with the `artemis-setup` plugin, the manual registration is a fallback. No testing rule, status, schema or output changed. |
 | 2026-12-15 | 1 | Editorial (plugin 1.0.2): "company ARTEMIS release" reads "custom ARTEMIS release". No testing rule, status, schema or output changed. |

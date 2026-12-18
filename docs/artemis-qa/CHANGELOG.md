@@ -2,6 +2,11 @@
 
 ## 1.1.0 — 2026-12-18
 
+**Renamed:** the plugin `artemis-flutter-qa` is now `artemis-qa` (install id `artemis-qa@artemis-platform`),
+and its skill `flutter-qa` is now `mobile-qa` (`/artemis-qa:mobile-qa`). Folders: `plugins/artemis-qa/`,
+`docs/artemis-qa/`. Project profiles, approvals, catalogs and runs are kept in the project and need no
+change. Entries below 1.1.0 keep the old names.
+
 React Native support. Flutter projects need no change: a profile without `project.framework` is a
 Flutter profile, and `rules-version` stays 1, so no project needs re-analysis.
 

@@ -1,4 +1,4 @@
-# React Native: API evidence for artemis-flutter-qa
+# React Native: API evidence for artemis-qa
 
 The QA skill reads every HTTP call from the device log. Flutter apps print it with PrettyDioLogger. A React
 Native app prints it with `artemisHttpLogger.js`, in this folder. Add it to the **debug build** of the app;

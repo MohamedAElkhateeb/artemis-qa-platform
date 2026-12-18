@@ -1,4 +1,4 @@
-# ARTEMIS onboarding — Flutter QA with Claude Code
+# ARTEMIS onboarding — mobile QA (Flutter and React Native) with Claude Code
 
 English first. **The Egyptian Arabic version follows below: "الدليل بالمصري".**
 
@@ -12,7 +12,7 @@ English first. **The Egyptian Arabic version follows below: "الدليل بال
 - Everything comes from one repository and one Claude Code marketplace, **artemis-platform**:
   - `artemis-setup` (plugin): installs a pinned ARTEMIS release, registers both MCP servers,
     verifies, updates, rolls back, uninstalls.
-  - `artemis-flutter-qa` (plugin): Flutter QA on Android — test cases from your requirement
+  - `artemis-qa` (plugin): Flutter and React Native QA on Android — test cases from your requirement
     documents, executed on your phone, with screen and API evidence and a QA report.
 - **No LLM / Gemini key is needed.** Do not create one.
 
@@ -45,7 +45,7 @@ In a terminal:
 ```
 claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
-claude plugin install artemis-flutter-qa@artemis-platform
+claude plugin install artemis-qa@artemis-platform
 ```
 
 Restart Claude Code. Then, inside Claude Code:
@@ -96,7 +96,7 @@ it into a chat or a ticket.
 Then open Claude Code **in the root of your Flutter project** (a git repository) and run:
 
 ```
-/artemis-flutter-qa:flutter-qa
+/artemis-qa:mobile-qa
 ```
 
 The first time, Claude onboards the project once:
@@ -526,7 +526,7 @@ IDs are stable: a case is never renumbered and an ID is never reused.
 - take passwords, tokens or keys in the chat, or write secrets into files, evidence or reports;
 - use an expected result without an approved source;
 - change code or configuration (including `.gitignore`, MCP, ARTEMIS) without your approval;
-- start the QA skill on its own — you run `/artemis-flutter-qa:flutter-qa`.
+- start the QA skill on its own — you run `/artemis-qa:mobile-qa`.
 
 ## 11. Everyday commands
 
@@ -543,7 +543,7 @@ Update the plugins (terminal), then restart Claude Code and run `/artemis-setup:
 ```
 claude plugin marketplace update artemis-platform
 claude plugin update artemis-setup@artemis-platform
-claude plugin update artemis-flutter-qa@artemis-platform
+claude plugin update artemis-qa@artemis-platform
 ```
 
 ## 12. Troubleshooting
@@ -564,7 +564,7 @@ Never paste keys, tokens, `.env` contents or `~/.claude.json` into a chat or a t
 
 - `docs/INSTALL.md` (Arabic: `docs/INSTALL.ar.md`) — the full installation guide
 - `docs/WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md` (Arabic: `.ar.md`) — writing your requirement documents
-- `docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`, sections C–F — onboarding, execution, reports, troubleshooting, with every command Claude runs
+- `docs/artemis-qa/COLLEAGUE-QUICKSTART.md`, sections C–F — onboarding, execution, reports, troubleshooting, with every command Claude runs
 - `docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md` — hands-on checklist
 
 ---
@@ -579,7 +579,7 @@ Never paste keys, tokens, `.env` contents or `~/.claude.json` into a chat or a t
 - كله جاي من repo واحد و marketplace واحد في Claude Code اسمه **artemis-platform**:
   - `artemis-setup` (plugin): بينزّل نسخة ARTEMIS متثبتة (pinned)، ويسجّل الـ MCP servers الاتنين،
     ويعمل verify و update و rollback و uninstall.
-  - `artemis-flutter-qa` (plugin): QA لتطبيقات Flutter على أندرويد — test cases من مستندات
+  - `artemis-qa` (plugin): QA لتطبيقات Flutter على أندرويد — test cases من مستندات
     المتطلبات بتاعتك، بتتنفذ على موبايلك، بأدلة من الشاشة والـ API وتقرير QA في الآخر.
 - **مش محتاج أي LLM / Gemini key.** ماتعملش واحد.
 
@@ -611,7 +611,7 @@ git ls-remote https://github.com/MohamedAElkhateeb/artemis-qa-platform
 ```
 claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
-claude plugin install artemis-flutter-qa@artemis-platform
+claude plugin install artemis-qa@artemis-platform
 ```
 
 اقفل Claude Code وافتحه تاني. بعدين جوه Claude Code:
@@ -662,7 +662,7 @@ adb logcat -d -s flutter | findstr /C:"Request" /C:"Response"
 بعد كده افتح Claude Code **في الـ root بتاع مشروع الـ Flutter** (لازم يكون git repository) وشغّل:
 
 ```
-/artemis-flutter-qa:flutter-qa
+/artemis-qa:mobile-qa
 ```
 
 أول مرة، Claude بيجهّز المشروع (onboarding) مرة واحدة:
@@ -1086,7 +1086,7 @@ BLOCKED. ورقم الـ test case بيفضل هو هو في كل حتة: فول
 - ياخد passwords أو tokens أو keys في الـ chat، أو يكتب أسرار في ملفات أو أدلة أو تقارير؛
 - يستخدم expected result من غير مصدر معتمد؛
 - يغيّر كود أو إعدادات (منها `.gitignore` و MCP و ARTEMIS) من غير موافقتك؛
-- يشغّل الـ QA skill من نفسه — إنت اللي بتشغّل `/artemis-flutter-qa:flutter-qa`.
+- يشغّل الـ QA skill من نفسه — إنت اللي بتشغّل `/artemis-qa:mobile-qa`.
 
 ## 11. الأوامر اللي هتستخدمها كل يوم
 
@@ -1103,7 +1103,7 @@ BLOCKED. ورقم الـ test case بيفضل هو هو في كل حتة: فول
 ```
 claude plugin marketplace update artemis-platform
 claude plugin update artemis-setup@artemis-platform
-claude plugin update artemis-flutter-qa@artemis-platform
+claude plugin update artemis-qa@artemis-platform
 ```
 
 ## 12. لو حاجة مش شغالة
@@ -1124,5 +1124,5 @@ claude plugin update artemis-flutter-qa@artemis-platform
 
 - `docs/INSTALL.md` (بالعربي: `docs/INSTALL.ar.md`) — دليل التثبيت كامل
 - `docs/WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md` (بالعربي: `.ar.md`) — إزاي تكتب مستندات المتطلبات
-- `docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`، الأقسام C–F — الـ onboarding والتنفيذ والتقارير وحل المشاكل، بكل الأوامر اللي Claude بيشغّلها
+- `docs/artemis-qa/COLLEAGUE-QUICKSTART.md`، الأقسام C–F — الـ onboarding والتنفيذ والتقارير وحل المشاكل، بكل الأوامر اللي Claude بيشغّلها
 - `docs/COLLEAGUE-ACCEPTANCE-CHECKLIST.md` — checklist عملي

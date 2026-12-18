@@ -1,4 +1,4 @@
-"""Load, validate and query the flutter-qa project profile (.qa/[<app>/]project.toml).
+"""Load, validate and query the mobile-qa project profile (.qa/[<app>/]project.toml).
 
 Usage (from the project root):
   python -I -B -X utf8 <skill>/scripts/qa_profile.py check [--profile PATH | --app NAME] [--root DIR]
@@ -310,7 +310,7 @@ def profile_from_args(args):
 
 # ---------------------------------------------------------------- CLI
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='flutter-qa project profile')
+    ap = argparse.ArgumentParser(description='mobile-qa project profile')
     sub = ap.add_subparsers(dest='cmd', required=True)
     for name in ('check', 'get', 'host'):
         sp = sub.add_parser(name)

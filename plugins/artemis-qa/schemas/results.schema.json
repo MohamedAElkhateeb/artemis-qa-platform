@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "flutter-qa run results (<runs.dir>/run-YYYY-MM-DD-<env>/results.json), schema v2",
+ "title": "mobile-qa run results (<runs.dir>/run-YYYY-MM-DD-<env>/results.json), schema v2",
  "description": "Documents the existing results format (D13: unchanged). render_report.py is the full validator (evidence files, FAIL fields, defect links, API citations). append_result.py validates each new entry against the $defs below before writing it. Extra keys are allowed, as in earlier runs. Every string is checked for secrets (tokens, passwords, Authorization values); phone numbers and names are allowed in evidence.",
  "type": "object",
  "required": ["run", "scenarios"],

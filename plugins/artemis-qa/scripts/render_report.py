@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render $QA_DIR/results.json (<runs.dir>/run-YYYY-MM-DD-<env>/results.json) into self-contained HTML reports (flutter-qa format), and validate it.
+"""Render $QA_DIR/results.json (<runs.dir>/run-YYYY-MM-DD-<env>/results.json) into self-contained HTML reports (mobile-qa format), and validate it.
 
 Usage: render_report.py $QA_DIR/results.json $QA_DIR/report
 Writes:

@@ -1,5 +1,5 @@
 name: shop_lite
-description: Synthetic fixture app for flutter-qa tests (not a real product).
+description: Synthetic fixture app for mobile-qa tests (not a real product).
 version: 2.1.0+7
 environment:
   sdk: ^3.5.0

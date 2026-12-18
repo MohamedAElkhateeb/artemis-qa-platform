@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "flutter-qa readiness settings (<package>/readiness.toml)",
+ "title": "mobile-qa readiness settings (<package>/readiness.toml)",
  "description": "Optional. Single source of keys for readiness.toml; an unknown key is an error. Approvals never live here (only in approvals.md).",
  "type": "object",
  "additionalProperties": false,

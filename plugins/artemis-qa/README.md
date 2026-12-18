@@ -1,7 +1,7 @@
-# artemis-flutter-qa (plugin)
+# artemis-qa (plugin)
 
-ARTEMIS Flutter QA, version 1.1.0, for Flutter and React Native apps on Android. One skill, `flutter-qa`, invoked explicitly as
-`/artemis-flutter-qa:flutter-qa` (`disable-model-invocation: true`: Claude never starts it on its
+ARTEMIS QA, version 1.1.0, for Flutter and React Native apps on Android. One skill, `mobile-qa`, invoked explicitly as
+`/artemis-qa:mobile-qa` (`disable-model-invocation: true`: Claude never starts it on its
 own). Claude is the test brain; ARTEMIS (`artemis` and `artemis-adb` MCP servers) is the device
 layer. Standard-library Python 3.11+ only; no LLM key.
 
@@ -10,7 +10,7 @@ Install:
 ```
 claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
-claude plugin install artemis-flutter-qa@artemis-platform
+claude plugin install artemis-qa@artemis-platform
 ```
 
 This plugin does not install ARTEMIS. The `artemis-setup` plugin from the same marketplace installs it
@@ -18,7 +18,7 @@ and registers both MCP servers: `/artemis-setup:setup`, then `/artemis-setup:ver
 
 | Folder | Content |
 |---|---|
-| `skills/flutter-qa/SKILL.md` | stages, gates, hard rules, and where every rule lives |
+| `skills/mobile-qa/SKILL.md` | stages, gates, hard rules, and where every rule lives |
 | `references/` | the detailed rules, read on demand (`01-install.md` … ) |
 | `scripts/` | deterministic tools: discovery, profile, index, readiness, catalog lint, trace, device gate, API capture, secret redaction, run, results, reports, Postman, performance, usage, cleanup |
 | `schemas/` | JSON schemas: project profile, catalog, readiness, results, performance |
@@ -40,7 +40,7 @@ python -I -B -X utf8 -m unittest discover -s "<installPath>/tests"
 
 Documentation in the repository <https://github.com/MohamedAElkhateeb/artemis-qa-platform>:
 installation `docs/INSTALL.md`; use (project onboarding, test execution, reports, troubleshooting)
-sections C–F of `docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`; writing the requirement documents
+sections C–F of `docs/artemis-qa/COLLEAGUE-QUICKSTART.md`; writing the requirement documents
 `docs/WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md`.
 
 ## License

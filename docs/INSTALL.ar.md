@@ -1,4 +1,4 @@
-# دليل تثبيت واستخدام ARTEMIS و Flutter QA في Claude Code (للزملاء)
+# دليل تثبيت واستخدام ARTEMIS QA في Claude Code لتطبيقات Flutter و React Native (للزملاء)
 
 هذا الدليل ترجمة مختصرة لـ [INSTALL.md](INSTALL.md)، والمرجع عند أي اختلاف هو النسخة الإنجليزية.
 الأوامر مكتوبة كما هي بدون ترجمة.
@@ -96,7 +96,7 @@ claude --version
 ```
 claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
-claude plugin install artemis-flutter-qa@artemis-platform
+claude plugin install artemis-qa@artemis-platform
 ```
 
 ثبّت الاثنين صراحةً، لأن Plugin الـ QA لا يثبّت artemis-setup تلقائيًا. بعد التثبيت أعد تشغيل Claude Code.
@@ -149,7 +149,7 @@ claude mcp list
 ## 5. Plugin الـ QA لا يحتاج أي إعداد
 
 يستخدم Plugin الـ QA نفس أسماء السيرفرات التي سجّلها Setup (`artemis` و `artemis-adb`). إذا وجدت في مرجع
-تثبيته (`plugins/artemis-flutter-qa/references/01-install.md`، قسم "ARTEMIS and MCP") تسجيلًا يدويًا بـ
+تثبيته (`plugins/artemis-qa/references/01-install.md`، قسم "ARTEMIS and MCP") تسجيلًا يدويًا بـ
 `claude mcp add`، **تجاهله**، لأن Setup قام بذلك بالفعل.
 
 ## 6. أول فحص للجهاز (خطوة منفصلة، على جهازك أنت)
@@ -200,17 +200,17 @@ claude mcp list
    لتطبيقك، ويجب أن يُظهر فحص البيئة في بداية كل run (ENV-CHECK) وجود طلبات.
 
 **تطبيق React Native:** بدل PrettyDioLogger، أضف إلى الـ debug build أداة ARTEMIS HTTP logger. انسخ
-`plugins/artemis-flutter-qa/react-native/artemisHttpLogger.js` إلى التطبيق، واكتب
+`plugins/artemis-qa/react-native/artemisHttpLogger.js` إلى التطبيق، واكتب
 `if (__DEV__) installArtemisHttpLogger();` في أول `index.js`، وفي ملف الإعدادات اكتب
 `framework = "react_native"` و `capture.adapter = "rn_http"`. الأداة تغطي `fetch()` و axios. الخطوات
-الكاملة وأمر التحقق في `plugins/artemis-flutter-qa/react-native/README.md`.
+الكاملة وأمر التحقق في `plugins/artemis-qa/react-native/README.md`.
 
 ### التشغيل
 
 افتح Claude Code في المجلد الرئيسي لمشروع التطبيق (يجب أن يكون git repository)، ثم نفّذ:
 
 ```
-/artemis-flutter-qa:flutter-qa
+/artemis-qa:mobile-qa
 ```
 
 لا يشغّل Claude هذا الـ skill من تلقاء نفسه أبدًا. في المرة الأولى يجهّز المشروع (onboarding) مرة واحدة:
@@ -234,7 +234,7 @@ claude mcp list
 
 الدليل التفصيلي، مع الأوامر التي ينفّذها Claude ومخرجاتها المتوقعة، موجود في الأقسام C (onboarding) و D
 (التنفيذ) و E (التقارير) و F (حل المشاكل) من
-[`docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`](artemis-flutter-qa/COLLEAGUE-QUICKSTART.md)
+[`docs/artemis-qa/COLLEAGUE-QUICKSTART.md`](artemis-qa/COLLEAGUE-QUICKSTART.md)
 (بالإنجليزية). أقسام التثبيت فيه (A و B) استُبدلت بهذا الدليل.
 
 ## أوامر أخرى
@@ -250,7 +250,7 @@ claude mcp list
 ```
 claude plugin marketplace update artemis-platform
 claude plugin update artemis-setup@artemis-platform
-claude plugin update artemis-flutter-qa@artemis-platform
+claude plugin update artemis-qa@artemis-platform
 ```
 
 بعدها أعد تشغيل Claude Code، ونفّذ `/artemis-setup:update`. لمعرفة الإصدارات المثبتة استخدم `claude plugin list`.
@@ -262,7 +262,7 @@ claude plugin update artemis-flutter-qa@artemis-platform
 2. ثم احذف الـ Plugins والـ Marketplace:
 
    ```
-   claude plugin uninstall artemis-flutter-qa@artemis-platform
+   claude plugin uninstall artemis-qa@artemis-platform
    claude plugin uninstall artemis-setup@artemis-platform
    claude plugin marketplace remove artemis-platform
    ```

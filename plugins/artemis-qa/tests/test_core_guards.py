@@ -1,4 +1,4 @@
-"""N8 static guards for the Core (this plugin folder: skills/flutter-qa/SKILL.md plus references/,
+"""N8 static guards for the Core (this plugin folder: skills/mobile-qa/SKILL.md plus references/,
 scripts/, schemas/, templates/, tests/).
 
 - SKILL.md stays small (<= 250 lines) and keeps its frontmatter name.
@@ -20,7 +20,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)                                  # the plugin root
-SKILL_MD = 'skills/flutter-qa/SKILL.md'                        # relative to the plugin root
+SKILL_MD = 'skills/mobile-qa/SKILL.md'                        # relative to the plugin root
 TEXT_EXT = {'.md', '.py', '.json', '.toml', '.txt', '.sh', '.yaml', '.yml', '.html', '.css', '.js', '.csv'}
 GENERIC = {'android', 'example', 'staging', 'production', 'prod', 'test', 'tests', 'debug', 'release',
            'mobile', 'server', 'backend', 'portal', 'admin', 'online', 'service', 'services', 'account',
@@ -128,7 +128,7 @@ class CoreGuards(unittest.TestCase):
     def test_skill_md_size_and_name(self):
         text = self.files[SKILL_MD]
         self.assertLessEqual(len(text.splitlines()), 250)
-        self.assertRegex(text, r'\A---\nname: flutter-qa\n')
+        self.assertRegex(text, r'\A---\nname: mobile-qa\n')
 
     def test_no_project_specific_terms(self):
         found = leaks(self.files, profile_terms())

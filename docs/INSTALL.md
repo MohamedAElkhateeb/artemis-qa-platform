@@ -1,4 +1,4 @@
-# Installing ARTEMIS + Flutter QA for Claude Code
+# Installing ARTEMIS + ARTEMIS QA (Flutter and React Native) for Claude Code
 
 One marketplace, two plugins, one setup command. About 10 minutes, most of it downloads.
 You do **not** need an LLM / Gemini key. Do not create one.
@@ -94,7 +94,7 @@ installs without it.)
 ```
 claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
-claude plugin install artemis-flutter-qa@artemis-platform
+claude plugin install artemis-qa@artemis-platform
 ```
 
 Install both explicitly: the QA plugin does not pull in artemis-setup by itself. Restart Claude
@@ -150,7 +150,7 @@ about a missing Gemini / LLM key — it is not used.
 ## 5. QA plugin: nothing to configure
 
 The QA plugin uses exactly the server names setup registered (`artemis`, `artemis-adb`). If its
-install reference (`plugins/artemis-flutter-qa/references/01-install.md`, section "ARTEMIS and
+install reference (`plugins/artemis-qa/references/01-install.md`, section "ARTEMIS and
 MCP") describes a manual `claude mcp add`, **skip it** — setup already did this.
 
 ## 6. First device check (separate step, your own device)
@@ -201,15 +201,15 @@ How to check:
    the environment check at the start of a run (ENV-CHECK) must show calls.
 
 **React Native app:** the build must include the ARTEMIS HTTP logger instead. Copy
-`plugins/artemis-flutter-qa/react-native/artemisHttpLogger.js` into the app, call
+`plugins/artemis-qa/react-native/artemisHttpLogger.js` into the app, call
 `if (__DEV__) installArtemisHttpLogger();` at the top of `index.js`, and set `framework = "react_native"`
 and `capture.adapter = "rn_http"` in the profile. It covers `fetch()` and axios. Full steps and the check
-command: `plugins/artemis-flutter-qa/react-native/README.md`.
+command: `plugins/artemis-qa/react-native/README.md`.
 
 Then open Claude Code in the root of your app project (a git repository) and run:
 
 ```
-/artemis-flutter-qa:flutter-qa
+/artemis-qa:mobile-qa
 ```
 
 Claude never starts this skill on its own. The first time, it onboards the project, once:
@@ -229,7 +229,7 @@ chat or files.
 
 Step-by-step guide with the commands Claude runs and their expected output: sections C (onboarding),
 D (execution), E (reports) and F (troubleshooting) of
-[`docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`](artemis-flutter-qa/COLLEAGUE-QUICKSTART.md).
+[`docs/artemis-qa/COLLEAGUE-QUICKSTART.md`](artemis-qa/COLLEAGUE-QUICKSTART.md).
 Its install sections (A–B) are replaced by this guide.
 
 ## Other commands
@@ -245,7 +245,7 @@ Its install sections (A–B) are replaced by this guide.
 ```
 claude plugin marketplace update artemis-platform
 claude plugin update artemis-setup@artemis-platform
-claude plugin update artemis-flutter-qa@artemis-platform
+claude plugin update artemis-qa@artemis-platform
 ```
 
 Restart Claude Code, then run `/artemis-setup:update`. Check the installed versions with
@@ -259,7 +259,7 @@ Restart Claude Code, then run `/artemis-setup:update`. Check the installed versi
 2. Then remove the plugins and the marketplace:
 
    ```
-   claude plugin uninstall artemis-flutter-qa@artemis-platform
+   claude plugin uninstall artemis-qa@artemis-platform
    claude plugin uninstall artemis-setup@artemis-platform
    claude plugin marketplace remove artemis-platform
    ```

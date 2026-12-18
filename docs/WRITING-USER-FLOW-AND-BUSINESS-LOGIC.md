@@ -1,12 +1,12 @@
-# Writing the User Flow and Business Logic documents (for Flutter QA)
+# Writing the User Flow and Business Logic documents (for ARTEMIS QA)
 
 Arabic version: [WRITING-USER-FLOW-AND-BUSINESS-LOGIC.ar.md](WRITING-USER-FLOW-AND-BUSINESS-LOGIC.ar.md).
 
-The `artemis-flutter-qa` plugin tests your app **against your own requirement documents**. Two of them
+The `artemis-qa` plugin tests your app **against your own requirement documents**. Two of them
 matter most: the **User Flow** and the **Business Logic**. This guide explains what they are, why the
 tool needs them, how to write them so the tool can use them, and what to do if you have none yet.
 Details and every command: sections C.4–C.7 of
-[`artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`](artemis-flutter-qa/COLLEAGUE-QUICKSTART.md).
+[`artemis-qa/COLLEAGUE-QUICKSTART.md`](artemis-qa/COLLEAGUE-QUICKSTART.md).
 
 ## 1. What they are
 
@@ -64,7 +64,7 @@ must be true* when they get there.
 
 ## 4. Examples
 
-From the plugin's synthetic example project (`plugins/artemis-flutter-qa/tests/fixtures/app_b/docs/`,
+From the plugin's synthetic example project (`plugins/artemis-qa/tests/fixtures/app_b/docs/`,
 a made-up shop app). Both are **excerpts**: the full files also have a status line, `ORD-05` under
 `## Payment`, and `UF-03`.
 

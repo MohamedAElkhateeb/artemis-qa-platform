@@ -10,7 +10,7 @@ Maintained by Mohamed A. Elkhateeb — <https://github.com/MohamedAElkhateeb/art
 |---|---|---|---|---|
 | **ARTEMIS** (engine) | `components/artemis/` | Google ARTEMIS + custom ARTEMIS patches ARTEMIS-CUSTOM-0001..0003. Two MCP servers: `artemis` (device state, diagnostics) and `artemis-adb` (taps, swipes, text, keys, apps, UI hierarchy, screenshots, device selection). **Not** a Claude Code plugin. | `custom-1.0.1` (tag `artemis-custom-1.0.1`) | Apache-2.0 (Google LLC), modified by Mohamed A. Elkhateeb |
 | **artemis-setup** (plugin) | `plugins/artemis-setup/` | Installs the pinned ARTEMIS release from this repository into `%LOCALAPPDATA%\artemis-setup`, registers both MCP servers, verifies, updates, rolls back, uninstalls. | `version` in its `plugin.json` | MIT |
-| **artemis-flutter-qa** (plugin) | `plugins/artemis-flutter-qa/` | Flutter and React Native QA on Android: project onboarding, requirement readiness, test-case catalog and traceability, execution with screen and API evidence, QA report, Postman handoff, optional performance report. | `version` in its `plugin.json` | MIT |
+| **artemis-qa** (plugin) | `plugins/artemis-qa/` | Flutter and React Native QA on Android: project onboarding, requirement readiness, test-case catalog and traceability, execution with screen and API evidence, QA report, Postman handoff, optional performance report. | `version` in its `plugin.json` | MIT |
 
 Marketplace: `.claude-plugin/marketplace.json` (name `artemis-platform`).
 
@@ -39,20 +39,20 @@ No Gemini or other LLM key is needed. (Upstream ARTEMIS also has an autonomous a
 ```
 claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform
 claude plugin install artemis-setup@artemis-platform
-claude plugin install artemis-flutter-qa@artemis-platform
+claude plugin install artemis-qa@artemis-platform
 ```
 
 Restart Claude Code, then inside Claude Code run `/artemis-setup:check`, `/artemis-setup:setup`,
 restart again, and `/artemis-setup:verify`. In a Flutter project, run
-`/artemis-flutter-qa:flutter-qa` to onboard the project and run QA.
+`/artemis-qa:mobile-qa` to onboard the project and run QA.
 
 ## Documentation
 
 - [docs/INSTALL.md](docs/INSTALL.md) — full installation, phone connection, first QA run,
   updates, uninstall and troubleshooting (Arabic: [docs/INSTALL.ar.md](docs/INSTALL.ar.md)).
 - [docs/ONBOARDING.md](docs/ONBOARDING.md) — onboarding guide in English and Egyptian Arabic.
-- [docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md](docs/artemis-flutter-qa/COLLEAGUE-QUICKSTART.md),
-  sections C–F — the Flutter QA usage guide: onboarding, execution, reports, troubleshooting.
+- [docs/artemis-qa/COLLEAGUE-QUICKSTART.md](docs/artemis-qa/COLLEAGUE-QUICKSTART.md),
+  sections C–F — the QA usage guide (Flutter and React Native): onboarding, execution, reports, troubleshooting.
 - [docs/WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md](docs/WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md) —
   how to write the requirement documents the QA plugin tests against
   ([Arabic](docs/WRITING-USER-FLOW-AND-BUSINESS-LOGIC.ar.md)).
@@ -70,7 +70,7 @@ restart again, and `/artemis-setup:verify`. In a Flutter project, run
 Changelogs: [CHANGELOG.md](CHANGELOG.md) (repository),
 [components/artemis/artemis_custom/CHANGELOG.md](components/artemis/artemis_custom/CHANGELOG.md),
 [docs/artemis-setup/CHANGELOG.md](docs/artemis-setup/CHANGELOG.md),
-[docs/artemis-flutter-qa/CHANGELOG.md](docs/artemis-flutter-qa/CHANGELOG.md).
+[docs/artemis-qa/CHANGELOG.md](docs/artemis-qa/CHANGELOG.md).
 
 ## License and attribution
 

@@ -1,12 +1,12 @@
-# كتابة مستندَي User Flow و Business Logic (لـ Flutter QA)
+# كتابة مستندَي User Flow و Business Logic (لـ ARTEMIS QA)
 
 النسخة الإنجليزية (المرجع): [WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md](WRITING-USER-FLOW-AND-BUSINESS-LOGIC.md).
 
-بلاجن `artemis-flutter-qa` يختبر تطبيقك **مقابل مستندات المتطلبات الخاصة بك**. وأهم مستندين هما
+بلاجن `artemis-qa` يختبر تطبيقك **مقابل مستندات المتطلبات الخاصة بك**. وأهم مستندين هما
 **User Flow** و **Business Logic**. يشرح هذا الدليل ما هما، ولماذا تحتاجهما الأداة، وكيف تكتبهما بحيث
 تستطيع الأداة استخدامهما، وماذا تفعل إن لم يكن عندك أيٌّ منهما بعد.
 التفاصيل وكل الأوامر في الأقسام C.4–C.7 من
-[`artemis-flutter-qa/COLLEAGUE-QUICKSTART.md`](artemis-flutter-qa/COLLEAGUE-QUICKSTART.md) (بالإنجليزية).
+[`artemis-qa/COLLEAGUE-QUICKSTART.md`](artemis-qa/COLLEAGUE-QUICKSTART.md) (بالإنجليزية).
 
 ## 1. ما هما
 
@@ -60,7 +60,7 @@
 
 ## 4. أمثلة
 
-من مشروع المثال الوهمي داخل البلاجن (`plugins/artemis-flutter-qa/tests/fixtures/app_b/docs/`، تطبيق
+من مشروع المثال الوهمي داخل البلاجن (`plugins/artemis-qa/tests/fixtures/app_b/docs/`، تطبيق
 متجر مُختلَق). كلاهما **مقتطف** (excerpt): الملفات الكاملة فيها أيضًا سطر الحالة (status)، و `ORD-05`
 تحت `## Payment`، و `UF-03`.
 

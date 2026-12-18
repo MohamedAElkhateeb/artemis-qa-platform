@@ -12,7 +12,7 @@ Fill in:
 - Claude Code version:
 - artemis-setup plugin version:
 - ARTEMIS release tag / commit (from `/artemis-setup:verify`):
-- artemis-flutter-qa version:
+- artemis-qa version:
 
 Result values: `PASS` / `FAIL` / `NOT RUN`. On a FAIL, add the exact message or a screenshot.
 Never paste keys, tokens or `.env` contents.
@@ -20,7 +20,7 @@ Never paste keys, tokens or `.env` contents.
 | # | Item | How to check | Result |
 |---|---|---|---|
 | 1 | Marketplace access succeeded | `claude plugin marketplace add https://github.com/MohamedAElkhateeb/artemis-qa-platform` completes without errors | NOT RUN |
-| 2 | Both plugins installed | `claude plugin list` shows `artemis-setup@artemis-platform` and `artemis-flutter-qa@artemis-platform` | NOT RUN |
+| 2 | Both plugins installed | `claude plugin list` shows `artemis-setup@artemis-platform` and `artemis-qa@artemis-platform` | NOT RUN |
 | 3 | ARTEMIS source downloaded from the public repository | `/artemis-setup:check` → `installed.source` is `https://github.com/MohamedAElkhateeb/artemis-qa-platform` | NOT RUN |
 | 4 | Release verified | Setup did not refuse the release; `/artemis-setup:verify` → `release commit matches state`, `ARTEMIS source tree matches pin` and `uv.lock hash matches pin` PASS | NOT RUN |
 | 5 | Python environment created successfully | `/artemis-setup:verify` → `venv python starts` PASS | NOT RUN |
@@ -33,7 +33,7 @@ Never paste keys, tokens or `.env` contents.
 | 12 | Existing unrelated MCP registrations preserved | other servers in `/mcp` are unchanged after setup | NOT RUN |
 | 13 | No automatic phone wake or unlock | connect a **locked** phone; ARTEMIS does not wake or unlock it, and no settings change | NOT RUN |
 | 14 | Android device detected after manual authorization | unlock the phone, accept "Allow USB debugging", then ask Claude to call `artemis-adb list_devices` → state `device` | NOT RUN |
-| 15 | QA plugin can use ARTEMIS successfully | `/artemis-flutter-qa:flutter-qa` device gate passes and one screenshot is taken via `mobile_get_device_state` | NOT RUN |
+| 15 | QA plugin can use ARTEMIS successfully | `/artemis-qa:mobile-qa` device gate passes and one screenshot is taken via `mobile_get_device_state` | NOT RUN |
 
 Notes:
 

@@ -22,7 +22,7 @@ Run from the repository root (Windows, no device, no network unless stated).
 | ARTEMIS gate | see "ARTEMIS release gate" below | |
 | artemis-setup | `python -I -B -X utf8 -m unittest discover -s plugins/artemis-setup/tests` | includes a check that the pin matches this repository |
 | artemis-setup E2E | `python plugins/artemis-setup/tests/e2e_isolated.py --artemis-repo <scratch clone> --commit-a <pinned commit> --work <dir outside temp>` | real claude/git/uv in a temporary config; see `plugins/artemis-setup/docs/E2E-TEST.md` |
-| artemis-flutter-qa | `python -I -B -X utf8 -W error::ResourceWarning -m unittest discover -s plugins/artemis-flutter-qa/tests` | must end `OK` |
+| artemis-qa | `python -I -B -X utf8 -W error::ResourceWarning -m unittest discover -s plugins/artemis-qa/tests` | must end `OK` |
 | Manifests | `claude plugin validate . --strict`, and the same for each `plugins/<name>` | |
 | Repository gate | `python tools/check_monorepo.py` | |
 
@@ -53,7 +53,7 @@ Run from the repository root (Windows, no device, no network unless stated).
 A change outside `plugins/` (root documents, `docs/`, `tools/`) needs no version bump: users do not
 install those files. Record it in the root `CHANGELOG.md`.
 
-### artemis-flutter-qa specifics
+### artemis-qa specifics
 
 | Change | Version |
 |---|---|
@@ -61,7 +61,7 @@ install those files. Record it in the root `CHANGELOG.md`.
 | a new capability that existing profiles, catalogs and runs still work with | minor (`1.0.x` → `1.1.0`) |
 | a change that existing profiles, catalogs, approvals or results must be migrated for (a required profile key, a schema change, a status value) | major (`1.x` → `2.0.0`) |
 
-- Every file in `plugins/artemis-flutter-qa/references/` carries `rules-version` and a changelog
+- Every file in `plugins/artemis-qa/references/` carries `rules-version` and a changelog
   table whose rows are `semantic` or `editorial`. A rule change is semantic: bump that file's
   `rules-version` and add a row (`references/statuses.md` changes together with the report
   validator). A wording-only change is an editorial row with the same `rules-version`. Projects
@@ -71,7 +71,7 @@ install those files. Record it in the root `CHANGELOG.md`.
   `tests/fixtures/app_b/`. A failure of `test_no_project_specific_terms` means a project value
   reached the plugin — remove it; never weaken the guard. The guard only knows the profiles it can
   find, so also search for your own project's names and hosts before a release, for example
-  `git grep -n -i -E "<your app or company names>|<your hosts>" -- plugins/artemis-flutter-qa`.
+  `git grep -n -i -E "<your app or company names>|<your hosts>" -- plugins/artemis-qa`.
 
 ## Releasing ARTEMIS (`artemis-custom-x.y.z`)
 

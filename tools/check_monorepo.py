@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTEMIS = "components/artemis"
 UPSTREAM_BASE_KEY = ("upstream", "base_commit")
 LICENSE_FILES = ("LICENSE", "third_party/mobile_use/LICENSE", "third_party/mobile_use/NOTICE")
-TEST_ALLOW_PREFIXES = ("plugins/artemis-setup/tests/", "plugins/artemis-flutter-qa/tests/")
+TEST_ALLOW_PREFIXES = ("plugins/artemis-setup/tests/", "plugins/artemis-qa/tests/")
 # Reviewed, non-personal hits in documentation: (path, label, substring of the line, reason).
 DOC_ALLOW = [
     ("plugins/artemis-setup/skills/setup/SKILL.md", "local ARTEMIS clone path", "such as one under `C:\\Tools\\artemis`",
@@ -44,7 +44,7 @@ DOC_ALLOW = [
 COMPONENTS = {
     "artemis": "components/artemis/",
     "artemis-setup": "plugins/artemis-setup/",
-    "artemis-flutter-qa": "plugins/artemis-flutter-qa/",
+    "artemis-qa": "plugins/artemis-qa/",
 }
 
 
@@ -124,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
         elif ours != theirs:
             fails.append(f"{ARTEMIS}/{rel}: differs from upstream {base[:10]}")
     for rel in (f"{ARTEMIS}/NOTICE-CUSTOM.md", "LICENSES.md", "LICENSE", "plugins/artemis-setup/LICENSE",
-                "plugins/artemis-flutter-qa/LICENSE"):
+                "plugins/artemis-qa/LICENSE"):
         if rel not in tracked:
             fails.append(f"{rel}: missing")
 

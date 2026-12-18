@@ -1,10 +1,10 @@
 ---
-name: flutter-qa
-description: Generic, project-independent mobile QA for Flutter and React Native apps on Android, with Claude as the test brain and ARTEMIS (artemis-adb) as the device layer. Onboards a project from its .qa profile, gates on documentation readiness, drafts and reviews requirements, generates or reviews a test-case catalog with traceability, executes approved scenarios with evidence, and produces the QA report, the Postman handoff and a separate performance report. Invoke explicitly with /artemis-flutter-qa:flutter-qa.
+name: mobile-qa
+description: Generic, project-independent mobile QA for Flutter and React Native apps on Android, with Claude as the test brain and ARTEMIS (artemis-adb) as the device layer. Onboards a project from its .qa profile, gates on documentation readiness, drafts and reviews requirements, generates or reviews a test-case catalog with traceability, executes approved scenarios with evidence, and produces the QA report, the Postman handoff and a separate performance report. Invoke explicitly with /artemis-qa:mobile-qa.
 disable-model-invocation: true
 ---
 
-# flutter-qa — generic Flutter and React Native QA (Core)
+# mobile-qa — generic Flutter and React Native QA (Core)
 
 Core rules version: 1 (2026-12-10).
 

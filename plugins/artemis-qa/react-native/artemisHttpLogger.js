@@ -1,6 +1,6 @@
 /*
  * ARTEMIS HTTP logger for React Native (debug builds only).
- * Part of the artemis-flutter-qa plugin: https://github.com/MohamedAElkhateeb/artemis-qa-platform (MIT).
+ * Part of the artemis-qa plugin: https://github.com/MohamedAElkhateeb/artemis-qa-platform (MIT).
  *
  * Prints every HTTP call to the device log so the QA plugin can read it with `adb logcat`, the same way
  * PrettyDioLogger does for Flutter. It patches XMLHttpRequest, which React Native's fetch() and axios both
