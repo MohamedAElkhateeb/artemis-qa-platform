@@ -6,7 +6,11 @@
 Standard library only; runs with any Python >= 3.9. Windows first.
 
 Subcommands
-  check      read-only: prerequisites, install state, existing MCP registrations
+  check      read-only: prerequisites, install state, existing MCP registrations,
+             and the fixes for anything missing
+  prepare    install the missing prerequisites with winget and/or add Android
+             platform-tools to the user PATH (only the items passed; needs the
+             user's explicit yes first)
   plan       read-only: exactly what `install` would do
   install    clone the pinned release of the artemis-platform monorepo, verify the
              commit, the ARTEMIS source tree (components/artemis) and the uv.lock hash,
@@ -18,7 +22,11 @@ Subcommands
   uninstall  remove our registrations and installed releases
 
 Safety
-  * Never installs Git, Python, uv or ADB; reports what is missing instead.
+  * Installs Git, Python, uv or platform-tools, or changes the user PATH, only through
+    `prepare`, and only the items named on its command line.
+  * A tool installed but not on PATH yet (a fresh winget install, the Android SDK's
+    platform-tools) is found in its usual folder, so setup needs no restart before
+    installing ARTEMIS.
   * Never touches an Android device: no adb shell, no mobile_diagnose fixes,
     no device probe, no emulator launch. Servers start with
     ARTEMIS_KEEP_DEVICE_AWAKE=false.
@@ -139,11 +147,77 @@ def claude_config_path() -> Path:
     return Path.home() / ".claude.json"
 
 
-def tool_path(name: str, env_var: str) -> str | None:
-    override = os.environ.get(env_var)
+#: winget package ids used by `prepare` (all published in microsoft/winget-pkgs).
+WINGET_IDS = {
+    "python": "Python.Python.3.13",
+    "uv": "astral-sh.uv",
+    "git": "Git.Git",
+    "adb": "Google.PlatformTools",
+}
+
+
+def _is_windows() -> bool:
+    return os.name == "nt"
+
+
+def _env_path(var: str, *parts: str) -> Path | None:
+    base = os.environ.get(var)
+    return Path(base, *parts) if base else None
+
+
+def known_locations(name: str) -> list[Path]:
+    """Where Windows installers put a tool, for when it is not (yet) on PATH."""
+    if not _is_windows():
+        return []
+    links = _env_path("LOCALAPPDATA", "Microsoft", "WinGet", "Links", f"{name}.exe")
+    home = Path.home()
+    found: list[Path | None] = []
+    if name == "uv":
+        found = [links, home / ".local" / "bin" / "uv.exe", home / ".cargo" / "bin" / "uv.exe"]
+    elif name == "adb":
+        found = [
+            _env_path("ANDROID_HOME", "platform-tools", "adb.exe"),
+            _env_path("ANDROID_SDK_ROOT", "platform-tools", "adb.exe"),
+            _env_path("LOCALAPPDATA", "Android", "Sdk", "platform-tools", "adb.exe"),
+            links,
+        ]
+    elif name == "git":
+        found = [
+            _env_path("ProgramFiles", "Git", "cmd", "git.exe"),
+            _env_path("LOCALAPPDATA", "Programs", "Git", "cmd", "git.exe"),
+        ]
+    elif name == "python":
+        for version in ("313", "312"):
+            found += [
+                _env_path("LOCALAPPDATA", "Programs", "Python", f"Python{version}", "python.exe"),
+                _env_path("ProgramFiles", f"Python{version}", "python.exe"),
+            ]
+    elif name == "py":
+        found = [
+            _env_path("LOCALAPPDATA", "Programs", "Python", "Launcher", "py.exe"),
+            _env_path("WINDIR", "py.exe"),
+        ]
+    elif name == "winget":
+        found = [_env_path("LOCALAPPDATA", "Microsoft", "WindowsApps", "winget.exe")]
+    return [p for p in found if p]
+
+
+def find_tool(name: str, env_var: str | None = None) -> tuple[str | None, bool]:
+    """(path, on_path). An override or PATH first, then the tool's usual install folders."""
+    override = os.environ.get(env_var) if env_var else None
     if override:
-        return override
-    return shutil.which(name)
+        return override, True
+    found = shutil.which(name)
+    if found:
+        return found, True
+    for candidate in known_locations(name):
+        if candidate.is_file():
+            return str(candidate), False
+    return None, False
+
+
+def tool_path(name: str, env_var: str) -> str | None:
+    return find_tool(name, env_var)[0]
 
 
 def run(
@@ -310,11 +384,18 @@ def find_system_python(uv: str | None, supported: list[str]) -> str | None:
             )
             if proc.returncode == 0 and proc.stdout.strip():
                 return proc.stdout.strip().splitlines()[-1]
-    if os.name == "nt" and shutil.which("py"):
+    launcher = find_tool("py")[0] if _is_windows() else None
+    if launcher:
         for version in supported:
-            proc = run(["py", f"-{version}", "-c", "import sys; print(sys.executable)"], timeout=60)
+            proc = run([launcher, f"-{version}", "-c", "import sys; print(sys.executable)"],
+                       timeout=60)
             if proc.returncode == 0 and proc.stdout.strip():
                 return proc.stdout.strip()
+    for candidate in known_locations("python"):
+        if candidate.is_file():
+            ver = python_version(str(candidate))
+            if ver and f"{ver[0]}.{ver[1]}" in supported:
+                return str(candidate)
     return None
 
 
@@ -342,15 +423,16 @@ def smart_app_control_state() -> str:
 
 
 def prerequisites(pin: dict[str, Any]) -> dict[str, Any]:
-    git = tool_path("git", "ARTEMIS_SETUP_GIT")
-    uv = tool_path("uv", "ARTEMIS_SETUP_UV")
+    git, git_on_path = find_tool("git", "ARTEMIS_SETUP_GIT")
+    uv, uv_on_path = find_tool("uv", "ARTEMIS_SETUP_UV")
     claude = tool_path("claude", "ARTEMIS_SETUP_CLAUDE")
-    adb = tool_path("adb", "ARTEMIS_SETUP_ADB")
+    adb, adb_on_path = find_tool("adb", "ARTEMIS_SETUP_ADB")
+    winget = find_tool("winget", "ARTEMIS_SETUP_WINGET")[0]
     supported = list(pin.get("python", {}).get("supported", ["3.13", "3.12"]))
     python = find_system_python(uv, supported)
     facts: dict[str, Any] = {
         "os": f"{platform.system()} {platform.release()}",
-        "windows": os.name == "nt",
+        "windows": _is_windows(),
         "git": {"path": git, "version": _version_of([git, "--version"]) if git else None},
         "uv": {"path": uv, "version": _version_of([uv, "--version"]) if uv else None},
         "claude": {"path": claude, "version": _version_of([claude, "--version"]) if claude else None},
@@ -358,6 +440,12 @@ def prerequisites(pin: dict[str, Any]) -> dict[str, Any]:
         "adb": {"path": adb, "version": _version_of([adb, "version"]) if adb else None},
         "python": {"path": python, "version": None, "supported": supported},
         "smart_app_control": smart_app_control_state(),
+        "winget": winget,
+        "not_on_path": [
+            name for name, path, on_path in (
+                ("git", git, git_on_path), ("uv", uv, uv_on_path), ("adb", adb, adb_on_path)
+            ) if path and not on_path
+        ],
     }
     if python:
         ver = python_version(python)
@@ -382,15 +470,132 @@ def prerequisites(pin: dict[str, Any]) -> dict[str, Any]:
     elif tuple(int(x) for x in facts["python"]["version"].split(".")) < MIN_PYTHON:
         missing.append(f"Python {facts['python']['version']} is too old (need >= 3.12).")
     warnings = []
+    fixes: list[dict[str, Any]] = []
+    if facts["windows"]:
+        if not git:
+            fixes.append({"tool": "git", "do": "install", "winget": WINGET_IDS["git"]})
+        if not python or not facts["python"]["version"] or any("too old" in m for m in missing):
+            fixes.append({"tool": "python", "do": "install", "winget": WINGET_IDS["python"]})
+        if not uv:
+            fixes.append({"tool": "uv", "do": "install", "winget": WINGET_IDS["uv"]})
     if not adb:
         warnings.append(
-            "adb (Android platform-tools) is not on PATH. Installing ARTEMIS works without "
-            "it, but device testing needs it: install Android SDK platform-tools."
+            "adb (Android platform-tools) was not found. Installing ARTEMIS works without "
+            "it, but device testing needs it."
         )
+        if facts["windows"]:
+            fixes.append({"tool": "adb", "do": "install", "winget": WINGET_IDS["adb"]})
+    elif not adb_on_path:
+        folder = str(Path(adb).parent)
+        links = _env_path("LOCALAPPDATA", "Microsoft", "WinGet", "Links")
+        if links and Path(folder) == links:
+            warnings.append("adb was just installed with winget; it is on PATH after a restart.")
+        else:
+            warnings.append(f"adb is installed in {folder} but that folder is not on PATH.")
+            fixes.append({"tool": "adb", "do": "add_to_path", "dir": folder})
+    for fix in fixes:
+        fix["automatic"] = bool(winget) if fix["do"] == "install" else facts["windows"]
     facts["missing"] = missing
     facts["warnings"] = warnings
+    facts["fixes"] = fixes
     facts["ready"] = not missing
     return facts
+
+
+# --------------------------------------------------------------------------- #
+# Preparing prerequisites (only with the user's yes)
+# --------------------------------------------------------------------------- #
+
+
+def append_to_path(current: str, new_dir: str) -> str | None:
+    """`current` with `new_dir` appended, or None when it is already there.
+
+    Every existing entry is kept exactly as it was, in the same order."""
+    wanted = new_dir.strip().rstrip("\\/").lower()
+    for entry in current.split(";"):
+        if entry.strip().strip('"').rstrip("\\/").lower() == wanted:
+            return None
+    if not current:
+        return new_dir
+    return current + ("" if current.endswith(";") else ";") + new_dir
+
+
+def add_to_user_path(new_dir: str) -> bool:
+    """Append `new_dir` to the user's PATH (HKCU\\Environment). True when it changed."""
+    if not _is_windows():
+        raise SetupError("Changing PATH is only supported on Windows.")
+    import ctypes
+    import winreg
+
+    with winreg.OpenKey(
+        winreg.HKEY_CURRENT_USER, "Environment", 0, winreg.KEY_READ | winreg.KEY_WRITE
+    ) as key:
+        try:
+            current, kind = winreg.QueryValueEx(key, "Path")
+        except FileNotFoundError:
+            current, kind = "", winreg.REG_EXPAND_SZ
+        merged = append_to_path(str(current), new_dir)
+        if merged is None:
+            return False
+        if kind not in (winreg.REG_SZ, winreg.REG_EXPAND_SZ):
+            kind = winreg.REG_EXPAND_SZ
+        winreg.SetValueEx(key, "Path", 0, kind, merged)
+    # Tell running programs (Explorer, new terminals) that the environment changed.
+    result = ctypes.c_ulong()
+    ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x1A, 0, "Environment", 0x2, 5000,
+                                             ctypes.byref(result))
+    os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + new_dir
+    return True
+
+
+def winget_install(winget: str, tool: str) -> dict[str, Any]:
+    cmd = [winget, "install", "--id", WINGET_IDS[tool], "--exact", "--source", "winget",
+           "--accept-package-agreements", "--accept-source-agreements",
+           "--disable-interactivity", "--silent"]
+    if tool == "python":
+        cmd += ["--scope", "user"]
+    proc = run(cmd, timeout=1800)
+    tail = (proc.stdout or proc.stderr or "").strip().splitlines()[-3:]
+    return {"tool": tool, "winget": WINGET_IDS[tool], "returncode": proc.returncode, "tail": tail}
+
+
+def cmd_prepare(args: argparse.Namespace) -> dict[str, Any]:
+    pin = load_pin()
+    before = prerequisites(pin)
+    if not before["windows"]:
+        raise SetupError("prepare is only supported on Windows.")
+    wanted = [t.strip() for t in (args.install or "").split(",") if t.strip()]
+    unknown = [t for t in wanted if t not in WINGET_IDS]
+    if unknown:
+        raise SetupError(f"Unknown tool(s) for --install: {', '.join(unknown)}.")
+    actions: list[dict[str, Any]] = []
+    todo = {f["tool"] for f in before["fixes"] if f["do"] == "install"}
+    if wanted:
+        if not before["winget"]:
+            raise SetupError("winget is not available; install the tools by hand (see `check`).")
+        for tool in wanted:
+            if tool not in todo:
+                actions.append({"tool": tool, "skipped": "already installed"})
+                continue
+            print(f"Installing {tool} with winget ({WINGET_IDS[tool]}) ...", file=sys.stderr,
+                  flush=True)
+            actions.append(winget_install(before["winget"], tool))
+    if args.add_adb_to_path:
+        fix = next((f for f in prerequisites(pin)["fixes"] if f["do"] == "add_to_path"), None)
+        if fix:
+            changed = add_to_user_path(fix["dir"])
+            actions.append({"tool": "adb", "added_to_user_path": fix["dir"], "changed": changed})
+        else:
+            actions.append({"tool": "adb", "skipped": "nothing to add to PATH"})
+    after = prerequisites(pin)
+    return {
+        "command": "prepare",
+        "ok": after["ready"],
+        "actions": actions,
+        "prerequisites": after,
+        "next": "Run plan and install now; tools installed a moment ago are found in their "
+                "install folders. Restart Claude Code once, after install.",
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -580,22 +785,133 @@ def clone_release(pin: dict[str, Any], source: str, target: Path) -> None:
         raise SetupError("uv.lock does not match the pinned SHA-256. Refusing to install.")
 
 
-def build_venv(release: Path, python: str) -> None:
+# --------------------------------------------------------------------------- #
+# Progress
+# --------------------------------------------------------------------------- #
+
+
+def log_path(root: Path) -> Path:
+    return root / "install.log"
+
+
+def progress(root: Path | None, message: str) -> None:
+    """One progress line on stderr and in <install root>\\install.log."""
+    line = f"[{_dt.datetime.now().strftime('%H:%M:%S')}] {message}"
+    print(line, file=sys.stderr, flush=True)
+    if root is None:
+        return
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        with open(log_path(root), "a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+    except OSError:
+        pass
+
+
+def download_estimate(lock: Path) -> dict[str, Any] | None:
+    """Packages and approximate download size of the runtime dependencies on Windows x64.
+
+    Read from uv.lock (wheel sizes it records). None when it cannot be worked out."""
+    try:
+        import tomllib
+    except ImportError:  # Python < 3.11
+        return None
+    try:
+        data = tomllib.loads(lock.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    packages = {p.get("name"): p for p in data.get("package", [])}
+    roots = [p for p in packages.values()
+             if p.get("source", {}).get("editable") == "." or p.get("source", {}).get("virtual") == "."]
+    if not roots:
+        return None
+    other_os = re.compile(r"sys_platform == '(linux|darwin)'|platform_system == '(Linux|Darwin)'")
+
+    def deps(package: dict[str, Any]) -> list[str]:
+        return [d["name"] for d in package.get("dependencies", [])
+                if not other_os.search(d.get("marker", "") or "")]
+
+    seen: set[str] = set()
+    stack = deps(roots[0])
+    while stack:
+        name = stack.pop()
+        if name in seen or name not in packages:
+            continue
+        seen.add(name)
+        stack.extend(deps(packages[name]))
+    total = 0
+    for name in seen:
+        size = 0
+        for wheel in packages[name].get("wheels", []):
+            file = wheel.get("url", "").rsplit("/", 1)[-1]
+            if "win_amd64" in file and ("cp313" in file or "abi3" in file):
+                size = wheel.get("size", 0)
+                break
+            if file.endswith("none-any.whl"):
+                size = wheel.get("size", 0)
+        total += size
+    return {"packages": len(seen), "mb": round(total / 1_000_000)}
+
+
+def run_with_progress(
+    cmd: list[str], *, cwd: Path, env: dict[str, str], timeout: float, root: Path, label: str,
+    every: float = 30,
+) -> None:
+    """Run a long command; its output goes to install.log, with a line every `every` seconds."""
+    import time
+
+    full_env = dict(os.environ)
+    full_env.update(env)
+    if cmd and str(cmd[0]).endswith(".py"):
+        cmd = [sys.executable, *cmd]
+    root.mkdir(parents=True, exist_ok=True)
+    start = time.monotonic()
+    with open(log_path(root), "a", encoding="utf-8", errors="replace") as log:
+        try:
+            proc = subprocess.Popen(
+                cmd, cwd=str(cwd), env=full_env, stdout=log, stderr=subprocess.STDOUT,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except OSError as exc:
+            if getattr(exc, "winerror", None) == 4551 or "4551" in str(exc):
+                raise SetupError(f"{APP_CONTROL_HINT} ({cmd[0]})") from exc
+            raise SetupError(f"Cannot run {cmd[0]}: {exc}") from exc
+        while True:
+            try:
+                code = proc.wait(timeout=every)
+                break
+            except subprocess.TimeoutExpired:
+                elapsed = time.monotonic() - start
+                if elapsed > timeout:
+                    proc.kill()
+                    proc.wait()
+                    raise SetupError(f"{label} took longer than {int(timeout // 60)} minutes.")
+                log.flush()
+                progress(root, f"{label}: still running ({int(elapsed // 60)}m{int(elapsed % 60):02d}s)")
+    if code != 0:
+        try:
+            tail = log_path(root).read_text(encoding="utf-8", errors="replace")[-1500:]
+        except OSError:
+            tail = ""
+        raise SetupError(f"Command failed ({code}): {' '.join(map(str, cmd[:4]))} …\n{tail}")
+
+
+def build_venv(release: Path, python: str, root: Path | None = None) -> None:
     uv = tool_path("uv", "ARTEMIS_SETUP_UV")
     if not uv:
         raise SetupError("uv is not installed.")
-    run(
-        [uv, "sync", "--locked", "--no-dev", "--python", python],
-        cwd=release,
-        env={
-            "UV_PROJECT_ENVIRONMENT": str(release / ".venv"),
-            "UV_PYTHON_PREFERENCE": "only-system",
-            "UV_PYTHON_DOWNLOADS": "never",
-            "UV_NO_PROGRESS": "1",
-        },
-        timeout=1800,
-        check=True,
-    )
+    cmd = [uv, "sync", "--locked", "--no-dev", "--python", python]
+    env = {
+        "UV_PROJECT_ENVIRONMENT": str(release / ".venv"),
+        "UV_PYTHON_PREFERENCE": "only-system",
+        "UV_PYTHON_DOWNLOADS": "never",
+        "UV_NO_PROGRESS": "1",
+    }
+    if root is None:
+        run(cmd, cwd=release, env=env, timeout=1800, check=True)
+    else:
+        run_with_progress(cmd, cwd=release, env=env, timeout=3600, root=root,
+                          label="Installing Python libraries")
     py = venv_python(release)
     proc = run([str(py), "-c", "import sys; print(sys.version)"], timeout=120)
     if proc.returncode != 0:
@@ -806,14 +1122,31 @@ def install_release(
         if checkout.exists():
             remove_tree(checkout)
         try:
+            log_path(root).write_text("", encoding="utf-8")
+        except OSError:
+            pass
+        try:
+            progress(root, f"Step 1 of 4: downloading ARTEMIS {pin['tag']} from GitHub.")
             clone_release(pin, source, checkout)
-            build_venv(release, prereq["python"]["path"])
-        except Exception:
+            progress(root, "Step 2 of 4: the release matches the pinned commit, tree and uv.lock.")
+            estimate = download_estimate(release / "uv.lock")
+            size = (f" {estimate['packages']} packages, about {estimate['mb']} MB to download"
+                    f" (about {max(1, round(estimate['mb'] / 60))} min at 1 MB/s)."
+                    if estimate else "")
+            progress(root, "Step 3 of 4: installing ARTEMIS's Python libraries with uv." + size
+                     + " Only the first install downloads them; uv keeps a cache.")
+            build_venv(release, prereq["python"]["path"], root)
+        except Exception as exc:
+            progress(root, f"Stopped: {str(exc).splitlines()[0] if str(exc) else type(exc).__name__}")
             remove_tree(checkout)
             raise
         marker.write_text(json.dumps({"commit": pin["commit"], "at": now()}), encoding="utf-8")
+    if reused:
+        progress(root, "This release is already installed; nothing to download.")
+    progress(root, "Step 4 of 4: starting both ARTEMIS servers without a device (smoke test).")
     report = smoke(release, root)
     if not report.get("ok"):
+        progress(root, "Stopped: the smoke test failed; nothing was registered.")
         raise SetupError(
             "Device-free smoke test failed; nothing was registered.\n"
             + json.dumps([c for c in report.get("checks", []) if not c.get("ok")], indent=2)[:3000]
@@ -845,6 +1178,7 @@ def install_release(
               registrations=registrations)
     save_state(root, state)
     result = verify(root, pin, run_smoke=False)
+    progress(root, "Done." if result.get("ok") else "Finished with failed checks; see the list.")
     return {"installed": record, "reused": reused, "registrations": registrations,
             "smoke": report, "verify": result}
 
@@ -996,6 +1330,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="print the full JSON result")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check")
+    p = sub.add_parser("prepare")
+    p.add_argument("--install", default="",
+                   help="comma-separated: python,uv,git,adb (installed with winget)")
+    p.add_argument("--add-adb-to-path", action="store_true",
+                   help="append the folder of an installed adb to the user PATH")
     p = sub.add_parser("plan")
     p.add_argument("--source", help="override the git source (testing only)")
     for name in ("install", "update"):
@@ -1019,6 +1358,7 @@ def main(argv: list[str] | None = None) -> int:
 
     handlers = {
         "check": cmd_check,
+        "prepare": cmd_prepare,
         "plan": cmd_plan,
         "install": cmd_install,
         "register": cmd_register,
@@ -1031,7 +1371,7 @@ def main(argv: list[str] | None = None) -> int:
         result = handlers[args.command](args)
     except SetupError as exc:
         result = {"command": args.command, "ok": False, "error": str(exc)}
-    if args.json or args.command in ("check", "plan"):
+    if args.json or args.command in ("check", "plan", "prepare"):
         print(json.dumps(result, indent=2, default=str))
     else:
         print(render(result))

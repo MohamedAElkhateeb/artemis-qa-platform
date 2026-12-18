@@ -4,6 +4,7 @@
 """Unit tests for scripts/artemis_setup.py (standard library unittest, no network,
 no device, no real Claude config). Run: python -m unittest discover -s tests -v"""
 
+import argparse
 import contextlib
 import io
 import json
@@ -269,6 +270,141 @@ class Pin(_Env):
         self.assertTrue(any("tree ==" in step for step in out["steps"]))
 
 
+FAKE_WINGET = """
+import sys, pathlib, os
+# Stands in for winget: "installs" a package by putting its command where winget's
+# portable aliases go (%LOCALAPPDATA%\\Microsoft\\WinGet\\Links).
+pkg = sys.argv[sys.argv.index("--id") + 1]
+name = {"astral-sh.uv": "uv.exe", "Git.Git": "git.exe", "Google.PlatformTools": "adb.exe"}.get(pkg)
+log = pathlib.Path(os.environ["FAKE_WINGET_LOG"])
+log.write_text(log.read_text() + " ".join(sys.argv[1:]) + "\\n" if log.exists() else " ".join(sys.argv[1:]) + "\\n")
+if name:
+    links = pathlib.Path(os.environ["LOCALAPPDATA"], "Microsoft", "WinGet", "Links")
+    links.mkdir(parents=True, exist_ok=True)
+    (links / name).write_text("")
+print("Successfully installed")
+"""
+
+
+class Prerequisites(_Env):
+    """A Windows machine where tools are installed but not on PATH, or missing."""
+
+    def setUp(self):
+        super().setUp()
+        self.local = self.tmp / "LocalAppData"
+        self.local.mkdir()
+        empty = self.tmp / "emptybin"
+        empty.mkdir()
+        winget = self.tmp / "fake_winget.py"
+        winget.write_text(FAKE_WINGET, encoding="utf-8")
+        env = {"LOCALAPPDATA": str(self.local), "PATH": str(empty),
+               "ARTEMIS_SETUP_WINGET": str(winget), "FAKE_WINGET_LOG": str(self.tmp / "winget.log"),
+               "ProgramFiles": str(self.tmp / "ProgramFiles"), "ANDROID_HOME": "", "ANDROID_SDK_ROOT": ""}
+        for patcher in (mock.patch.dict(os.environ, env),
+                        mock.patch.object(s, "_is_windows", return_value=True),
+                        mock.patch.object(s, "find_system_python", return_value=None)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def sdk_adb(self):
+        tools = self.local / "Android" / "Sdk" / "platform-tools"
+        tools.mkdir(parents=True)
+        (tools / "adb.exe").write_text("", encoding="utf-8")
+        return tools
+
+    def test_missing_tools_get_winget_fixes(self):
+        facts = s.prerequisites(s.load_pin())
+        fixes = {(f["tool"], f["do"]): f for f in facts["fixes"]}
+        self.assertEqual(set(fixes), {("git", "install"), ("python", "install"), ("uv", "install"),
+                                      ("adb", "install")})
+        self.assertEqual(fixes[("uv", "install")]["winget"], "astral-sh.uv")
+        self.assertEqual(fixes[("python", "install")]["winget"], "Python.Python.3.13")
+        self.assertTrue(all(f["automatic"] for f in facts["fixes"]))
+        self.assertFalse(facts["ready"])
+
+    def test_android_sdk_adb_is_found_and_offered_for_path(self):
+        tools = self.sdk_adb()
+        facts = s.prerequisites(s.load_pin())
+        self.assertEqual(facts["adb"]["path"], str(tools / "adb.exe"))
+        self.assertIn("adb", facts["not_on_path"])
+        self.assertIn({"tool": "adb", "do": "add_to_path", "dir": str(tools), "automatic": True},
+                      facts["fixes"])
+
+    def test_prepare_installs_only_what_was_named(self):
+        tools = self.sdk_adb()
+        added = []
+        with mock.patch.object(s, "add_to_user_path", side_effect=lambda d: added.append(d) or True):
+            out = s.cmd_prepare(argparse.Namespace(install="uv", add_adb_to_path=True))
+        log = (self.tmp / "winget.log").read_text()
+        self.assertIn("--id astral-sh.uv --exact --source winget", log)
+        self.assertNotIn("Git.Git", log)
+        self.assertNotIn("Python.Python", log)
+        self.assertEqual(added, [str(tools)])
+        # uv is usable right away from winget's folder, without a restart.
+        uv = out["prerequisites"]["uv"]["path"]
+        self.assertEqual(Path(uv), self.local / "Microsoft" / "WinGet" / "Links" / "uv.exe")
+        self.assertEqual({f["tool"] for f in out["prerequisites"]["fixes"]}, {"git", "python", "adb"})
+
+    def test_prepare_with_nothing_named_changes_nothing(self):
+        with mock.patch.object(s, "add_to_user_path") as add:
+            out = s.cmd_prepare(argparse.Namespace(install="", add_adb_to_path=False))
+        add.assert_not_called()
+        self.assertEqual(out["actions"], [])
+        self.assertFalse((self.tmp / "winget.log").exists())
+
+    def test_prepare_rejects_unknown_tools(self):
+        with self.assertRaises(s.SetupError):
+            s.cmd_prepare(argparse.Namespace(install="uv,chrome", add_adb_to_path=False))
+
+
+class PathEditing(unittest.TestCase):
+    def test_appends_and_keeps_everything_else(self):
+        old = "C:\\Windows;%USERPROFILE%\\bin;C:\\Odd Path\\"
+        self.assertEqual(s.append_to_path(old, r"C:\sdk\platform-tools"),
+                         old + r";C:\sdk\platform-tools")
+        self.assertEqual(s.append_to_path(old + ";", "D:\\x"), old + ";D:\\x")
+        self.assertEqual(s.append_to_path("", "D:\\x"), "D:\\x")
+
+    def test_does_not_add_twice(self):
+        for old in (r"C:\A;c:\sdk\Platform-Tools", "C:\\A;C:\\sdk\\platform-tools\\",
+                    r'C:\A;"C:\sdk\platform-tools"'):
+            with self.subTest(old=old):
+                self.assertIsNone(s.append_to_path(old, r"C:\sdk\platform-tools"))
+
+
+class Progress(_Env):
+    def test_long_command_reports_progress_and_keeps_its_output(self):
+        script = self.tmp / "slow.py"
+        script.write_text("import time\nprint('Resolved 173 packages')\ntime.sleep(0.7)\n"
+                          "print('Installed 173 packages')\n", encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            s.run_with_progress([str(script)], cwd=self.tmp, env={}, timeout=60, root=self.root,
+                                label="Installing Python libraries", every=0.2)
+        log = s.log_path(self.root).read_text(encoding="utf-8")
+        self.assertIn("Resolved 173 packages", log)
+        self.assertIn("Installed 173 packages", log)
+        self.assertIn("Installing Python libraries: still running", log)
+        self.assertIn("still running", err.getvalue())
+
+    def test_failure_shows_the_end_of_the_output(self):
+        script = self.tmp / "fail.py"
+        script.write_text("import sys\nprint('error: no wheel for opencv')\nsys.exit(2)\n",
+                          encoding="utf-8")
+        with self.assertRaises(s.SetupError) as ctx:
+            s.run_with_progress([str(script)], cwd=self.tmp, env={}, timeout=60, root=self.root,
+                                label="x", every=5)
+        self.assertIn("no wheel for opencv", str(ctx.exception))
+
+    @unittest.skipIf(sys.version_info < (3, 11), "tomllib needs Python 3.11")
+    def test_download_estimate_from_the_shipped_lock(self):
+        lock = HERE.parents[2] / "components" / "artemis" / "uv.lock"
+        if not lock.is_file():
+            self.skipTest("not inside the monorepo")
+        est = s.download_estimate(lock)
+        self.assertGreater(est["packages"], 100)
+        self.assertGreater(est["mb"], 100)
+
+
 class PinMatchesMonorepo(unittest.TestCase):
     """When run inside an artemis-platform checkout that contains the pinned commit, the pin
     must describe that commit exactly (tree of components/artemis and the uv.lock blob hash).
@@ -300,7 +436,8 @@ class SkillCommandLines(unittest.TestCase):
     SKILLS = HERE.parent / "skills"
     LINE = re.compile(r'artemis_setup\.py"?[ \t]+([^\n`]*)')
     OPTIONAL = re.compile(r"\[(--[a-z-]+)\]")
-    HANDLERS = ["check", "plan", "install", "register", "verify", "update", "rollback", "uninstall"]
+    HANDLERS = ["check", "prepare", "plan", "install", "register", "verify", "update", "rollback",
+                "uninstall"]
 
     def setUp(self):
         stub = lambda args: {"command": args.command, "ok": True}  # noqa: E731

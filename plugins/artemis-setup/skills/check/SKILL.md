@@ -20,7 +20,8 @@ registrations and never talks to an Android device.
 
 2. Summarise the JSON for the user in a short table:
    - **Prerequisites:** each tool found / missing, with its version. Relay every
-     `missing` and `warnings` line verbatim.
+     `missing` and `warnings` line verbatim. A tool in `not_on_path` is installed and usable
+     by setup; list each entry of `fixes` (install with its winget id, or add to PATH).
    - **Smart App Control:** if it is `on`, say that a system Python (not
      uv-managed) is required. The plugin already handles this.
    - **Installed release:** tag, commit (first 12 characters), path, or "not installed".
@@ -34,7 +35,8 @@ registrations and never talks to an Android device.
 
 3. Suggest the next step:
    - nothing installed and prerequisites ready → `/artemis-setup:setup`;
-   - prerequisites missing → what to install (ask before installing anything);
+   - prerequisites missing → `/artemis-setup:setup`, which offers to install them with
+     winget after the user's yes (this command installs nothing);
    - installed → `/artemis-setup:verify`.
 
 Never print the contents of any `.env` file, API key, token or Authorization

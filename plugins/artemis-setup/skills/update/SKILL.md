@@ -32,6 +32,8 @@ disable-model-invocation: true
 
    The old release stays on disk. If verification of the new release fails, the
    script switches the registrations back to the old release (`rolled_back: true`).
+   It writes progress to `<install_root>\install.log`, like `/artemis-setup:setup`; run it in
+   the background and relay a short line when the step changes.
 
 4. Relay the PASS / FAIL list. Tell the user to restart Claude Code or reconnect
    `artemis` and `artemis-adb` in `/mcp`.

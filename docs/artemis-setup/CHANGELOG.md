@@ -1,5 +1,28 @@
 # Changelog — artemis-setup
 
+## 1.0.5 — 2026-12-18
+
+Simpler first setup. The installed ARTEMIS release is unchanged (`custom-1.1.0`).
+
+- **Prerequisites:** `check` now lists a fix for each missing tool: a winget id (`Python.Python.3.13`,
+  `astral-sh.uv`, `Git.Git`, `Google.PlatformTools`) or "add to PATH" for an `adb` that is installed
+  but not on PATH (the Android SDK's `platform-tools`). The new `prepare` command applies only the
+  items passed to it; `/artemis-setup:setup` asks the user once and passes the approved ones.
+  Nothing is installed or changed without that yes.
+- **No restart before installing:** a tool installed a moment ago, or not on PATH, is found in its
+  usual folder (winget links, `%LOCALAPPDATA%\Programs\Python`, the Android SDK, Git's folder), so
+  setup continues in the same session. One restart at the end loads ARTEMIS and the new PATH.
+- **Progress:** `install` and `update` print one line per step, with the number of Python packages
+  and the approximate download size worked out from `uv.lock` (173 packages, about 216 MB for
+  `custom-1.1.0` on Windows x64), plus a "still running" line every 30 seconds while uv works. The
+  lines and uv's own output go to `%LOCALAPPDATA%\artemis-setup\install.log`; the skill runs the
+  install in the background and relays the steps.
+- Adding to PATH keeps every existing entry as it was and only appends; an entry that is already
+  there is not added twice.
+
+Validated: unit tests (winget, PATH and the install log are simulated on Linux). Not yet run on
+Windows.
+
 ## 1.0.4 — 2026-12-18
 
 - **Pin:** installs ARTEMIS `custom-1.1.0` (tag `artemis-custom-1.1.0`, commit `8367803`, tree

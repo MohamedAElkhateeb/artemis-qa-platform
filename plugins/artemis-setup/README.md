@@ -1,12 +1,12 @@
 # ARTEMIS Setup
 
 ARTEMIS Setup is a Claude Code plugin that installs the custom ARTEMIS release (Google ARTEMIS
-plus the custom ARTEMIS patches ARTEMIS-CUSTOM-0001 to ARTEMIS-CUSTOM-0003) into a private
+plus the custom ARTEMIS patches ARTEMIS-CUSTOM-0001 to ARTEMIS-CUSTOM-0004) into a private
 virtual environment under `%LOCALAPPDATA%\artemis-setup`. It registers the `artemis` and
 `artemis-adb` MCP servers for Claude Code at user scope, and verifies them without touching an
 Android device or needing an LLM key.
 
-Version 1.0.2. Windows 10/11 only.
+Version 1.0.5. Windows 10/11 only.
 
 ## Commands
 
@@ -18,8 +18,11 @@ Version 1.0.2. Windows 10/11 only.
 - `/artemis-setup:rollback`: return to the previous release;
 - `/artemis-setup:uninstall`: remove the install.
 
-Setup asks before it replaces any MCP registration it did not create, and never installs Git,
-Python, uv or ADB without asking.
+Setup asks before it replaces any MCP registration it did not create. When Git, Python, uv or
+`adb` are missing, it lists them and, with one yes, installs the approved ones with winget and
+adds an installed `adb` (for example the Android SDK's) to the user `PATH`; it never does so
+without asking. The install prints one line per step, with the download size, and keeps them in
+`%LOCALAPPDATA%\artemis-setup\install.log`. One Claude Code restart at the end is enough.
 
 ## What it installs
 

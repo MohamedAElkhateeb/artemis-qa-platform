@@ -14,6 +14,10 @@ marketplace `artemis-platform`. No account, access request or sign-in is needed.
 
 ## 0. Before you start
 
+Only the Claude Code CLI has to be there first. For Git, uv, Python and `adb`, `/artemis-setup:setup`
+lists what is missing and, after one yes from you, installs it with winget and puts `adb` on `PATH`
+(including an `adb` that the Android SDK already has). The table is for installing them yourself.
+
 | Requirement | Check with | If it is missing |
 |---|---|---|
 | Windows 10 or 11 | — | macOS / Linux are **not supported yet** (not tested) |
@@ -58,7 +62,8 @@ close and reopen the terminal, and run `claude --version` again.
 
 `adb` is needed for device testing: the QA plugin's device gate and API capture call `adb`, and both
 find it only through `PATH`. (`/artemis-setup:check` only warns when it is missing; ARTEMIS itself
-installs without it.)
+installs without it.) `/artemis-setup:setup` offers both steps below: it adds the Android SDK's
+`platform-tools` to your user `PATH`, or installs `Google.PlatformTools` with winget.
 
 1. **Get it.**
    - If Android Studio or the Flutter Android toolchain is installed, you already have it, normally

@@ -4,6 +4,12 @@ Component changelogs: ARTEMIS `components/artemis/artemis_custom/CHANGELOG.md`,
 artemis-setup `docs/artemis-setup/CHANGELOG.md`, artemis-qa
 `docs/artemis-qa/CHANGELOG.md`.
 
+## 2026-12-18 — artemis-setup 1.0.5
+
+- First setup is simpler: setup offers to install missing Python, uv, Git and platform-tools with
+  winget and to put `adb` on PATH (one yes), needs no restart before installing, and shows its
+  progress with the download size. The installed ARTEMIS release is unchanged.
+
 ## 2026-12-18 — artemis-setup 1.0.4
 
 - Installs ARTEMIS custom-1.1.0 (tag `artemis-custom-1.1.0`), so artemis-qa 1.2.0 gets the compact
