@@ -8,7 +8,7 @@ Maintained by Mohamed A. Elkhateeb — <https://github.com/MohamedAElkhateeb/art
 
 [![ARTEMIS QA one-minute demo](docs/assets/artemis-qa-demo.gif)](docs/assets/artemis-qa-demo.mp4)
 
-*One-minute demo, no sound; the on-screen text is in Egyptian Arabic. Click it for the MP4.*
+*One-minute demo, no sound. Click it for the MP4.*
 
 | Component | Path | What it is | Version | License |
 |---|---|---|---|---|
