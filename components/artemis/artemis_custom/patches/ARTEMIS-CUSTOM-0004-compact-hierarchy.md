@@ -36,6 +36,9 @@ elements without text, such as an icon button.
   - Flags are written only when unusual: `clickable`, `long-clickable`, `checkable`,
     `checked`, `scrollable`, `password`, `focused`, `selected`, `disabled`, `hidden`.
   - Text is JSON-quoted. Text over 300 characters is cut and marked, and the full list has it.
+  - Widgets whose presence matters by itself are always kept, even with no text or flag:
+    `ProgressBar` (the screen is loading), `EditText`, `Switch`, `CheckBox`, `RadioButton`,
+    `ToggleButton`, `SeekBar`, `RatingBar`, `WebView`.
   - Only elements with none of these are dropped: empty layout containers.
 
 The tool schema gains the `compact` property. The pinned fixture
@@ -56,6 +59,7 @@ The tool schema gains the `compact` property. The pinned fixture
 
 - text, content-desc, hint, resource-id, bounds and every flag are kept, and only empty
   containers are dropped;
+- a progress bar, an empty input field and a web view are kept with no text;
 - each line's index and bounds match the full list;
 - quotes, new lines, non-Latin text and emoji survive; long text is marked;
 - other element shapes (real booleans, `parsed_bounds` only, missing fields) are handled;

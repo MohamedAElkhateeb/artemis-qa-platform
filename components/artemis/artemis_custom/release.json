@@ -68,7 +68,8 @@
   "tests": {
     "custom_1_1_0": {
       "environment": "Linux, CPython 3.13, no device. The pinned dependencies (mcp 1.x, adbutils, pydantic-settings, langchain) could not be installed there, so imports these tests do not use were stubbed, and FastMCP was replaced by a stand-in whose tool() returns the function, as mcp 1.x does.",
-      "pytest": "tests/unit/custom/test_custom_0004_compact_hierarchy.py 7 passed; tests/unit/mcp/test_adb_server_device_selection.py 12 passed",
+      "pytest": "tests/unit/custom/test_custom_0004_compact_hierarchy.py 8 passed; tests/unit/mcp/test_adb_server_device_selection.py 12 passed",
+      "round_trip": "3000 random element lists: every element with text, content-desc, hint, resource-id, a flag or a state-widget class is recovered exactly from the compact text. 4 hand-built screens (native login with keyboard, Flutter list loading, permission dialog, settings with long text): 17 of 17 tester questions (tap centres, flags, packages, texts) answered the same from the compact and the full output.",
       "ruff": "format and check PASS on the changed files",
       "adb_server_manifest": "get_ui_hierarchy entry written from the tool's Python 3.13 docstring and its pydantic schema. The full suite, including test_adb_server_contract.py, has not been re-run with the pinned dependencies for this release."
     },

@@ -27,7 +27,9 @@ element is one line:
   ``focused``, ``selected``, ``disabled`` (enabled is false) and ``hidden``
   (visible-to-user is false).
 * An element is dropped only when it has no text, content-desc, hint, resource-id and
-  no flag: a layout container that carries nothing to read or act on.
+  no flag, and is not a widget whose presence matters by itself (a progress bar shows that
+  the screen is loading; an input field, switch, check box or web view can be empty): a
+  layout container that carries nothing to read or act on.
 
 The header gives the element counts, the screen size (the largest right and bottom edge of
 all elements, dropped ones included) and the packages on screen.
@@ -51,6 +53,19 @@ FLAGS = (
     "selected",
 )
 MAX_LABEL = 300
+#: Kept even with no text and no flag: their presence alone tells the tester something.
+STATE_WIDGETS = (
+    "ProgressBar",
+    "SeekBar",
+    "RatingBar",
+    "EditText",
+    "Switch",
+    "SwitchCompat",
+    "CheckBox",
+    "RadioButton",
+    "ToggleButton",
+    "WebView",
+)
 _EDGES = re.compile(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]")
 
 
@@ -106,9 +121,10 @@ def compact_elements(elements: Iterable[Any]) -> str:
             flags.append("disabled")
         if _is(element.get("visible-to-user"), False):
             flags.append("hidden")
-        if not (text or desc or hint or resource_id or flags):
+        short_class = str(element.get("class") or "?").rsplit(".", 1)[-1]
+        if not (text or desc or hint or resource_id or flags or short_class in STATE_WIDGETS):
             continue
-        parts = [str(index), str(element.get("class") or "?").rsplit(".", 1)[-1]]
+        parts = [str(index), short_class]
         if text:
             parts.append(_quote(text))
         if desc and desc != text:

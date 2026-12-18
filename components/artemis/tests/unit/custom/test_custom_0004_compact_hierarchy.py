@@ -98,6 +98,21 @@ def test_keeps_what_a_tester_reads_and_drops_empty_containers():
     ]
 
 
+def test_state_widgets_are_kept_without_text():
+    elements = [
+        _el("android.widget.FrameLayout", "[0,0][1080,2400]"),
+        _el("android.widget.ProgressBar", "[490,1150][590,1250]"),
+        _el("android.widget.EditText", "[48,600][1032,700]"),
+        _el("android.webkit.WebView", "[0,200][1080,2200]"),
+        _el("android.widget.ImageView", "[0,0][100,100]"),
+    ]
+    assert _lines(elements)[2:] == [
+        "1 ProgressBar [490,1150][590,1250]",
+        "2 EditText [48,600][1032,700]",
+        "3 WebView [0,200][1080,2200]",
+    ]
+
+
 def test_index_and_bounds_match_the_full_list():
     elements = [_el(bounds=f"[{i},{i}][{i + 5},{i + 5}]", text=f"row {i}") for i in range(5)]
     elements.insert(2, _el())  # an empty container shifts nothing
