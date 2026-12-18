@@ -1,5 +1,14 @@
 # Changelog — artemis-setup
 
+## 1.0.4 — 2026-12-18
+
+- **Pin:** installs ARTEMIS `custom-1.1.0` (tag `artemis-custom-1.1.0`, commit `8367803`, tree
+  `2f0ba85`, same `uv.lock` hash). It adds ARTEMIS-CUSTOM-0004: `get_ui_hierarchy(compact=true)`, which
+  artemis-qa 1.2.0 uses on every test step. `/artemis-setup:update` moves an existing install to it;
+  `/artemis-setup:rollback` returns to the previous release.
+
+Validated: unit tests and a clone of the release from GitHub. Not yet run on a device.
+
 ## 1.0.3 — 2026-12-17
 
 - **Pin:** installs ARTEMIS `custom-1.0.1` (tag `artemis-custom-1.0.1`, commit `7d066ef`, tree

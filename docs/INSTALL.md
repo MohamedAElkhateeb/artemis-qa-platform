@@ -117,7 +117,7 @@ registrations.
 
 Claude shows you the plan first. Then it:
 
-1. downloads the pinned ARTEMIS release (tag `artemis-custom-1.0.1` of artemis-platform) to
+1. downloads the pinned ARTEMIS release (tag `artemis-custom-1.1.0` of artemis-platform) to
    `%LOCALAPPDATA%\artemis-setup\releases\…`, and refuses to continue unless the commit, the
    `components/artemis` source tree and the `uv.lock` hash all match the plugin's pin;
 2. creates a private Python environment there; nothing is installed globally;

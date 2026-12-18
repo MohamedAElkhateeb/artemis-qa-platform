@@ -1,7 +1,7 @@
 {
   "name": "artemis-setup",
   "displayName": "ARTEMIS Setup",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Installs the custom ARTEMIS release (Google ARTEMIS + custom ARTEMIS patches, components/artemis of the artemis-qa-platform repository) into a private virtual environment, registers the artemis and artemis-adb MCP servers for Claude Code, and verifies them without touching a device or needing an LLM key. Commands: check, setup, verify, update, rollback, uninstall.",
   "author": {
     "name": "Mohamed A. Elkhateeb",

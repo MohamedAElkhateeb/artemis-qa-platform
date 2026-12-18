@@ -203,14 +203,14 @@ class Lifecycle(_Env):
 class Pin(_Env):
     def test_shipped_pin_is_well_formed(self):
         pin = s.load_pin()
-        self.assertEqual(pin["version"], "custom-1.0.1")
-        self.assertEqual(pin["tag"], "artemis-custom-1.0.1")
+        self.assertEqual(pin["version"], "custom-1.1.0")
+        self.assertEqual(pin["tag"], "artemis-custom-1.1.0")
         self.assertEqual(pin["repository"], "https://github.com/MohamedAElkhateeb/artemis-qa-platform")
         self.assertTrue(s.pin_is_published(pin))
         self.assertEqual(pin["subdir"], "components/artemis")
         self.assertRegex(pin["subdir_tree"], r"^[0-9a-f]{40}$")
         self.assertEqual(pin["provenance"]["commit"], "7549851b51073bb7662e5a0a86a8466cfb88fe69")
-        self.assertEqual(pin["patches"], ["ARTEMIS-CUSTOM-0001", "ARTEMIS-CUSTOM-0002", "ARTEMIS-CUSTOM-0003"])
+        self.assertEqual(pin["patches"], ["ARTEMIS-CUSTOM-0001", "ARTEMIS-CUSTOM-0002", "ARTEMIS-CUSTOM-0003", "ARTEMIS-CUSTOM-0004"])
         self.assertRegex(pin["uv_lock_sha256"], r"^[0-9A-F]{64}$")
         self.assertEqual(
             set(pin["servers"]["artemis-adb"]["required_tools"]) & {"list_devices", "select_device"},

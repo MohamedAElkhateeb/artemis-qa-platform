@@ -117,7 +117,7 @@ claude plugin install artemis-qa@artemis-platform
 
 يعرض Claude الخطة أولًا، ثم ينفّذ الخطوات التالية:
 
-1. يحمّل إصدار ARTEMIS المثبّت في الـ Plugin (tag `artemis-custom-1.0.1` من artemis-platform) إلى
+1. يحمّل إصدار ARTEMIS المثبّت في الـ Plugin (tag `artemis-custom-1.1.0` من artemis-platform) إلى
    `%LOCALAPPDATA%\artemis-setup\releases\…`، ويرفض المتابعة إذا لم يتطابق أيٌّ من الـ commit أو مصدر
    `components/artemis` أو الـ hash الخاص بـ `uv.lock` مع ما هو مثبّت في الـ Plugin.
 2. ينشئ Python environment خاصًا في نفس المكان، ولا يثبّت أي شيء على مستوى النظام.

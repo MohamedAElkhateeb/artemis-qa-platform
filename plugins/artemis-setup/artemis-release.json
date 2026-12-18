@@ -1,12 +1,12 @@
 {
   "schema": 2,
-  "version": "custom-1.0.1",
+  "version": "custom-1.1.0",
   "repository": "https://github.com/MohamedAElkhateeb/artemis-qa-platform",
-  "tag": "artemis-custom-1.0.1",
-  "commit": "7d066ef83082bccd0b7c23d92a2142cde5ec43ef",
+  "tag": "artemis-custom-1.1.0",
+  "commit": "8367803a3734e90bf828f4682585474151f5ab42",
   "subdir": "components/artemis",
-  "subdir_tree": "c12477c7ff01b7510c270bac8d090d41ba0617da",
-  "subdir_tree_of": "`git rev-parse <commit>:components/artemis`; same code as excp-1.0.0 (merge commit 7549851b, see provenance); only comments, documentation, notices, file names and the release gate script differ",
+  "subdir_tree": "2f0ba85010ccf73ee299fd81bd4104d94b8c8690",
+  "subdir_tree_of": "`git rev-parse <commit>:components/artemis`; excp-1.0.0 (merge commit 7549851b, see provenance) plus the custom-1.0.1 attribution changes and ARTEMIS-CUSTOM-0004",
   "provenance": {
     "repository": "https://github.com/MohamedAElkhateeb/artemis-qa-platform",
     "commit": "7549851b51073bb7662e5a0a86a8466cfb88fe69",
@@ -19,7 +19,8 @@
   "patches": [
     "ARTEMIS-CUSTOM-0001",
     "ARTEMIS-CUSTOM-0002",
-    "ARTEMIS-CUSTOM-0003"
+    "ARTEMIS-CUSTOM-0003",
+    "ARTEMIS-CUSTOM-0004"
   ],
   "uv_lock_sha256": "2C63863DD5827482D7E206A887219C6438CE61DC494D9CC596F862378DECC19A",
   "uv_lock_sha256_of": "the committed components/artemis/uv.lock blob (LF line endings), i.e. `git show <commit>:components/artemis/uv.lock`",

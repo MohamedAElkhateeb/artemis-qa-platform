@@ -30,7 +30,7 @@ artemis-qa-platform/
 | | ARTEMIS | artemis-setup | artemis-qa |
 |---|---|---|---|
 | Kind | Python engine, two MCP stdio servers | Claude Code plugin | Claude Code plugin |
-| Version source | `components/artemis/artemis_custom/release.json` (`custom-1.0.1`) | `plugins/artemis-setup/.claude-plugin/plugin.json` | `plugins/artemis-qa/.claude-plugin/plugin.json` |
+| Version source | `components/artemis/artemis_custom/release.json` (`custom-1.1.0`) | `plugins/artemis-setup/.claude-plugin/plugin.json` | `plugins/artemis-qa/.claude-plugin/plugin.json` |
 | Release tag | `artemis-custom-<x.y.z>` | `artemis-setup-<x.y.z>` | `artemis-qa-<x.y.z>` |
 | Tests | pytest in `components/artemis` | `python -m unittest discover -s plugins/artemis-setup/tests` + E2E | `python -m unittest discover -s plugins/artemis-qa/tests` |
 | Changelog | `components/artemis/artemis_custom/CHANGELOG.md` | `docs/artemis-setup/CHANGELOG.md` | `docs/artemis-qa/CHANGELOG.md` |
@@ -59,13 +59,13 @@ artemis-setup ──clones tag artemis-custom-x.y.z, installs components/artemis
 
 `plugins/artemis-setup/artemis-release.json` pins:
 
-| Field | Value (custom-1.0.1) | Checked how |
+| Field | Value (custom-1.1.0) | Checked how |
 |---|---|---|
 | `repository` | `https://github.com/MohamedAElkhateeb/artemis-qa-platform` | clone source (public, no sign-in) |
-| `tag` | `artemis-custom-1.0.1` | `git clone --depth 1 --branch <tag>` (`core.autocrlf=false`) |
-| `commit` | `7d066ef83082bccd0b7c23d92a2142cde5ec43ef` | `HEAD` must equal it |
+| `tag` | `artemis-custom-1.1.0` | `git clone --depth 1 --branch <tag>` (`core.autocrlf=false`) |
+| `commit` | `8367803a3734e90bf828f4682585474151f5ab42` | `HEAD` must equal it |
 | `subdir` | `components/artemis` | ARTEMIS project inside the checkout |
-| `subdir_tree` | `c12477c7ff01b7510c270bac8d090d41ba0617da` | `git rev-parse HEAD:components/artemis` must equal it; same code as `excp-1.0.0`, with updated notices |
+| `subdir_tree` | `2f0ba85010ccf73ee299fd81bd4104d94b8c8690` | `git rev-parse HEAD:components/artemis` must equal it; `excp-1.0.0` with updated notices and ARTEMIS-CUSTOM-0004 |
 | `uv_lock_sha256` | `2C63863D…C19A` | SHA-256 of `components/artemis/uv.lock` |
 
 The pinned commit is the ARTEMIS release commit; a plugin commit cannot pin itself, so the pin

@@ -4,6 +4,11 @@ Component changelogs: ARTEMIS `components/artemis/artemis_custom/CHANGELOG.md`,
 artemis-setup `docs/artemis-setup/CHANGELOG.md`, artemis-qa
 `docs/artemis-qa/CHANGELOG.md`.
 
+## 2026-12-18 — artemis-setup 1.0.4
+
+- Installs ARTEMIS custom-1.1.0 (tag `artemis-custom-1.1.0`), so artemis-qa 1.2.0 gets the compact
+  hierarchy. `/artemis-setup:update` moves an existing install; `/artemis-setup:rollback` goes back.
+
 ## 2026-12-18 — artemis-qa 1.2.0, ARTEMIS custom-1.1.0 (prepared)
 
 - ARTEMIS: `get_ui_hierarchy` takes an optional `compact` flag (ARTEMIS-CUSTOM-0004); without it the

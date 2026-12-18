@@ -25,7 +25,7 @@ Python, uv or ADB without asking.
 
 ARTEMIS comes from `components/artemis` of the public repository
 <https://github.com/MohamedAElkhateeb/artemis-qa-platform>, at the tag pinned in
-`artemis-release.json` (`artemis-custom-1.0.1`). Before installing, setup checks that the tag
+`artemis-release.json` (`artemis-custom-1.1.0`). Before installing, setup checks that the tag
 resolves to the pinned commit, that the ARTEMIS source tree matches the pinned tree, and that
 `uv.lock` matches the pinned SHA-256. No account, token or sign-in is needed.
 
