@@ -1,0 +1,9 @@
+android {
+    defaultConfig {
+        applicationId "com.example.shoplite.rn"
+    }
+    productFlavors {
+        uat { }
+        prod { }
+    }
+}

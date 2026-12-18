@@ -24,7 +24,7 @@ QA accuracy, evidence traceability or coverage.
 | T3 | Scenario scope and mutation list approved once per run | no repeated listing and approval | Preserve | Gate 4 in `SKILL.md`; `09-execution.md` | Active (M13) |
 | T4 | Raw logcat is never read; the capture goes straight to the parser and is not kept | no raw log dumps in context | Preserve | capture adapter | Active (M4) |
 | T5 | Clear logcat before each scenario, so a capture covers only that scenario | small, scenario-scoped captures | Preserve | `scripts/collect_api_log.py` | Active (M4) |
-| T6 | The parser prints one summary line per API call | small tool output | Preserve | `scripts/capture/pretty_dio.py` | Active (M4) |
+| T6 | The parser prints one summary line per API call | small tool output | Preserve | `scripts/capture/pretty_dio.py`, `scripts/capture/rn_http.py` | Active (M4) |
 | T7 | Open only the API call that matters, not the whole capture file | avoids reading large `api.json` files | **Improve**: `api_query.py` returns one call or a filtered set | `scripts/api_query.py` | Active (M13) |
 | T8 | Keep only the headers that matter in captured evidence | smaller evidence files | Preserve; the header list moves to the profile | profile `capture.keep_headers`; capture adapter | Active (profile key M2; adapter M4) |
 | T9 | A short `evidence_excerpt` instead of the full body | small results file | Preserve | results schema (unchanged); `statuses.md` section 6 | Active |

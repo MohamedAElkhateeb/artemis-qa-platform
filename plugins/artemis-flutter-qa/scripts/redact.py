@@ -205,6 +205,18 @@ def redact_body(lines, frames=None):
     return lines if clean == joined else [clean]
 
 
+def redact_json(value, secret=False):
+    """Redact a parsed JSON value by key name: a secret key's value (string, number, list or map) becomes MARK.
+    null, true, false and empty values are kept; other strings still go through redact_text (JWTs, URLs)."""
+    if isinstance(value, dict):
+        return {k: redact_json(v, secret or is_secret_key(k)) for k, v in value.items()}
+    if secret:
+        return value if value is None or isinstance(value, bool) or value in ('', [], {}) else MARK
+    if isinstance(value, list):
+        return [redact_json(v) for v in value]
+    return redact_text(value) if isinstance(value, str) else value
+
+
 def redact_headers(headers):
     return {k: MARK if is_secret_key(k) and str(v).strip() not in PLAIN else redact_text(str(v))
             for k, v in (headers or {}).items()}
@@ -224,8 +236,11 @@ def redact_call(call):
 
 def redact_capture(data):
     if isinstance(data, dict):
-        return {**data, 'calls': [redact_call(c) for c in data.get('calls', [])],
-                'flutter_errors': [redact_text(e) for e in data.get('flutter_errors', [])]}
+        out = {**data, 'calls': [redact_call(c) for c in data.get('calls', [])]}
+        for key in ('flutter_errors', 'app_errors'):
+            if key in data:
+                out[key] = [redact_text(e) for e in data[key]]
+        return out
     return [redact_call(c) for c in data]
 
 
@@ -248,8 +263,10 @@ def main(argv=None):
         print(f'{"FIXED" if fix else "SECRET FOUND"}: {path}')
         if fix:
             from capture import pretty_dio
-            calls, errors = (clean['calls'], clean['flutter_errors']) if isinstance(clean, dict) else (clean, [])
-            pretty_dio.write_evidence(os.path.dirname(path), calls, errors)
+            if not isinstance(clean, dict):
+                clean = {'calls': clean, 'flutter_errors': []}
+            key = 'app_errors' if 'app_errors' in clean else 'flutter_errors'
+            pretty_dio.write_evidence(os.path.dirname(path), clean['calls'], clean.get(key, []), key)
     print(f'{found} of {len(files)} capture(s) ' + ('rewritten' if fix else 'hold a secret'))
     return 1 if found and not fix else 0
 

@@ -1,7 +1,7 @@
 # artemis-qa-platform
 
 ARTEMIS for Claude Code: Android device observation and automation over MCP, and a rule-driven
-Flutter QA workflow on top of it. Claude is the test brain (planning, decisions, verification,
+QA workflow for Flutter and React Native apps on top of it. Claude is the test brain (planning, decisions, verification,
 reports); ARTEMIS is the device layer (screenshots, UI hierarchy, taps, swipes, text input).
 
 Maintained by Mohamed A. Elkhateeb — <https://github.com/MohamedAElkhateeb/artemis-qa-platform>.
@@ -10,7 +10,7 @@ Maintained by Mohamed A. Elkhateeb — <https://github.com/MohamedAElkhateeb/art
 |---|---|---|---|---|
 | **ARTEMIS** (engine) | `components/artemis/` | Google ARTEMIS + custom ARTEMIS patches ARTEMIS-CUSTOM-0001..0003. Two MCP servers: `artemis` (device state, diagnostics) and `artemis-adb` (taps, swipes, text, keys, apps, UI hierarchy, screenshots, device selection). **Not** a Claude Code plugin. | `custom-1.0.1` (tag `artemis-custom-1.0.1`) | Apache-2.0 (Google LLC), modified by Mohamed A. Elkhateeb |
 | **artemis-setup** (plugin) | `plugins/artemis-setup/` | Installs the pinned ARTEMIS release from this repository into `%LOCALAPPDATA%\artemis-setup`, registers both MCP servers, verifies, updates, rolls back, uninstalls. | `version` in its `plugin.json` | MIT |
-| **artemis-flutter-qa** (plugin) | `plugins/artemis-flutter-qa/` | Flutter QA on Android: project onboarding, requirement readiness, test-case catalog and traceability, execution with screen and API evidence, QA report, Postman handoff, optional performance report. | `version` in its `plugin.json` | MIT |
+| **artemis-flutter-qa** (plugin) | `plugins/artemis-flutter-qa/` | Flutter and React Native QA on Android: project onboarding, requirement readiness, test-case catalog and traceability, execution with screen and API evidence, QA report, Postman handoff, optional performance report. | `version` in its `plugin.json` | MIT |
 
 Marketplace: `.claude-plugin/marketplace.json` (name `artemis-platform`).
 
@@ -20,7 +20,7 @@ Marketplace: `.claude-plugin/marketplace.json` (name `artemis-platform`).
 |---|---|
 | ARTEMIS-CUSTOM-0001 | Every `artemis-adb` command re-discovers the connected devices: one device is used automatically, several require an explicit `select_device`, and a phone can be swapped without reconnecting MCP. |
 | ARTEMIS-CUSTOM-0002 | No LLM key is needed for device observation and the ADB tools; a missing key is "optional", not "blocked". |
-| ARTEMIS-CUSTOM-0003 | ARTEMIS never loads the `.env` of the project it is started from, so a Flutter app's API keys never reach it. |
+| ARTEMIS-CUSTOM-0003 | ARTEMIS never loads the `.env` of the project it is started from, so an app's API keys never reach it. |
 
 Details: `components/artemis/artemis_custom/patches/`.
 

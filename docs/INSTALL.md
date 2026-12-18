@@ -172,7 +172,7 @@ MCP") describes a manual `claude mcp add`, **skip it** — setup already did thi
 5. In Claude Code, ask: "call artemis-adb list_devices". Your device should show state `device`.
    If several devices are connected, Claude asks which one to use and calls `select_device`.
 
-## 7. Your first QA run on a Flutter project
+## 7. Your first QA run on a Flutter or React Native project
 
 **Before the first run — your app build must log HTTP.** Install on the phone a debug / test build
 of your app that logs every HTTP call through **PrettyDioLogger** (package `pretty_dio_logger`) to
@@ -200,7 +200,13 @@ How to check:
 3. During onboarding, Claude's discovery lists the capture adapter `pretty_dio` for your app, and
    the environment check at the start of a run (ENV-CHECK) must show calls.
 
-Then open Claude Code in the root of your Flutter project (a git repository) and run:
+**React Native app:** the build must include the ARTEMIS HTTP logger instead. Copy
+`plugins/artemis-flutter-qa/react-native/artemisHttpLogger.js` into the app, call
+`if (__DEV__) installArtemisHttpLogger();` at the top of `index.js`, and set `framework = "react_native"`
+and `capture.adapter = "rn_http"` in the profile. It covers `fetch()` and axios. Full steps and the check
+command: `plugins/artemis-flutter-qa/react-native/README.md`.
+
+Then open Claude Code in the root of your app project (a git repository) and run:
 
 ```
 /artemis-flutter-qa:flutter-qa
@@ -271,7 +277,7 @@ Your projects' `.qa/` profiles, runs and reports are in your projects and are no
 | errors about a path that cannot be found deep inside the plugin cache | Windows path-length limit: keep the default Claude Code config folder, or enable Windows long paths |
 | `adb` is not recognized as a command | install platform-tools and add its folder to `PATH`, reopen the terminal and restart Claude Code: section 0.2 |
 | `adb devices` shows `unauthorized`, `offline` or nothing | section 6, step 3 |
-| QA finds no API calls / `capture adapter "none"` | the installed build does not log through PrettyDioLogger: section 7 |
+| QA finds no API calls / `capture adapter "none"` | the installed build does not log through PrettyDioLogger (Flutter) or the ARTEMIS HTTP logger (React Native): section 7 |
 | setup, verify, MCP servers, devices | `plugins/artemis-setup/docs/TROUBLESHOOTING.md` |
 
 Never paste keys, tokens, `.env` contents or `~/.claude.json` into a chat or a ticket.

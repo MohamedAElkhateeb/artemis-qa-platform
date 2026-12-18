@@ -3,7 +3,7 @@
   "owner": {
     "name": "Mohamed A. Elkhateeb"
   },
-  "description": "Claude Code marketplace for ARTEMIS: artemis-setup installs and registers the custom ARTEMIS release (Android device observation and automation over MCP); artemis-flutter-qa runs rule-driven Flutter QA on Android through it.",
+  "description": "Claude Code marketplace for ARTEMIS: artemis-setup installs and registers the custom ARTEMIS release (Android device observation and automation over MCP); artemis-flutter-qa runs rule-driven Flutter and React Native QA on Android through it.",
   "plugins": [
     {
       "name": "artemis-setup",
@@ -15,7 +15,7 @@
     {
       "name": "artemis-flutter-qa",
       "source": "./plugins/artemis-flutter-qa",
-      "description": "Generic mobile QA for Flutter apps on Android with Claude as the test brain and ARTEMIS as the device layer. Needs the artemis and artemis-adb MCP servers (install artemis-setup first).",
+      "description": "Generic mobile QA for Flutter and React Native apps on Android with Claude as the test brain and ARTEMIS as the device layer. Needs the artemis and artemis-adb MCP servers (install artemis-setup first).",
       "category": "testing",
       "tags": ["flutter", "qa", "android", "artemis"]
     }

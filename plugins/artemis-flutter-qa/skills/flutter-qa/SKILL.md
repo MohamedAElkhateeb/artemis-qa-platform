@@ -1,10 +1,10 @@
 ---
 name: flutter-qa
-description: Generic, project-independent mobile QA for Flutter apps on Android, with Claude as the test brain and ARTEMIS (artemis-adb) as the device layer. Onboards a project from its .qa profile, gates on documentation readiness, drafts and reviews requirements, generates or reviews a test-case catalog with traceability, executes approved scenarios with evidence, and produces the QA report, the Postman handoff and a separate performance report. Invoke explicitly with /artemis-flutter-qa:flutter-qa.
+description: Generic, project-independent mobile QA for Flutter and React Native apps on Android, with Claude as the test brain and ARTEMIS (artemis-adb) as the device layer. Onboards a project from its .qa profile, gates on documentation readiness, drafts and reviews requirements, generates or reviews a test-case catalog with traceability, executes approved scenarios with evidence, and produces the QA report, the Postman handoff and a separate performance report. Invoke explicitly with /artemis-flutter-qa:flutter-qa.
 disable-model-invocation: true
 ---
 
-# flutter-qa — generic Flutter QA (Core)
+# flutter-qa — generic Flutter and React Native QA (Core)
 
 Core rules version: 1 (2026-12-10).
 
@@ -142,7 +142,8 @@ it at stage 5 and reviews it at stage 12 instead of generating one; the catalog 
 ## Status vocabularies
 
 Test results, pre-run checks, owners, severity, FAIL record fields and completion metrics:
-`references/statuses.md`.
+`references/statuses.md`. The app-side owner is named after `project.framework`: `Flutter` (default) or
+`React Native`; a run never uses the other name.
 
 ## Token efficiency (summary)
 
@@ -164,7 +165,7 @@ Full registry, measurement rules and changelog: `references/12-token-efficiency.
 
 `<package>/project.toml` (TOML, Python ≥ 3.11 standard library only) is the only place for project
 values: app id, environments, production hosts and ignored hosts, `runs.dir`, source paths and ID patterns,
-capture adapter and kept headers, tenant header, `no_send`, report naming, and the names (never the
+framework (`flutter` or `react_native`), capture adapter (`pretty_dio` or `rn_http`) and kept headers, tenant header, `no_send`, report naming, and the names (never the
 values) of credential environment variables. A missing or invalid profile → STOP (fail-closed).
 
 - Keys: `schemas/project.schema.json` is the single source; an unknown key is an error. Start from

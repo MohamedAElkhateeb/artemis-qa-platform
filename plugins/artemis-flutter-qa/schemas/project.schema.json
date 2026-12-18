@@ -14,7 +14,8 @@
       "properties": {
         "app_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$", "description": "Android application id (dumpsys package, build check)."},
         "display_name": {"type": "string", "minLength": 1, "x-free-text": true, "description": "App name shown in report titles."},
-        "platform": {"type": "string", "enum": ["android"]}
+        "platform": {"type": "string", "enum": ["android"]},
+        "framework": {"type": "string", "enum": ["flutter", "react_native"], "description": "App framework. Default flutter. Decides the capture adapter and the owner name for app-side defects (Flutter or React Native)."}
       }
     },
     "environments": {
@@ -84,7 +85,7 @@
     "capture": {
       "type": "object", "additionalProperties": false, "x-group": "capture", "required": ["adapter"],
       "properties": {
-        "adapter": {"type": "string", "enum": ["pretty_dio", "none"]},
+        "adapter": {"type": "string", "enum": ["pretty_dio", "rn_http", "none"], "description": "pretty_dio: PrettyDioLogger (Flutter). rn_http: react-native/artemisHttpLogger.js (React Native). none: no API evidence."},
         "keep_headers": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"}, "description": "Lower-case request headers kept in evidence."},
         "tenant_header": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": "Exact header name that carries the tenant id, if any."}
       }

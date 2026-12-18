@@ -25,10 +25,11 @@ None of them holds a secret, a `.env` value or a personal machine path.
 discover_project.py --root . --out <package>/index/discovery.json --md <package>/index/discovery.md
 ```
 
-- Read `discovery.md`, not the repository tree. It lists, per app: name, version, SDK, Flutter
-  version (fvm), Android application id and flavors, HTTP libraries and the capture adapter candidate,
-  candidate backend hosts (with commented-out references counted separately), and route and endpoint
-  counts; path dependencies are followed one level (`via_local_packages`).
+- Read `discovery.md`, not the repository tree. It lists, per app: framework (`flutter` or
+  `react_native`), name, version, SDK and Flutter version (fvm) or React Native and Expo versions, Android
+  application id and flavors, HTTP libraries and the capture adapter candidate, candidate backend hosts
+  (with commented-out references counted separately), and route (Flutter) or screen (React Native) and
+  endpoint counts; Flutter path dependencies are followed one level (`via_local_packages`).
 - Project-wide it lists the Markdown documents (size, headings, ID prefixes), existing test-case
   catalog candidates (≥ 3 test-case IDs), `.env` files by **key name only**, existing `.qa` profiles,
   warnings, and one focused question about hosts.
@@ -40,11 +41,16 @@ discover_project.py --root . --out <package>/index/discovery.json --md <package>
   Never pick an app on the user's behalf.
 - The capture adapter candidate is a suggestion; `none` means API evidence cannot be captured and the
   user is told before any run.
+- **React Native:** API evidence needs `react-native/artemisHttpLogger.js` (in this plugin) in the app's
+  debug build. Never add it yourself: give the user the steps in `react-native/README.md`, and treat the
+  capture as unproven until an ENV-CHECK capture shows API calls.
 
 ## Stage 3 — environment and configuration; draft profile
 
 1. Copy `templates/project.toml` to `<package>/project.toml` and fill only what discovery proves:
-   `app_id` (the application id), `display_name`, `capture.adapter`, `runs.dir`.
+   `app_id` (the application id), `display_name`, `capture.adapter`, `runs.dir`. For a React Native app
+   add `framework = "react_native"` under `[project]` and set `capture.adapter = "rn_http"`; Flutter
+   needs neither change (`pretty_dio`). `qa_profile.py check` refuses an adapter that does not match.
 2. **Hosts: ask one focused question** — the `question_for_user` line from discovery, listing every
    candidate host — and wait. Ask which hosts are test environments (and their names), which are
    production, and which can be ignored (a CMS, an analytics host). Never classify a host yourself:

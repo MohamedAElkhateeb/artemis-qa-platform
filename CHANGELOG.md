@@ -4,6 +4,11 @@ Component changelogs: ARTEMIS `components/artemis/artemis_custom/CHANGELOG.md`,
 artemis-setup `docs/artemis-setup/CHANGELOG.md`, artemis-flutter-qa
 `docs/artemis-flutter-qa/CHANGELOG.md`.
 
+## 2026-12-18 — artemis-flutter-qa 1.1.0
+
+- React Native support: an HTTP logger for the app's debug build, a capture adapter, discovery of React
+  Native projects, and `React Native` as a defect owner. Flutter projects need no change.
+
 ## 2026-12-17 — ARTEMIS custom-1.0.1, artemis-setup 1.0.3, artemis-flutter-qa 1.0.3
 
 - artemis-flutter-qa 1.0.3 fixes secrets that stayed in captured API evidence. See its changelog for the

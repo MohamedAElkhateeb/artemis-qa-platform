@@ -22,8 +22,9 @@ ARTEMIS, register its MCP servers or connect a device: section 2 does that, once
 | ARTEMIS | the team's build with `artemis-adb` (`list_devices`, `select_device` for device-gate method (a)) | device observation and actions | `mobile_diagnose` |
 | An Android device or emulator | authorized, state `device` | execution | `adb devices -l` |
 
-No pip package, no Node and no Flutter SDK are needed by the scripts. Flutter is only needed if the
-project's `build.instructions` say the tester builds the app.
+No pip package, no Node and no Flutter SDK are needed by the scripts. Flutter or Node is only needed if the
+project's `build.instructions` say the tester builds the app. A React Native app's debug build must
+include `react-native/artemisHttpLogger.js` (see `react-native/README.md`).
 
 ## 2. ARTEMIS and MCP (machine configuration)
 

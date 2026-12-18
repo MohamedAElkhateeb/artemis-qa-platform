@@ -150,10 +150,14 @@ def parse(lines, keep_headers):
     return out, errors
 
 
-def write_evidence(out_dir, calls, errors):
+ERROR_LABELS = {"flutter_errors": ("Flutter errors", "FLUTTER ERR"), "app_errors": ("JS errors", "JS ERR")}
+
+
+def write_evidence(out_dir, calls, errors, errors_key="flutter_errors"):
+    """Shared by every capture adapter. errors_key: flutter_errors (Flutter) or app_errors (React Native)."""
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "api.json"), "w", encoding="utf-8") as f:
-        json.dump({"calls": calls, "flutter_errors": errors}, f, ensure_ascii=False, indent=2)
+        json.dump({"calls": calls, errors_key: errors}, f, ensure_ascii=False, indent=2)
     with open(os.path.join(out_dir, "api.log"), "w", encoding="utf-8") as f:
         for i, c in enumerate(calls, 1):
             f.write(f"#{i} {c['method']} {c['url']}\n   status={c['status']} ms={c['ms']} "
@@ -163,7 +167,7 @@ def write_evidence(out_dir, calls, errors):
             if c.get("response_body"):
                 f.write("   response:\n" + "\n".join("     " + l for l in c["response_body"].splitlines()) + "\n")
         for e in errors:
-            f.write(f"FLUTTER ERR: {e}\n")
+            f.write(f"{ERROR_LABELS[errors_key][1]}: {e}\n")
 
 
 def host_warnings(hosts, profile):
@@ -186,12 +190,14 @@ def host_warnings(hosts, profile):
     return lines
 
 
-def summary(calls, errors, profile):
+def summary(calls, errors, profile, errors_key="flutter_errors",
+            no_calls_hint="Is PrettyDioLogger active in this build (debug/test)?"):
+    label, short = ERROR_LABELS[errors_key]
     hosts = sorted({c["host"] for c in calls if c["host"]})
-    lines = [f"API calls: {len(calls)} | Flutter errors: {len(errors)} | hosts: {', '.join(hosts) or '-'}"]
+    lines = [f"API calls: {len(calls)} | {label}: {len(errors)} | hosts: {', '.join(hosts) or '-'}"]
     lines += host_warnings(hosts, profile)
     if not calls:
-        lines.append("WARNING: 0 API calls parsed. Is PrettyDioLogger active in this build (debug/test)?")
+        lines.append(f"WARNING: 0 API calls parsed. {no_calls_hint}")
     for i, c in enumerate(calls, 1):
         s = c["status"] or 0
         flag = "  <-- NO RESPONSE/NETWORK" if s == 0 else "  <-- SERVER ERROR" if s >= 500 else \
@@ -206,7 +212,7 @@ def summary(calls, errors, profile):
                 flag = "  (data: null inside result)"
         lines.append(f"{i:>2}. {c['method'] or '?':<6} {c['path'][:60]:<60} {s:<4} {c['ms'] or '-':>6}ms "
                      f"lang={c['accept_language'] or '-'}{flag}")
-    lines += [f"FLUTTER ERR: {e}" for e in errors[:5]]
+    lines += [f"{short}: {e}" for e in errors[:5]]
     return lines
 
 

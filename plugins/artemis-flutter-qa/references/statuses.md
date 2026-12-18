@@ -43,7 +43,7 @@ PASS, FAIL, PARTIAL, NOT CAPTURED. A field that could not be read is `Not captur
 | Owner | Use when |
 |---|---|
 | Backend | a correct request gets a wrong response: server error, a failure where the requirement says the action succeeds, wrong or missing data, an untranslated value, a bad image URL, a timeout |
-| Flutter | the expected request is never sent or is wrong, or a correct response is shown wrongly (old, wrong or missing data, no or wrong error message, an app exception, a fallback image in place of a valid URL) |
+| Flutter or React Native (the app, named after `project.framework`) | the expected request is never sent or is wrong, or a correct response is shown wrongly (old, wrong or missing data, no or wrong error message, an app exception, a fallback image in place of a valid URL) |
 | Shared | the API contract and the client usage disagree and both sides are partly right; state each side's part |
 | Product | the requirement is missing, incomplete, or two sources conflict |
 | Environment | device offline, app not installed, account invalid, ADB connection lost, test data missing |

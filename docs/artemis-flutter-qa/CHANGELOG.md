@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.0 — 2026-12-18
+
+React Native support. Flutter projects need no change: a profile without `project.framework` is a
+Flutter profile, and `rules-version` stays 1, so no project needs re-analysis.
+
+- **App logger** `react-native/artemisHttpLogger.js` (+ `.d.ts`, `README.md`): one call in the app's debug
+  build patches `XMLHttpRequest`, so it records `fetch()` and axios calls. It prints each call to logcat in
+  parts (Android cuts long lines; an emoji is never split), masks authorization, cookie and API-key headers,
+  records why a call failed (`network error`, `timeout`, `aborted`) and prints uncaught JS errors.
+- **Capture adapter** `scripts/capture/rn_http.py`: joins the parts, redacts JSON bodies by key name, and
+  writes the same `api.json` / `api.log` as the Flutter adapter, so every report works unchanged. JS errors
+  go to `app_errors`. A call with missing log parts is reported, never guessed.
+- **Profile:** `project.framework` (`flutter` default, or `react_native`); `capture.adapter` accepts
+  `rn_http`, and `qa_profile.py check` refuses an adapter that does not match the framework.
+- **Owner:** `React Native` is a valid owner. `run_env.json` records the framework and `append_result.py`
+  refuses the other framework's owner. Reports show "React Native issue"; Shared reads "Backend + app".
+- **Discovery** finds React Native apps (`package.json` with `react-native`, an `android/` folder or an Expo
+  `app.json`): versions, application id (Gradle or Expo), axios and other HTTP libraries, hosts and endpoints
+  from JS/TS sources, and screen names. `node_modules`, `android` and `ios` are skipped.
+- `redact.py`: new `redact_json`; `redact_capture` and `--fix` handle `app_errors`.
+- Tests: `tests/test_rn_http.py` (22). Its log fixture was recorded from the real logger running against a
+  real `XMLHttpRequest` in Chrome, with axios 1.x. Not yet run on a React Native app on a device.
+
 ## 1.0.3 — 2026-12-17
 
 Security fix: captured API evidence could still hold secrets. No testing rule, status, schema or profile

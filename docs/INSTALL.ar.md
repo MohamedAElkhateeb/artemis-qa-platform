@@ -199,9 +199,15 @@ claude mcp list
 3. أثناء الـ onboarding: الـ discovery الذي يشغّله Claude يُظهر الـ capture adapter بقيمة `pretty_dio`
    لتطبيقك، ويجب أن يُظهر فحص البيئة في بداية كل run (ENV-CHECK) وجود طلبات.
 
+**تطبيق React Native:** بدل PrettyDioLogger، أضف إلى الـ debug build أداة ARTEMIS HTTP logger. انسخ
+`plugins/artemis-flutter-qa/react-native/artemisHttpLogger.js` إلى التطبيق، واكتب
+`if (__DEV__) installArtemisHttpLogger();` في أول `index.js`، وفي ملف الإعدادات اكتب
+`framework = "react_native"` و `capture.adapter = "rn_http"`. الأداة تغطي `fetch()` و axios. الخطوات
+الكاملة وأمر التحقق في `plugins/artemis-flutter-qa/react-native/README.md`.
+
 ### التشغيل
 
-افتح Claude Code في المجلد الرئيسي لمشروع Flutter (يجب أن يكون git repository)، ثم نفّذ:
+افتح Claude Code في المجلد الرئيسي لمشروع التطبيق (يجب أن يكون git repository)، ثم نفّذ:
 
 ```
 /artemis-flutter-qa:flutter-qa

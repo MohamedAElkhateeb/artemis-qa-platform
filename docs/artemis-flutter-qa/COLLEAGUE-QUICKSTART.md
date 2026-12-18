@@ -68,7 +68,7 @@ documents change. Detailed rules: `<skill>/references/03-onboarding.md` to `08-t
 | A git repository | yes | run data must be git-ignored before the first run |
 | Android application id | yes | `[project] app_id` |
 | Backend hosts: which are test environments, which are **production**, which can be ignored (CMS, analytics) | yes | only **you** classify hosts; the skill never guesses |
-| A test build that logs HTTP with PrettyDioLogger to logcat | yes, for a run | with `capture.adapter = "none"` there is no API evidence and no environment detection, so `collect_api_log.py` and therefore `init_run.py create` cannot work |
+| A test build that logs HTTP to logcat: PrettyDioLogger (Flutter) or `react-native/artemisHttpLogger.js` (React Native) | yes, for a run | with `capture.adapter = "none"` there is no API evidence and no environment detection, so `collect_api_log.py` and therefore `init_run.py create` cannot work |
 | Requirement documents in Markdown (Business Logic, User Flow, decisions, API docs) | yes | each testable statement needs a **stable ID** (for example `ORD-01`) |
 | A test-case catalog in Markdown with stable IDs | yes, or let Claude generate one | section C.4 |
 | A person who can approve requirement statements | yes | approvals unlock expected results (Gate 2) |

@@ -83,7 +83,7 @@ for s in scs:
         if not rel:
             if s['status'] != 'PASS':
                 excluded.append((s['id'], s['status'], f"{c['method']} {c['path']} -> {c.get('status')}",
-                                 'Flutter-owned per the test result; no Backend / Shared defect linked' if s['status'] == 'FAIL'
+                                 f"{s.get('owner')}-owned per the test result; no Backend / Shared defect linked" if s['status'] == 'FAIL'
                                  else 'Test-data / environment limitation (empty data), not a failure'))
             continue
         hs = matches(s, c)

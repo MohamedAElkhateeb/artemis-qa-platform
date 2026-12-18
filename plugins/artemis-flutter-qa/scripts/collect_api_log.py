@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import qa_profile  # noqa: E402
 import init_run  # noqa: E402
-from capture import pretty_dio  # noqa: E402
+import capture  # noqa: E402
 
 TC_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
 
@@ -83,9 +83,9 @@ def main(argv=None):
     except qa_profile.ProfileError as e:
         print('ERROR: project profile problem:\n' + '\n'.join(f'  - {p}' for p in e.problems), file=sys.stderr)
         return 2
-    adapter = profile['capture']['adapter']
-    if adapter != 'pretty_dio':
-        print(f'ERROR: capture adapter "{adapter}": no API evidence and no environment detection are possible. '
+    adapter = capture.load(profile['capture']['adapter'])
+    if adapter is None:
+        print(f'ERROR: capture adapter "{profile["capture"]["adapter"]}": no API evidence and no environment detection are possible. '
               f'STOP and tell the user.', file=sys.stderr)
         return 2
     if a.cmd == 'stop' and (not a.tc or not TC_RE.match(a.tc)):
@@ -125,7 +125,7 @@ def main(argv=None):
     lines = raw.decode('utf-8', 'replace').splitlines(keepends=True)
     del raw
     out = f'{qa_dir}/evidence/{a.tc}'
-    _, _, text = pretty_dio.run(lines, out, profile)
+    _, _, text = adapter.run(lines, out, profile)
     print('\n'.join(text))
     if qa_dir == f'{runs}/_staging':
         return 0

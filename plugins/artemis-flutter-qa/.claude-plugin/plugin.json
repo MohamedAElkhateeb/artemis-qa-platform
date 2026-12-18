@@ -1,8 +1,8 @@
 {
   "name": "artemis-flutter-qa",
   "displayName": "ARTEMIS Flutter QA",
-  "version": "1.0.3",
-  "description": "Generic mobile QA for Flutter apps on Android: Claude is the test brain, ARTEMIS (artemis-adb) is the device layer. Project onboarding and profile validation, documentation readiness gates, test-catalog review and traceability, approved-scope execution with screen and API evidence, QA report, Postman handoff and a separate performance report.",
+  "version": "1.1.0",
+  "description": "Generic mobile QA for Flutter and React Native apps on Android: Claude is the test brain, ARTEMIS (artemis-adb) is the device layer. Project onboarding and profile validation, documentation readiness gates, test-catalog review and traceability, approved-scope execution with screen and API evidence, QA report, Postman handoff and a separate performance report.",
   "author": {
     "name": "Mohamed A. Elkhateeb",
     "url": "https://github.com/MohamedAElkhateeb"
@@ -10,5 +10,5 @@
   "homepage": "https://github.com/MohamedAElkhateeb/artemis-qa-platform",
   "repository": "https://github.com/MohamedAElkhateeb/artemis-qa-platform",
   "license": "MIT",
-  "keywords": ["flutter", "qa", "android", "artemis", "testing", "postman", "performance"]
+  "keywords": ["flutter", "react-native", "qa", "android", "artemis", "testing", "postman", "performance"]
 }

@@ -32,7 +32,7 @@ STATUS_HELP = {
     "NOT RUN": "In scope and possible, but not executed (e.g. waiting for approval).",
 }
 PREFLIGHT_STATUSES = ["PASS", "FAIL", "PARTIAL", "NOT CAPTURED"]
-OWNERS = ["Backend", "Flutter", "Shared", "Product", "Environment", "Unknown"]
+OWNERS = ["Backend", "Flutter", "React Native", "Shared", "Product", "Environment", "Unknown"]
 SEV_ORDER = {"Critical": 0, "Major": 1, "Minor": 2, "Low": 3}
 IMG_EXT = (".png", ".jpg", ".jpeg", ".webp")
 IMG_MAGIC = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"RIFF": "webp"}

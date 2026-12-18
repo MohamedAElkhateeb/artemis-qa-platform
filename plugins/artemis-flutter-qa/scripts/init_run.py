@@ -140,7 +140,8 @@ def create(a, profile):
     info = {'environment': env, 'api_hosts': sorted(hosts), 'tenant_ids': sorted(tenants),
             'detected_from': f'{run}/evidence/ENV-CHECK/api.json',
             'detected_at': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
-            'profile': profile['_path'], 'host_rule': 'R', 'analyzer_version': qa_profile.ANALYZER_VERSION}
+            'profile': profile['_path'], 'host_rule': 'R', 'analyzer_version': qa_profile.ANALYZER_VERSION,
+            'framework': qa_profile.framework(profile)}
     if target.get('requires_approval'):
         info['environment_approved_for_run'] = True
     if not os.path.exists(os.path.join(run, 'run_env.json')):

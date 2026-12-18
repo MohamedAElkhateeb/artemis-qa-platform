@@ -50,9 +50,15 @@ def resolved_schema():
     return inline(defs)
 
 
-def entry_problems(kind, entry, defs):
+def entry_problems(kind, entry, defs, framework=None):
+    """framework: the run's app framework (run_env.json); an app-side owner must name it (Flutter or React Native)."""
     problems = []
     qa_profile._validate(entry, defs[kind], kind, problems)
+    if framework in qa_profile.FRAMEWORKS and kind in ('scenario', 'defect'):
+        mine = qa_profile.FRAMEWORKS[framework][0]
+        others = {n for n, _ in qa_profile.FRAMEWORKS.values()} - {mine}
+        if entry.get('owner') in others:
+            problems.append(f'owner {entry["owner"]!r}: this run tests a {mine} app; use {mine!r}')
     if kind == 'scenario' and entry.get('status') == 'FAIL':
         gaps = render_report.missing_fail_fields(entry)
         if gaps:
@@ -103,12 +109,14 @@ def main(argv=None):
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
     defs = resolved_schema()
+    with open(os.path.join(a.qa_dir, 'run_env.json'), encoding='utf-8') as f:
+        framework = json.load(f).get('framework', 'flutter')   # runs made before 1.1.0 are Flutter runs
     if a.kind == 'check':
         problems = []
         for kind, (where, _key) in KINDS.items():
             for i, e in enumerate(container(copy.deepcopy(data), where)):
                 ident = e.get('id', '') if isinstance(e, dict) else ''
-                problems += [f'{where}[{i}] {ident}: {p}' for p in entry_problems(kind, e, defs)]
+                problems += [f'{where}[{i}] {ident}: {p}' for p in entry_problems(kind, e, defs, framework)]
         print('\n'.join(problems) or f'{path}: every entry is valid')
         return 1 if problems else 0
     if not a.json:
@@ -126,7 +134,7 @@ def main(argv=None):
     if not isinstance(entry, dict):
         print('ERROR: the entry must be a JSON object', file=sys.stderr)
         return 2
-    problems = entry_problems(a.kind, entry, defs)
+    problems = entry_problems(a.kind, entry, defs, framework)
     if problems:
         print('INVALID (nothing written):\n' + '\n'.join(f'  - {p}' for p in problems))
         return 1

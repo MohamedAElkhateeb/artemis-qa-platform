@@ -176,7 +176,25 @@ def _relpath_problems(p, where):
     return []
 
 
+FRAMEWORKS = {'flutter': ('Flutter', 'pretty_dio'), 'react_native': ('React Native', 'rn_http')}
+
+
+def framework(profile):
+    """'flutter' (default) or 'react_native'."""
+    return (profile.get('project') or {}).get('framework') or 'flutter'
+
+
+def app_owner(profile):
+    """Owner name for app-side defects: 'Flutter' or 'React Native'."""
+    return FRAMEWORKS[framework(profile)][0]
+
+
 def _cross_checks(d, problems):
+    fw = framework(d) if isinstance(d.get('project'), dict) else 'flutter'
+    adapter = d.get('capture', {}).get('adapter') if isinstance(d.get('capture'), dict) else None
+    if fw in FRAMEWORKS and adapter not in (None, 'none', FRAMEWORKS[fw][1]):
+        problems.append(f'capture.adapter: {adapter!r} does not read a {FRAMEWORKS[fw][0]} app; use '
+                        f'{FRAMEWORKS[fw][1]!r} or "none" (project.framework is {fw!r})')
     env = d.get('environments') if isinstance(d.get('environments'), dict) else {}
     targets = env.get('targets') if isinstance(env.get('targets'), dict) else {}
     prod = [p for p in env.get('production_hosts', []) if isinstance(p, str)]

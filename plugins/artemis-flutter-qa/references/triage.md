@@ -6,6 +6,10 @@ Generic procedure. Project-specific examples (real endpoints, fields, decision I
 project package: `<package>/triage-examples.md`, when it exists. Owner and severity vocabularies are
 in `statuses.md`.
 
+In this file **Flutter** names the app-side owner. For a React Native project (`project.framework =
+"react_native"`) write `React Native` instead; an app exception is then a JS error (`app_errors` in
+`api.json`) rather than a Flutter error. The decision rules are the same.
+
 Decide **after** reading the parsed API evidence of the failing test case (`evidence/<TC>/api.json`)
 for the request that belongs to the failing step, not a request that merely happened near the
 screen. Quote the deciding evidence in `triage_reason`: `METHOD path -> status` and the response

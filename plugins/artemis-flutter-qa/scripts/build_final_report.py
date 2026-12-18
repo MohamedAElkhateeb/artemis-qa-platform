@@ -237,7 +237,7 @@ def call_full(f, i):
             + (f'<pre dir="ltr">{e(resp)}</pre>' if resp else '<p class="muted small">No response captured.</p>') + '</div>')
 
 
-CATEGORY = {'Backend': 'Backend issue', 'Flutter': 'Flutter issue', 'Shared': 'Shared (Backend + Flutter)',
+CATEGORY = {'Backend': 'Backend issue', 'Flutter': 'Flutter issue', 'React Native': 'React Native issue', 'Shared': 'Shared (Backend + app)',
             'Environment': 'Environment / test-data limitation', 'Product': 'Product / spec question'}
 
 
